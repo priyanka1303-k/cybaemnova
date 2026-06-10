@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-webhook-secret',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-webhook-secret, x-hub-signature, x-hub-signature-256',
 };
 
 interface MetaLead {
@@ -14,44 +14,37 @@ interface MetaLead {
         leadgen_id?: string;
         page_id?: string;
         form_id?: string;
-        field_data?: Array<{
-          name: string;
-          values: string[];
-        }>;
+        field_data?: Array<{ name: string; values: string[] }>;
       };
     }>;
   }>;
-  // Direct format
   leadgen_id?: string;
-  field_data?: Array<{
-    name: string;
-    values: string[];
-  }>;
+  field_data?: Array<{ name: string; values: string[] }>;
 }
 
 Deno.serve(async (req) => {
-  // Handle Facebook webhook verification
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  );
+
+  // Facebook verification challenge (GET): match verify_token against ANY tenant's webhook_secret
   if (req.method === 'GET') {
     const url = new URL(req.url);
     const mode = url.searchParams.get('hub.mode');
     const token = url.searchParams.get('hub.verify_token');
     const challenge = url.searchParams.get('hub.challenge');
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    if (mode === 'subscribe' && token) {
+      const { data } = await supabase
+        .from('integration_settings')
+        .select('id')
+        .eq('integration_name', 'meta')
+        .eq('webhook_secret', token)
+        .maybeSingle();
 
-    const { data: settings } = await supabase
-      .from('integration_settings')
-      .select('webhook_secret')
-      .eq('integration_name', 'meta')
-      .single();
-
-    if (mode === 'subscribe' && token === settings?.webhook_secret) {
-      console.log('Meta webhook verified');
-      return new Response(challenge, { status: 200 });
+      if (data) return new Response(challenge, { status: 200 });
     }
-
     return new Response('Forbidden', { status: 403 });
   }
 
@@ -60,44 +53,70 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    const { data: settings } = await supabase
-      .from('integration_settings')
-      .select('*')
-      .eq('integration_name', 'meta')
-      .single();
-
-    if (!settings?.is_enabled) {
-      console.log('Meta integration is disabled');
-      return new Response(
-        JSON.stringify({ error: 'Integration disabled' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
     const payload: MetaLead = await req.json();
-    console.log('Received Meta lead:', JSON.stringify(payload));
+    console.log('Received Meta lead');
 
     // Parse Meta lead format
     let fieldData: Array<{ name: string; values: string[] }> = [];
     let leadgenId = '';
+    let pageId = '';
 
     if (payload.entry && payload.entry[0]?.changes) {
       const change = payload.entry[0].changes[0];
       fieldData = change?.value?.field_data || [];
       leadgenId = change?.value?.leadgen_id || '';
+      pageId = change?.value?.page_id || payload.entry[0].id || '';
     } else if (payload.field_data) {
       fieldData = payload.field_data;
       leadgenId = payload.leadgen_id || '';
     }
 
+    // Resolve tenant: prefer webhook secret header, fall back to page_id in settings.settings.page_id
+    const webhookSecret = req.headers.get('x-webhook-secret');
+    let settings: any = null;
+
+    if (webhookSecret) {
+      const { data } = await supabase
+        .from('integration_settings')
+        .select('*')
+        .eq('integration_name', 'meta')
+        .eq('webhook_secret', webhookSecret)
+        .maybeSingle();
+      settings = data;
+    }
+
+    if (!settings && pageId) {
+      const { data } = await supabase
+        .from('integration_settings')
+        .select('*')
+        .eq('integration_name', 'meta')
+        .contains('settings', { page_id: pageId })
+        .maybeSingle();
+      settings = data;
+    }
+
+    if (!settings) {
+      console.log('No tenant settings matched (secret or page_id)');
+      return new Response(JSON.stringify({ error: 'Unauthorized - Cannot resolve tenant' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!settings.is_enabled) {
+      return new Response(JSON.stringify({ error: 'Integration disabled' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const tenantId: string = settings.tenant_id;
+    if (!tenantId) {
+      return new Response(JSON.stringify({ error: 'Integration not tenant-scoped' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const getFieldValue = (fieldName: string): string => {
-      const field = fieldData.find(
-        (f) => f.name.toLowerCase().includes(fieldName.toLowerCase())
-      );
+      const field = fieldData.find((f) => f.name.toLowerCase().includes(fieldName.toLowerCase()));
       return field?.values?.[0] || '';
     };
 
@@ -108,52 +127,48 @@ Deno.serve(async (req) => {
     const clientCategory = getFieldValue('category') || 'local_service';
 
     if (!mobile) {
-      console.log('No mobile number found in lead');
-      return new Response(
-        JSON.stringify({ error: 'Mobile number required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ error: 'Mobile number required' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    // Check for duplicates
-    const { data: duplicateId } = await supabase.rpc('check_duplicate_lead', { mobile_number: mobile });
+    const { data: duplicateId } = await supabase.rpc('check_duplicate_lead_tenant', {
+      p_mobile: mobile, p_tenant_id: tenantId,
+    });
 
-    // Get next sales executive via round-robin
-    const { data: salesExecId } = await supabase.rpc('get_next_sales_executive');
+    const { data: salesExecId } = await supabase.rpc('get_next_sales_executive_for_tenant', {
+      p_tenant_id: tenantId,
+    });
 
     if (!salesExecId) {
-      console.log('No sales executives available for assignment');
-      return new Response(
-        JSON.stringify({ error: 'No sales executives available' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ error: 'No sales executives available' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    // Create the lead
     const { data: lead, error: leadError } = await supabase
       .from('leads')
       .insert({
+        tenant_id: tenantId,
         business_name: businessName,
         contact_person: contactPerson,
-        mobile: mobile,
-        city: city,
+        mobile,
+        city,
         client_category: clientCategory as any,
         lead_source: 'meta',
         assigned_to: salesExecId,
         is_duplicate: duplicateId != null,
         duplicate_of: duplicateId,
-        remarks: `Meta Lead ID: ${leadgenId}`,
+        remarks: `Meta Lead ID: ${leadgenId} (page ${pageId})`,
       })
       .select()
       .single();
 
     if (leadError) throw leadError;
 
-    console.log('Lead created successfully:', lead.id);
-
-    // Notify if duplicate
     if (duplicateId) {
       await supabase.from('notifications').insert({
+        tenant_id: tenantId,
         user_id: salesExecId,
         notification_type: 'deal_closed' as any,
         title: '⚠️ Duplicate Lead Detected',
@@ -169,9 +184,8 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     console.error('Error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(
-      JSON.stringify({ error: message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify({ error: message }), {
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });

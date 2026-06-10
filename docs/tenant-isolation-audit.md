@@ -68,7 +68,7 @@ A shared helper `supabase/functions/_shared/tenant.ts` is now available exportin
 ### Priority sweep targets (next batches)
 | Function | Why prioritized | Status |
 |---|---|---|
-| `meta-webhook` / `google-ads-webhook` / `linkedin-webhook` | Use `integration_settings` (still globally unique on `integration_name`); need the same per-tenant treatment | ⏳ pending |
+| `meta-webhook` / `google-ads-webhook` / `linkedin-webhook` | Marketing lead ingestion — `integration_settings` now tenant-scoped, secret resolves the tenant | ✅ done (batch 2) |
 | `support-portal` / `itsm-notify` | Already hardened in earlier turns; re-audit after frontend sweep | ✅ partial |
 | `client-portal` / `customer-portal-fetch` | Customer-facing data exposure | ⏳ pending |
 | `notify-new-lead` | Notification routing | ⏳ pending |

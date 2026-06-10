@@ -12,11 +12,7 @@ interface LinkedInLead {
   campaignName?: string;
   formName?: string;
   submittedAt?: string;
-  formResponse: Array<{
-    questionId: string;
-    question: string;
-    answer: string;
-  }>;
+  formResponse: Array<{ questionId: string; question: string; answer: string }>;
 }
 
 Deno.serve(async (req) => {
@@ -24,40 +20,49 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  const supabase = createClient(supabaseUrl, supabaseKey);
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  );
 
   try {
-    // Verify webhook secret
+    // Resolve tenant from webhook secret
     const webhookSecret = req.headers.get('x-webhook-secret');
-    
+    if (!webhookSecret) {
+      return new Response(JSON.stringify({ error: 'Unauthorized - Missing x-webhook-secret' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const { data: settings } = await supabase
       .from('lead_integration_settings')
       .select('*')
       .eq('integration_name', 'linkedin')
-      .single();
+      .or(`webhook_secret.eq.${webhookSecret},api_key.eq.${webhookSecret}`)
+      .maybeSingle();
 
-    if (!settings?.is_enabled) {
-      console.log('LinkedIn integration is disabled');
-      return new Response(
-        JSON.stringify({ error: 'Integration disabled' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (!settings) {
+      return new Response(JSON.stringify({ error: 'Unauthorized - Invalid webhook secret' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    if (webhookSecret !== settings.webhook_secret) {
-      console.log('Invalid webhook secret');
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (!settings.is_enabled) {
+      return new Response(JSON.stringify({ error: 'Integration disabled' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const tenantId: string = settings.tenant_id;
+    if (!tenantId) {
+      return new Response(JSON.stringify({ error: 'Integration not tenant-scoped' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const payload: LinkedInLead = await req.json();
-    console.log('Received LinkedIn lead:', JSON.stringify(payload));
+    console.log('Received LinkedIn lead for tenant', tenantId);
 
-    // Parse lead data from LinkedIn format
     const getAnswerValue = (questionKeywords: string[]): string => {
       for (const keyword of questionKeywords) {
         const response = payload.formResponse?.find(
@@ -76,10 +81,8 @@ Deno.serve(async (req) => {
     const expectedAmount = parseFloat(getAnswerValue(['budget', 'amount', 'value'])) || undefined;
 
     if (!mobile && !email) {
-      console.log('No mobile number or email found in lead');
-      
-      // Log the failed attempt
       await supabase.from('lead_sync_logs').insert({
+        tenant_id: tenantId,
         integration_name: 'linkedin',
         action: 'lead_received',
         status: 'failed',
@@ -87,27 +90,26 @@ Deno.serve(async (req) => {
         request_payload: payload,
         error_message: 'No contact information (mobile/email) found',
       });
-
-      return new Response(
-        JSON.stringify({ error: 'Contact information required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ error: 'Contact information required' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    // Check for duplicates using mobile or email
-    let duplicateId = null;
+    let duplicateId: string | null = null;
     if (mobile) {
-      const { data } = await supabase.rpc('check_duplicate_lead', { mobile_number: mobile });
+      const { data } = await supabase.rpc('check_duplicate_lead_tenant', {
+        p_mobile: mobile, p_tenant_id: tenantId,
+      });
       duplicateId = data;
     }
 
-    // Get next sales executive via round-robin
-    const { data: salesExecId } = await supabase.rpc('get_next_sales_executive');
+    const { data: salesExecId } = await supabase.rpc('get_next_sales_executive_for_tenant', {
+      p_tenant_id: tenantId,
+    });
 
     if (!salesExecId) {
-      console.log('No sales executives available for assignment');
-      
       await supabase.from('lead_sync_logs').insert({
+        tenant_id: tenantId,
         integration_name: 'linkedin',
         action: 'lead_received',
         status: 'failed',
@@ -115,22 +117,20 @@ Deno.serve(async (req) => {
         request_payload: payload,
         error_message: 'No sales executives available for assignment',
       });
-
-      return new Response(
-        JSON.stringify({ error: 'No sales executives available' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ error: 'No sales executives available' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    // Create the lead
     const { data: lead, error: leadError } = await supabase
       .from('leads')
       .insert({
+        tenant_id: tenantId,
         business_name: businessName,
         contact_person: contactPerson,
         mobile: mobile || 'N/A',
-        email: email,
-        city: city,
+        email,
+        city,
         client_category: 'local_service',
         lead_source: 'linkedin',
         assigned_to: salesExecId,
@@ -147,9 +147,8 @@ Deno.serve(async (req) => {
       .single();
 
     if (leadError) {
-      console.error('Lead creation error:', leadError);
-      
       await supabase.from('lead_sync_logs').insert({
+        tenant_id: tenantId,
         integration_name: 'linkedin',
         action: 'lead_received',
         status: 'failed',
@@ -157,14 +156,11 @@ Deno.serve(async (req) => {
         request_payload: payload,
         error_message: leadError.message,
       });
-
       throw leadError;
     }
 
-    console.log('Lead created successfully:', lead.id);
-
-    // Log successful sync
     await supabase.from('lead_sync_logs').insert({
+      tenant_id: tenantId,
       integration_name: 'linkedin',
       action: 'lead_received',
       status: 'success',
@@ -174,18 +170,17 @@ Deno.serve(async (req) => {
       is_duplicate: duplicateId != null,
     });
 
-    // Update last sync
     await supabase
       .from('lead_integration_settings')
-      .update({ 
+      .update({
         last_sync_at: new Date().toISOString(),
         last_sync_status: 'success',
         error_message: null,
       })
-      .eq('integration_name', 'linkedin');
+      .eq('id', settings.id);
 
-    // Notify sales executive
     await supabase.from('notifications').insert({
+      tenant_id: tenantId,
       user_id: salesExecId,
       notification_type: 'sla_warning',
       title: '🔗 New LinkedIn Lead',
@@ -193,9 +188,9 @@ Deno.serve(async (req) => {
       related_id: lead.id,
     });
 
-    // Notify if duplicate
     if (duplicateId) {
       await supabase.from('notifications').insert({
+        tenant_id: tenantId,
         user_id: salesExecId,
         notification_type: 'deal_closed',
         title: '⚠️ Duplicate Lead Detected',
@@ -211,19 +206,8 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     console.error('Error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
-    
-    // Update integration status
-    await supabase
-      .from('lead_integration_settings')
-      .update({ 
-        last_sync_status: 'failed',
-        error_message: message,
-      })
-      .eq('integration_name', 'linkedin');
-
-    return new Response(
-      JSON.stringify({ error: message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify({ error: message }), {
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });

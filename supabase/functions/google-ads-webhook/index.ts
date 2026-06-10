@@ -22,39 +22,48 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    );
 
-    // Verify webhook secret
+    // Resolve tenant from webhook secret
     const webhookSecret = req.headers.get('x-webhook-secret');
-    
+    if (!webhookSecret) {
+      return new Response(JSON.stringify({ error: 'Unauthorized - Missing x-webhook-secret' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const { data: settings } = await supabase
       .from('integration_settings')
       .select('*')
       .eq('integration_name', 'google_ads')
-      .single();
+      .eq('webhook_secret', webhookSecret)
+      .maybeSingle();
 
-    if (!settings?.is_enabled) {
-      console.log('Google Ads integration is disabled');
-      return new Response(
-        JSON.stringify({ error: 'Integration disabled' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (!settings) {
+      return new Response(JSON.stringify({ error: 'Unauthorized - Invalid webhook secret' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    if (webhookSecret !== settings.webhook_secret) {
-      console.log('Invalid webhook secret');
-      return new Response(
-        JSON.stringify({ error: 'Unauthorized' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (!settings.is_enabled) {
+      return new Response(JSON.stringify({ error: 'Integration disabled' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const tenantId: string = settings.tenant_id;
+    if (!tenantId) {
+      return new Response(JSON.stringify({ error: 'Integration not tenant-scoped' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     const payload: GoogleAdsLead = await req.json();
-    console.log('Received Google Ads lead:', JSON.stringify(payload));
+    console.log('Received Google Ads lead for tenant', tenantId);
 
-    // Parse lead data from Google Ads format
     const getFieldValue = (columnName: string): string => {
       const field = payload.user_column_data?.find(
         (col) => col.column_name?.toLowerCase().includes(columnName.toLowerCase()) ||
@@ -70,35 +79,33 @@ Deno.serve(async (req) => {
     const clientCategory = getFieldValue('category') || 'local_service';
 
     if (!mobile) {
-      console.log('No mobile number found in lead');
-      return new Response(
-        JSON.stringify({ error: 'Mobile number required' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ error: 'Mobile number required' }), {
+        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    // Check for duplicates
-    const { data: duplicateId } = await supabase.rpc('check_duplicate_lead', { mobile_number: mobile });
+    const { data: duplicateId } = await supabase.rpc('check_duplicate_lead_tenant', {
+      p_mobile: mobile, p_tenant_id: tenantId,
+    });
 
-    // Get next sales executive via round-robin
-    const { data: salesExecId } = await supabase.rpc('get_next_sales_executive');
+    const { data: salesExecId } = await supabase.rpc('get_next_sales_executive_for_tenant', {
+      p_tenant_id: tenantId,
+    });
 
     if (!salesExecId) {
-      console.log('No sales executives available for assignment');
-      return new Response(
-        JSON.stringify({ error: 'No sales executives available' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ error: 'No sales executives available' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
-    // Create the lead
     const { data: lead, error: leadError } = await supabase
       .from('leads')
       .insert({
+        tenant_id: tenantId,
         business_name: businessName,
         contact_person: contactPerson,
-        mobile: mobile,
-        city: city,
+        mobile,
+        city,
         client_category: clientCategory as any,
         lead_source: 'google_ads',
         assigned_to: salesExecId,
@@ -111,13 +118,11 @@ Deno.serve(async (req) => {
 
     if (leadError) throw leadError;
 
-    console.log('Lead created successfully:', lead.id);
-
-    // Notify if duplicate
     if (duplicateId) {
       await supabase.from('notifications').insert({
+        tenant_id: tenantId,
         user_id: salesExecId,
-        notification_type: 'deal_closed' as any, // Using existing enum
+        notification_type: 'deal_closed' as any,
         title: '⚠️ Duplicate Lead Detected',
         message: `Lead "${businessName}" (${mobile}) already exists in the system.`,
         related_id: lead.id,
@@ -131,9 +136,8 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     console.error('Error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(
-      JSON.stringify({ error: message }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify({ error: message }), {
+      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 });
