@@ -196,12 +196,35 @@ const SupportPortalTicketDetail: React.FC = () => {
           </div>
         </Card>
 
-        {/* Engineer status (client view — engineer identity hidden for privacy) */}
+        {/* Engineer status */}
         <Card className="p-4">
           <div className="font-semibold text-sm mb-3 flex items-center gap-2"><Wrench className="h-4 w-4" />Assignment Status</div>
           {assignedEngineers.length ? (
-            <div className="text-sm text-muted-foreground">
-              Your ticket has been assigned to our support team and is being worked on.
+            <div className="space-y-3">
+              {assignedEngineers.map((e: any) => (
+                <div key={e.id} className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={e.photo_url || e.avatar_url || undefined} />
+                    <AvatarFallback>{(e.full_name || 'E').split(' ').map((s: string) => s[0]).slice(0, 2).join('').toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0 text-sm">
+                    <div className="font-medium truncate">{e.full_name || 'Engineer'}</div>
+                    {e.employee_title && <div className="text-xs text-muted-foreground">{e.employee_title}</div>}
+                    <div className="mt-1.5 space-y-1">
+                      {e.email && (
+                        <a href={`mailto:${e.email}`} className="flex items-center gap-1.5 text-xs text-primary hover:underline break-all">
+                          <Mail className="h-3 w-3 shrink-0" />{e.email}
+                        </a>
+                      )}
+                      {e.mobile && (
+                        <a href={`tel:${e.mobile}`} className="flex items-center gap-1.5 text-xs text-primary hover:underline">
+                          <Phone className="h-3 w-3 shrink-0" />{e.mobile}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <div className="text-sm text-muted-foreground flex items-center gap-2"><AlertTriangle className="h-4 w-4" />Awaiting engineer assignment</div>
