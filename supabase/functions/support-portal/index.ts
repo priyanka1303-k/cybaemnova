@@ -663,10 +663,10 @@ Deno.serve(async (req) => {
           : Promise.resolve({ data: null }),
         supabase.from('support_ticket_assignees').select('user_id, assigned_at').eq('ticket_id', id),
         ticket.category_id
-          ? supabase.from('ticket_categories').select('id, name').eq('id', ticket.category_id).maybeSingle()
+          ? supabase.from('ticket_categories').select('id, name').eq('id', ticket.category_id).eq('tenant_id', tenant.id).maybeSingle()
           : Promise.resolve({ data: null }),
         ticket.asset_id
-          ? supabase.from('assets').select('id, asset_tag, asset_type, brand, model').eq('id', ticket.asset_id).maybeSingle()
+          ? supabase.from('assets').select('id, asset_tag, asset_type, brand, model').eq('id', ticket.asset_id).eq('tenant_id', tenant.id).maybeSingle()
           : Promise.resolve({ data: null }),
         supabase.from('field_service_visits')
           .select('id, visit_title, visit_date, scheduled_time, status, location, assigned_user_id, check_in_time, check_out_time, work_done_summary, expected_duration, problem_description, ticket_id')
