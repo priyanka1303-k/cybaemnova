@@ -64,6 +64,7 @@ const departmentRoles: Record<string, string[]> = {
   purchase: ['admin', 'tenant_admin', 'founder', 'purchase_manager', 'purchase_executive'],
   marketing: ['admin', 'tenant_admin', 'founder', 'digital_marketing', 'marketing_manager'],
   finance: ['admin', 'tenant_admin', 'founder', 'finance', 'finance_manager', 'accounts_executive', 'sales_manager'],
+  itsm: ['admin', 'tenant_admin', 'founder', 'super_admin', 'support_itsm', 'support_engineer', 'technical_engineer', 'field_engineer', 'it_manager', 'operations_manager', 'itsm_team_lead', 'itsm_system_admin'],
 };
 
 // Admin/management roles that get full access
