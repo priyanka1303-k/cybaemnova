@@ -241,10 +241,20 @@ Deno.serve(async (req) => {
       MOM: '',
       ClientName: '',
       EngineerName: '',
-      TicketLink: ticket ? `https://nova.cybaemtech.com/itsm/support/tickets/${ticket.id}` : '',
-      PortalLink: 'https://nova.cybaemtech.com/support-portal',
+      TicketLink: '',
+      PortalLink: '',
       ...(body.extra || {}),
     };
+
+    // Resolve app base URL + tenant slug for working email links
+    const APP_BASE_URL = (Deno.env.get('APP_BASE_URL') || 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app').replace(/\/$/, '');
+    let tenantSlug = 'default';
+    if (tenantId) {
+      const { data: t } = await supabase.from('tenants').select('slug').eq('id', tenantId).maybeSingle();
+      if (t?.slug) tenantSlug = t.slug;
+    }
+    vars.TicketLink = ticket ? `${APP_BASE_URL}/support/${tenantSlug}/tickets/${ticket.id}` : '';
+    vars.PortalLink = `${APP_BASE_URL}/support/${tenantSlug}/login`;
 
     // Resolve client + engineer names
     if (ticket?.client_id) {
