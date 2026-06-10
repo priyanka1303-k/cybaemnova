@@ -126,16 +126,27 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, require
   const { hasModuleAccess: hasPlanModuleAccess } = useFeatureAccess();
   const location = useLocation();
 
-  // Still loading — show nothing (Suspense fallback handles it)
-  if (loading) return null;
+  const basePath = path.split('/')[1]; // e.g., 'hr', 'purchase', 'marketing', 'itsm'
+  const deptRoles = departmentRoles[basePath];
+
+  // Friendly loader (instead of pure blank) while auth + roles hydrate.
+  // Especially important for departmental paths like /itsm/* where users
+  // were previously seeing a completely empty screen during hydration.
+  const Loader = () => (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-3 text-muted-foreground">
+      <div className="h-8 w-8 rounded-full border-2 border-muted-foreground/30 border-t-transparent animate-spin" />
+      <div className="text-xs">Checking access…</div>
+    </div>
+  );
+
+  // Still loading auth session
+  if (loading) return <Loader />;
 
   // Not logged in → redirect to auth, preserving where the user was trying to go
   if (!user) return <Navigate to="/auth" replace state={{ from: location }} />;
 
   // Wait for roles to hydrate before guarding role-restricted routes.
-  // Without this, direct navigation to Finance can bounce to Dashboard
-  // while AuthContext is still fetching user_roles/custom roles.
-  if (!role && authRoles.length === 0) return null;
+  if (!role && authRoles.length === 0) return <Loader />;
 
   // Universal routes — always accessible when logged in
   if (universalRoutes.includes(path)) return <>{children}</>;
@@ -157,11 +168,16 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, require
   if (path === '/ai-research' && !hasAIResearchAccess()) return <Navigate to="/dashboard" replace />;
   if (path === '/ai-prospects' && !hasAIProspectingAccess()) return <Navigate to="/dashboard" replace />;
 
-  // Department-specific checks
-  const basePath = path.split('/')[1]; // e.g., 'hr', 'purchase', 'marketing'
-  const deptRoles = departmentRoles[basePath];
+  // Department-specific checks (hr, purchase, marketing, finance, itsm)
   if (deptRoles) {
     if (!allUserRoles.some(r => deptRoles.includes(r))) {
+      // Clear any stale workspace pointer so the user doesn't get bounced back
+      try {
+        if (user?.id) {
+          const stored = localStorage.getItem(`workspace.current.${user.id}`);
+          if (stored === basePath) localStorage.removeItem(`workspace.current.${user.id}`);
+        }
+      } catch {}
       return <Navigate to="/dashboard" replace />;
     }
     return <>{children}</>;
