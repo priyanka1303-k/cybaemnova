@@ -800,6 +800,20 @@ Deno.serve(async (req) => {
         .select()
         .single();
       if (error) return json({ error: error.message }, 500);
+
+      // Fire ticket.created notification via central dispatcher (fire-and-forget)
+      try {
+        supabase.functions.invoke('itsm-notify', {
+          body: {
+            event_key: 'ticket.created',
+            ticket_id: (created as any)?.id,
+            actor_user_id: user.id,
+          },
+        }).catch((e) => console.error('[support-portal] itsm-notify failed:', e));
+      } catch (e) {
+        console.error('[support-portal] itsm-notify dispatch error:', e);
+      }
+
       return json({ ticket: created });
     }
 
