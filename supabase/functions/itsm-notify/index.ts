@@ -252,21 +252,18 @@ Deno.serve(async (req) => {
     // Add static CC
     for (const cc of STATIC_CC) addEmail(cc, 'static_cc');
 
-    // Send emails via send-notification-email
+    // Send emails via the same `send-email` function that sales uses (direct SMTP, working).
     const sendPromises: Promise<any>[] = [];
     const logRows: any[] = [];
     for (const [email, info] of emailRecipients) {
-      sendPromises.push(supabase.functions.invoke('send-notification-email', {
+      sendPromises.push(supabase.functions.invoke('send-email', {
         body: {
-          event_type: body.event_key,
-          user_id: info.user_id || '',
-          user_email: email,
-          title: subject,
-          message: html.replace(/<[^>]+>/g, ' ').slice(0, 500),
-          module: 'itsm',
-          entity_id: ticket?.id || visit?.id,
-          entity_type: ticket ? 'support_ticket' : 'visit',
-          details: { CustomHtml: html },
+          to: email,
+          subject,
+          html,
+          email_type: 'itsm_notification',
+          notification_type: body.event_key,
+          module_source: 'itsm',
         },
       }).catch(e => ({ error: e?.message })));
       logRows.push({
