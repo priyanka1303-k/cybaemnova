@@ -184,8 +184,9 @@ Deno.serve(async (req) => {
 
     if (leadError) {
       console.error('Lead creation error:', leadError);
-      
+
       await supabase.from('lead_sync_logs').insert({
+        tenant_id: tenantId,
         integration_name: 'website',
         action: 'lead_received',
         status: 'failed',
@@ -196,12 +197,11 @@ Deno.serve(async (req) => {
       throw leadError;
     }
 
-    console.log('Lead created successfully:', lead.id);
-
-    // Trigger email notification to admins and branch managers
+    // Trigger email notification
     await supabase.functions.invoke('notify-new-lead', {
       body: {
         lead_id: lead.id,
+        tenant_id: tenantId,
         business_name: payload.business_name,
         contact_person: payload.contact_person,
         mobile: cleanMobile,
@@ -211,8 +211,8 @@ Deno.serve(async (req) => {
       },
     }).catch(err => console.error('Notification error:', err));
 
-    // Log successful sync
     await supabase.from('lead_sync_logs').insert({
+      tenant_id: tenantId,
       integration_name: 'website',
       action: 'lead_received',
       status: 'success',
@@ -221,18 +221,17 @@ Deno.serve(async (req) => {
       is_duplicate: duplicateId != null,
     });
 
-    // Update last sync
     await supabase
       .from('lead_integration_settings')
-      .update({ 
+      .update({
         last_sync_at: new Date().toISOString(),
         last_sync_status: 'success',
         error_message: null,
       })
-      .eq('integration_name', 'website');
+      .eq('id', settings.id);
 
-    // Notify sales executive
     await supabase.from('notifications').insert({
+      tenant_id: tenantId,
       user_id: salesExecId,
       notification_type: 'sla_warning',
       title: '🌐 New Website Lead',
@@ -240,9 +239,9 @@ Deno.serve(async (req) => {
       related_id: lead.id,
     });
 
-    // Notify if duplicate
     if (duplicateId) {
       await supabase.from('notifications').insert({
+        tenant_id: tenantId,
         user_id: salesExecId,
         notification_type: 'deal_closed',
         title: '⚠️ Duplicate Lead Detected',
