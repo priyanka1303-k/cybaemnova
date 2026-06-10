@@ -42486,6 +42486,10 @@ export type Database = {
         Returns: Json
       }
       check_duplicate_lead: { Args: { mobile_number: string }; Returns: string }
+      check_duplicate_lead_tenant: {
+        Args: { p_mobile: string; p_tenant_id: string }
+        Returns: string
+      }
       check_duplicate_prospect: {
         Args: { p_call_list_id: string; p_mobile: string }
         Returns: string
@@ -42765,6 +42769,10 @@ export type Database = {
       get_my_app_role: { Args: never; Returns: string }
       get_my_tenant_id: { Args: never; Returns: string }
       get_next_sales_executive: { Args: never; Returns: string }
+      get_next_sales_executive_for_tenant: {
+        Args: { p_tenant_id: string }
+        Returns: string
+      }
       get_or_create_entity_chat: {
         Args: {
           p_creator_id: string

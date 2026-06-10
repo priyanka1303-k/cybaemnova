@@ -50,20 +50,33 @@ A shared helper `supabase/functions/_shared/tenant.ts` is now available exportin
 - `logTenantViolation(...)` — best-effort audit trail.
 - `adminClient()` — convenience.
 
-### Priority sweep targets (rewrite in next batches)
-| Function | Why prioritized |
-|---|---|
-| `support-portal` | ITSM ticket data, cross-tenant if origin spoofed |
-| `itsm-notify` | Notifications addressed to wrong tenant possible |
-| `client-portal` / `customer-portal-fetch` | Customer-facing data exposure |
-| `lead-form-submit` / `website-lead` / `custom-lead-api` | Lead ingestion — must tag to correct tenant |
-| `notify-new-lead` | Notification routing |
-| `create-user` / `user-invite` | Provisioning into wrong tenant |
-| `process-payment` / `payment-webhook` | Finance |
-| `generate-invoice` | Finance |
-| `meta-webhook` / `linkedin-webhook` / `google-ads-webhook` | Marketing lead ingestion |
-| `data-anonymize` / `data-restore` / `backup-export` | Bulk data — high blast radius |
-| `manage-super-admin` | Privilege escalation surface |
+### Phase 3 batch 1 — Lead intake (APPLIED ✅)
+
+**DB hardening (migration `…-tenant-scoped-lead-intake`):**
+- Removed global `UNIQUE(integration_name)` on `lead_integration_settings`; added composite `UNIQUE(tenant_id, integration_name)`.
+- Removed hard-coded default tenant value.
+- Added lookup indexes on `api_key` and `webhook_secret`.
+- New tenant-scoped helpers:
+  - `check_duplicate_lead_tenant(mobile, tenant)` — only checks within caller's tenant.
+  - `get_next_sales_executive_for_tenant(tenant)` — round-robin restricted to that tenant's users.
+
+**Edge functions rewritten:**
+- `website-lead` — resolves tenant from inbound `x-api-key` against per-tenant settings row; all inserts (`leads`, `lead_sync_logs`, `notifications`) now carry `tenant_id`.
+- `custom-lead-api` — same pattern for `x-api-key` or `Bearer` token; `assign_to` lookup now restricted to caller tenant's profiles.
+- `lead-form-submit` — already used `form.tenant_id` correctly; no change needed.
+
+### Priority sweep targets (next batches)
+| Function | Why prioritized | Status |
+|---|---|---|
+| `meta-webhook` / `google-ads-webhook` / `linkedin-webhook` | Use `integration_settings` (still globally unique on `integration_name`); need the same per-tenant treatment | ⏳ pending |
+| `support-portal` / `itsm-notify` | Already hardened in earlier turns; re-audit after frontend sweep | ✅ partial |
+| `client-portal` / `customer-portal-fetch` | Customer-facing data exposure | ⏳ pending |
+| `notify-new-lead` | Notification routing | ⏳ pending |
+| `create-user` / `user-invite` | Provisioning into wrong tenant | ⏳ pending |
+| `process-payment` / `payment-webhook` / `generate-invoice` | Finance | ⏳ pending |
+| `data-anonymize` / `data-restore` / `backup-export` | High blast radius | ⏳ pending |
+| `manage-super-admin` | Privilege escalation surface | ⏳ pending |
+| `automation-engine` | Calls global `get_next_sales_executive` | ⏳ pending |
 
 Lower-priority (still in scope): all `ai-*`, `zoho-*`, `recording-*`, `hr-*`, scheduled jobs.
 

@@ -54,29 +54,23 @@ Deno.serve(async (req) => {
     const bearerToken = authHeader?.replace('Bearer ', '');
     const clientIP = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'unknown';
     
+    // Resolve tenant from inbound API key / bearer token
+    const presentedKey = apiKey || bearerToken;
+    if (!presentedKey) {
+      return new Response(
+        JSON.stringify({ error: 'Unauthorized', message: 'Missing x-api-key or Bearer token' }),
+        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
     const { data: settings } = await supabase
       .from('lead_integration_settings')
       .select('*')
       .eq('integration_name', 'custom_api')
-      .single();
+      .or(`api_key.eq.${presentedKey},webhook_secret.eq.${presentedKey}`)
+      .maybeSingle();
 
-    if (!settings?.is_enabled) {
-      console.log('Custom API integration is disabled');
-      return new Response(
-        JSON.stringify({ error: 'Integration disabled' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Validate authentication
-    const validKey = apiKey === settings.api_key || 
-                     bearerToken === settings.api_key ||
-                     apiKey === settings.webhook_secret ||
-                     bearerToken === settings.webhook_secret;
-    
-    if (!validKey) {
-      console.log('Invalid API key or Bearer token');
-      
+    if (!settings) {
       await supabase.from('lead_sync_logs').insert({
         integration_name: 'custom_api',
         action: 'lead_received',
@@ -86,18 +80,29 @@ Deno.serve(async (req) => {
       });
 
       return new Response(
-        JSON.stringify({ 
-          error: 'Unauthorized',
-          message: 'Provide valid API key via x-api-key header or Bearer token'
-        }),
+        JSON.stringify({ error: 'Unauthorized', message: 'Invalid API key' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (!settings.is_enabled) {
+      return new Response(
+        JSON.stringify({ error: 'Integration disabled' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const tenantId: string = settings.tenant_id;
+    if (!tenantId) {
+      return new Response(
+        JSON.stringify({ error: 'Integration not tenant-scoped' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     // Check IP allowlist if configured
     const allowedIPs = (settings.settings as any)?.allowed_ips || [];
     if (allowedIPs.length > 0 && !allowedIPs.includes(clientIP) && !allowedIPs.includes('*')) {
-      console.log('IP not allowed:', clientIP);
       return new Response(
         JSON.stringify({ error: 'IP address not allowed' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -164,37 +169,36 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Check for duplicates
-    const { data: duplicateId } = await supabase.rpc('check_duplicate_lead', { 
-      mobile_number: cleanMobile 
+    // Tenant-scoped duplicate check
+    const { data: duplicateId } = await supabase.rpc('check_duplicate_lead_tenant', {
+      p_mobile: cleanMobile,
+      p_tenant_id: tenantId,
     });
 
-    // Get sales executive - either specified or round-robin
+    // Sales executive (tenant-scoped, with optional override)
     let salesExecId: string | null = null;
-    
+
     if (payload.assign_to) {
-      // Try to find the specified sales executive
       const { data: assignee } = await supabase
         .from('profiles')
         .select('id')
+        .eq('tenant_id', tenantId)
         .or(`id.eq.${payload.assign_to},email.eq.${payload.assign_to}`)
-        .single();
-      
-      if (assignee) {
-        salesExecId = assignee.id;
-      }
+        .maybeSingle();
+
+      if (assignee) salesExecId = assignee.id;
     }
-    
+
     if (!salesExecId) {
-      // Fall back to round-robin
-      const { data } = await supabase.rpc('get_next_sales_executive');
+      const { data } = await supabase.rpc('get_next_sales_executive_for_tenant', {
+        p_tenant_id: tenantId,
+      });
       salesExecId = data;
     }
 
     if (!salesExecId) {
-      console.log('No sales executives available for assignment');
-      
       await supabase.from('lead_sync_logs').insert({
+        tenant_id: tenantId,
         integration_name: 'custom_api',
         action: 'lead_received',
         status: 'failed',
@@ -209,10 +213,10 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Create the lead
     const { data: lead, error: leadError } = await supabase
       .from('leads')
       .insert({
+        tenant_id: tenantId,
         business_name: payload.business_name,
         contact_person: payload.contact_person,
         mobile: cleanMobile,
@@ -236,8 +240,9 @@ Deno.serve(async (req) => {
 
     if (leadError) {
       console.error('Lead creation error:', leadError);
-      
+
       await supabase.from('lead_sync_logs').insert({
+        tenant_id: tenantId,
         integration_name: 'custom_api',
         action: 'lead_received',
         status: 'failed',
@@ -249,10 +254,8 @@ Deno.serve(async (req) => {
       throw leadError;
     }
 
-    console.log('Lead created successfully:', lead.id);
-
-    // Log successful sync
     await supabase.from('lead_sync_logs').insert({
+      tenant_id: tenantId,
       integration_name: 'custom_api',
       action: 'lead_received',
       status: 'success',
@@ -262,18 +265,17 @@ Deno.serve(async (req) => {
       is_duplicate: duplicateId != null,
     });
 
-    // Update last sync
     await supabase
       .from('lead_integration_settings')
-      .update({ 
+      .update({
         last_sync_at: new Date().toISOString(),
         last_sync_status: 'success',
         error_message: null,
       })
-      .eq('integration_name', 'custom_api');
+      .eq('id', settings.id);
 
-    // Notify sales executive
     await supabase.from('notifications').insert({
+      tenant_id: tenantId,
       user_id: salesExecId,
       notification_type: 'sla_warning',
       title: `📥 New Lead${payload.source_name ? ` from ${payload.source_name}` : ''}`,
@@ -281,9 +283,9 @@ Deno.serve(async (req) => {
       related_id: lead.id,
     });
 
-    // Notify if duplicate
     if (duplicateId) {
       await supabase.from('notifications').insert({
+        tenant_id: tenantId,
         user_id: salesExecId,
         notification_type: 'deal_closed',
         title: '⚠️ Duplicate Lead Detected',
@@ -293,8 +295,8 @@ Deno.serve(async (req) => {
     }
 
     return new Response(
-      JSON.stringify({ 
-        success: true, 
+      JSON.stringify({
+        success: true,
         data: {
           lead_id: lead.id,
           lead_number: lead.lead_number,
@@ -309,14 +311,6 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     console.error('Error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
-    
-    await supabase
-      .from('lead_integration_settings')
-      .update({ 
-        last_sync_status: 'failed',
-        error_message: message,
-      })
-      .eq('integration_name', 'custom_api');
 
     return new Response(
       JSON.stringify({ error: message }),
