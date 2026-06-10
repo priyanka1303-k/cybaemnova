@@ -106,7 +106,152 @@ Deno.serve(async (req) => {
           created_by: u.user.id,
         }).select().single();
         if (error) return json({ error: error.message }, 500);
-        return json({ company: created });
+
+        // Auto-invite a primary company admin via email so they can set password
+        // and manage their own users from the customer portal.
+        let invite: any = null;
+        const inviteEmail = (p.contact_email || p.email || '').toString().trim().toLowerCase();
+        if (inviteEmail) {
+          try {
+            const fullName = (p.contact_name || '').toString().trim()
+              || `${p.name} Admin`;
+            // Reuse existing portal_users row if present, else create with random hash
+            let portalUserId: string | null = null;
+            const { data: existingUser } = await supabase.from('portal_users')
+              .select('id').eq('tenant_id', adminTenantId).eq('email', inviteEmail).maybeSingle();
+            if (existingUser) {
+              portalUserId = existingUser.id;
+            } else {
+              const salt = randomToken(16);
+              const tempHash = await hashPassword(randomToken(16), salt);
+              const { data: nu, error: nuErr } = await supabase.from('portal_users').insert({
+                tenant_id: adminTenantId,
+                full_name: fullName,
+                email: inviteEmail,
+                phone: p.contact_phone || p.phone || null,
+                password_hash: tempHash,
+                password_salt: salt,
+                role: 'company_admin',
+                is_verified: false,
+              }).select('id').single();
+              if (nuErr) throw nuErr;
+              portalUserId = nu.id;
+            }
+
+            // Ensure membership linking them to the new company as admin
+            const { data: existingMem } = await supabase.from('portal_company_members')
+              .select('id').eq('portal_user_id', portalUserId!).eq('company_id', created.id).maybeSingle();
+            if (!existingMem) {
+              await supabase.from('portal_company_members').insert({
+                tenant_id: adminTenantId,
+                company_id: created.id,
+                portal_user_id: portalUserId!,
+                member_role: 'company_admin',
+                status: 'active',
+                approved_by: u.user.id,
+                approved_at: new Date().toISOString(),
+                is_primary_company: true,
+              });
+            }
+
+            // Generate a one-time setup token (valid 7 days)
+            const setupToken = randomToken();
+            const tokenHash = await sha256(setupToken);
+            await supabase.from('portal_password_resets').insert({
+              portal_user_id: portalUserId!,
+              token_hash: tokenHash,
+              expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+            });
+
+            // Resolve tenant slug + base URL for the link
+            const { data: tnt } = await supabase.from('tenants')
+              .select('slug, name, logo_url').eq('id', adminTenantId).maybeSingle();
+            const slug = tnt?.slug || 'default';
+            const tenantName = tnt?.name || 'Support Portal';
+            const APP_BASE_URL = (Deno.env.get('APP_BASE_URL')
+              || 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app').replace(/\/$/, '');
+            const setupLink = `${APP_BASE_URL}/support/${slug}/set-password?token=${setupToken}`;
+            const loginLink = `${APP_BASE_URL}/support/${slug}/login`;
+
+            const subject = `Welcome to ${tenantName} Customer Portal — set up your account`;
+            const html = `
+              <div style="font-family:Arial,Helvetica,sans-serif;max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e6e8eb;border-radius:10px;overflow:hidden">
+                <div style="background:#0f172a;padding:22px 28px;color:#ffffff">
+                  <div style="font-size:18px;font-weight:700">${tenantName}</div>
+                  <div style="font-size:13px;opacity:.85">Customer Self-Service Portal</div>
+                </div>
+                <div style="padding:26px 28px;color:#0f172a;font-size:14px;line-height:1.55">
+                  <p>Hi ${fullName},</p>
+                  <p>An account has been created for <b>${p.name}</b> on the <b>${tenantName}</b> customer portal.
+                  As the primary administrator you can raise &amp; track support tickets, view your assets &amp; AMCs,
+                  and invite or manage your own team members from a single dashboard.</p>
+                  <p style="margin:22px 0">
+                    <a href="${setupLink}" style="background:#2563eb;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:6px;font-weight:600;display:inline-block">Set your password &amp; activate account</a>
+                  </p>
+                  <p style="font-size:12px;color:#64748b">This secure link is valid for 7 days. If it expires, contact your account manager to receive a new one.</p>
+                  <hr style="border:none;border-top:1px solid #e6e8eb;margin:20px 0" />
+                  <div style="font-size:13px">
+                    <div><b>Portal:</b> <a href="${loginLink}" style="color:#2563eb">${loginLink}</a></div>
+                    <div><b>Login email:</b> ${inviteEmail}</div>
+                    <div><b>Role:</b> Company Administrator</div>
+                  </div>
+                </div>
+                <div style="background:#f8fafc;padding:14px 28px;color:#64748b;font-size:12px;text-align:center">
+                  You received this email because your organisation was registered on ${tenantName}'s support portal.
+                </div>
+              </div>`;
+
+            await supabase.functions.invoke('send-email', {
+              body: {
+                to: inviteEmail,
+                subject,
+                html,
+                email_type: 'portal_invite',
+                notification_type: 'company_portal_invite',
+                module_source: 'itsm',
+              },
+            });
+            invite = { sent_to: inviteEmail, portal_user_id: portalUserId };
+          } catch (e: any) {
+            console.error('admin_create_company invite error', e?.message || e);
+            invite = { error: e?.message || String(e) };
+          }
+        }
+
+        return json({ company: created, invite });
+      }
+
+      if (action === 'admin_resend_invite') {
+        const companyId = payload?.company_id;
+        if (!companyId) return json({ error: 'company_id required' }, 400);
+        const { data: comp } = await supabase.from('portal_companies')
+          .select('id, name, email, tenant_id').eq('id', companyId).eq('tenant_id', adminTenantId).maybeSingle();
+        if (!comp) return json({ error: 'Company not found' }, 404);
+        // Find primary admin member
+        const { data: mem } = await supabase.from('portal_company_members')
+          .select('portal_user_id, portal_users:portal_user_id(id,email,full_name)')
+          .eq('company_id', companyId).eq('member_role', 'company_admin')
+          .order('created_at', { ascending: true }).limit(1).maybeSingle();
+        const pu: any = (mem as any)?.portal_users;
+        const inviteEmail = (pu?.email || comp.email || '').toLowerCase();
+        if (!pu || !inviteEmail) return json({ error: 'No admin user to invite' }, 400);
+
+        const setupToken = randomToken();
+        const tokenHash = await sha256(setupToken);
+        await supabase.from('portal_password_resets').insert({
+          portal_user_id: pu.id,
+          token_hash: tokenHash,
+          expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        });
+        const { data: tnt } = await supabase.from('tenants').select('slug,name').eq('id', adminTenantId).maybeSingle();
+        const slug = tnt?.slug || 'default';
+        const APP_BASE_URL = (Deno.env.get('APP_BASE_URL') || 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app').replace(/\/$/, '');
+        const setupLink = `${APP_BASE_URL}/support/${slug}/set-password?token=${setupToken}`;
+        const html = `<div style="font-family:Arial;max-width:620px;margin:auto"><h2>${tnt?.name || 'Support Portal'}</h2><p>Hi ${pu.full_name || ''},</p><p>Use the secure link below to set your password and activate your customer portal account for <b>${comp.name}</b>.</p><p><a href="${setupLink}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">Set password</a></p><p style="font-size:12px;color:#64748b">Link valid for 7 days.</p></div>`;
+        await supabase.functions.invoke('send-email', {
+          body: { to: inviteEmail, subject: `Activate your ${tnt?.name || 'Support'} portal account`, html, email_type: 'portal_invite', notification_type: 'company_portal_invite', module_source: 'itsm' },
+        });
+        return json({ ok: true, sent_to: inviteEmail });
       }
 
       if (action === 'admin_create_user') {
@@ -290,6 +435,55 @@ Deno.serve(async (req) => {
       });
     }
 
+
+    if (action === 'verify_setup_token') {
+      const { token } = payload || {};
+      if (!token) return json({ error: 'Token required' }, 400);
+      const tokenHash = await sha256(token);
+      const { data: row } = await supabase.from('portal_password_resets')
+        .select('id, portal_user_id, expires_at, used_at, portal_users:portal_user_id(id,email,full_name,tenant_id)')
+        .eq('token_hash', tokenHash).maybeSingle();
+      if (!row || row.used_at || new Date(row.expires_at) < new Date()) {
+        return json({ error: 'Invalid or expired link' }, 400);
+      }
+      const pu: any = (row as any).portal_users;
+      if (!pu || pu.tenant_id !== tenant.id) return json({ error: 'Invalid link' }, 400);
+      return json({ email: pu.email, full_name: pu.full_name });
+    }
+
+    if (action === 'complete_password_setup') {
+      const { token, password } = payload || {};
+      if (!token || !password) return json({ error: 'Token and password required' }, 400);
+      if (String(password).length < 8) return json({ error: 'Password must be at least 8 characters' }, 400);
+      const tokenHash = await sha256(token);
+      const { data: row } = await supabase.from('portal_password_resets')
+        .select('id, portal_user_id, expires_at, used_at, portal_users:portal_user_id(id,tenant_id,email,full_name,role,client_id)')
+        .eq('token_hash', tokenHash).maybeSingle();
+      if (!row || row.used_at || new Date(row.expires_at) < new Date()) {
+        return json({ error: 'Invalid or expired link' }, 400);
+      }
+      const pu: any = (row as any).portal_users;
+      if (!pu || pu.tenant_id !== tenant.id) return json({ error: 'Invalid link' }, 400);
+
+      const salt = randomToken(16);
+      const hash = await hashPassword(password, salt);
+      await supabase.from('portal_users').update({
+        password_hash: hash, password_salt: salt, is_verified: true, is_active: true,
+      }).eq('id', pu.id);
+      await supabase.from('portal_password_resets').update({ used_at: new Date().toISOString() }).eq('id', row.id);
+      // Activate any pending memberships for this user
+      await supabase.from('portal_company_members').update({ status: 'active' })
+        .eq('portal_user_id', pu.id).eq('status', 'pending');
+
+      // Auto-login
+      const sToken = randomToken();
+      const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      await supabase.from('portal_sessions').insert({
+        portal_user_id: pu.id, tenant_id: tenant.id, session_token: sToken, expires_at: expires,
+      });
+      await supabase.from('portal_users').update({ last_login_at: new Date().toISOString() }).eq('id', pu.id);
+      return json({ token: sToken, user: { id: pu.id, email: pu.email, full_name: pu.full_name, role: pu.role, client_id: pu.client_id } });
+    }
 
     if (action === 'login') {
       const { email, password } = payload || {};

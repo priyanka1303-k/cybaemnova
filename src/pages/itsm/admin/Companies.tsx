@@ -156,13 +156,32 @@ const Companies: React.FC = () => {
       if (data?.error) throw new Error(data.error);
       return data;
     },
-    onSuccess: () => {
-      toast.success('Company created');
+    onSuccess: (data: any) => {
+      if (data?.invite?.sent_to) {
+        toast.success(`Company created. Activation email sent to ${data.invite.sent_to}.`);
+      } else if (data?.invite?.error) {
+        toast.warning(`Company created, but invite email failed: ${data.invite.error}`);
+      } else {
+        toast.success('Company created');
+      }
       qc.invalidateQueries({ queryKey: ['portal-companies'] });
       qc.invalidateQueries({ queryKey: ['portal-companies-counts'] });
       setCreateOpen(false);
       setCreateForm({ auto_approve: true });
     },
+    onError: (e: any) => toast.error(e.message),
+  });
+
+  const resendInvite = useMutation({
+    mutationFn: async (company_id: string) => {
+      const { data, error } = await supabase.functions.invoke('support-portal', {
+        body: { action: 'admin_resend_invite', payload: { company_id } },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      return data;
+    },
+    onSuccess: (data: any) => toast.success(`Invite sent to ${data.sent_to}`),
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -280,6 +299,9 @@ const Companies: React.FC = () => {
                           <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { setEditing(c); setEditForm(c); }}>
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
+                          <Button size="sm" variant="outline" className="h-7 text-xs" title="Resend activation email" onClick={() => resendInvite.mutate(c.id)} disabled={resendInvite.isPending}>
+                            Resend invite
+                          </Button>
                           <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => navigate(`/itsm/admin/companies/${c.id}`)}>
                             <ExternalLink className="h-3.5 w-3.5" />
                           </Button>
@@ -372,7 +394,7 @@ const Companies: React.FC = () => {
             {([
               ['name', 'Company name *'], ['code', 'Code'], ['industry', 'Industry'],
               ['website', 'Website'], ['gst_number', 'GST / Tax ID'],
-              ['email', 'Email'], ['phone', 'Phone'],
+              ['email', 'Company email'], ['phone', 'Phone'],
               ['address', 'Address'], ['city', 'City'],
               ['state', 'State'], ['country', 'Country'],
             ] as const).map(([key, label]) => (
@@ -384,6 +406,38 @@ const Companies: React.FC = () => {
                 />
               </div>
             ))}
+            <div className="md:col-span-2 border-t pt-3 mt-1">
+              <div className="text-xs font-medium text-muted-foreground mb-2">Primary administrator (will receive an activation email)</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs">Contact name</Label>
+                  <Input
+                    value={(createForm as any).contact_name ?? ''}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, contact_name: e.target.value } as any))}
+                    placeholder="e.g. Rohan Bhosale"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs">Contact email</Label>
+                  <Input
+                    type="email"
+                    value={(createForm as any).contact_email ?? (createForm as any).email ?? ''}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, contact_email: e.target.value } as any))}
+                    placeholder="admin@company.com"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs">Contact phone</Label>
+                  <Input
+                    value={(createForm as any).contact_phone ?? ''}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, contact_phone: e.target.value } as any))}
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                If provided, we'll create a Company Admin login and email them a secure link to set their password and start managing their team.
+              </p>
+            </div>
             <label className="flex items-center gap-2 text-sm md:col-span-2">
               <input
                 type="checkbox"
