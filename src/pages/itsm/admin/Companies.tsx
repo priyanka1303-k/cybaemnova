@@ -299,6 +299,9 @@ const Companies: React.FC = () => {
                           <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { setEditing(c); setEditForm(c); }}>
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
+                          <Button size="sm" variant="outline" className="h-7 text-xs" title="Resend activation email" onClick={() => resendInvite.mutate(c.id)} disabled={resendInvite.isPending}>
+                            Resend invite
+                          </Button>
                           <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => navigate(`/itsm/admin/companies/${c.id}`)}>
                             <ExternalLink className="h-3.5 w-3.5" />
                           </Button>
