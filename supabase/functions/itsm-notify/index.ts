@@ -67,8 +67,8 @@ function buildProfessionalEmail(args: {
   const { eventKey, subject, innerHtml, ticket, visit, vars } = args;
   const meta = EVENT_META[eventKey] || { accent: '#2383E2', banner: subject, icon: '📧' };
   const prio = PRIORITY_COLORS[(ticket?.priority || 'normal').toLowerCase()] || PRIORITY_COLORS.normal;
-  const ticketLink = vars.TicketLink || 'https://nova.cybaemtech.com';
-  const portalLink = vars.PortalLink || 'https://nova.cybaemtech.com/support-portal';
+  const ticketLink = vars.TicketLink || '#';
+  const portalLink = vars.PortalLink || '#';
 
   const rows: Array<[string, string]> = [];
   if (ticket?.ticket_number) rows.push(['Ticket #', esc(ticket.ticket_number)]);
