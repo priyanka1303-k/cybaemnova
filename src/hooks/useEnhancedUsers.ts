@@ -259,9 +259,18 @@ export const useEnhancedUsers = () => {
   // Add secondary role
   const addSecondaryRole = useMutation({
     mutationFn: async ({ userId, roleId }: { userId: string; roleId: string }) => {
+      // Stamp the row with the target user's tenant so it passes the
+      // tenant_isolation_clamp RLS check on user_secondary_roles.
+      const { data: targetProfile } = await supabase
+        .from('profiles')
+        .select('tenant_id')
+        .eq('id', userId)
+        .maybeSingle();
+      const targetTenantId = (targetProfile as any)?.tenant_id ?? null;
+
       const { error } = await supabase
         .from('user_secondary_roles')
-        .insert({ user_id: userId, role_id: roleId, created_by: user?.id });
+        .insert({ user_id: userId, role_id: roleId, created_by: user?.id, tenant_id: targetTenantId } as any);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -271,6 +280,7 @@ export const useEnhancedUsers = () => {
       toast({ title: 'Failed to add role', description: error.message, variant: 'destructive' });
     },
   });
+
 
   // Remove secondary role
   const removeSecondaryRole = useMutation({
