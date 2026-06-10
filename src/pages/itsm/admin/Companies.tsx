@@ -372,7 +372,7 @@ const Companies: React.FC = () => {
             {([
               ['name', 'Company name *'], ['code', 'Code'], ['industry', 'Industry'],
               ['website', 'Website'], ['gst_number', 'GST / Tax ID'],
-              ['email', 'Email'], ['phone', 'Phone'],
+              ['email', 'Company email'], ['phone', 'Phone'],
               ['address', 'Address'], ['city', 'City'],
               ['state', 'State'], ['country', 'Country'],
             ] as const).map(([key, label]) => (
@@ -384,6 +384,38 @@ const Companies: React.FC = () => {
                 />
               </div>
             ))}
+            <div className="md:col-span-2 border-t pt-3 mt-1">
+              <div className="text-xs font-medium text-muted-foreground mb-2">Primary administrator (will receive an activation email)</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs">Contact name</Label>
+                  <Input
+                    value={(createForm as any).contact_name ?? ''}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, contact_name: e.target.value } as any))}
+                    placeholder="e.g. Rohan Bhosale"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs">Contact email</Label>
+                  <Input
+                    type="email"
+                    value={(createForm as any).contact_email ?? (createForm as any).email ?? ''}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, contact_email: e.target.value } as any))}
+                    placeholder="admin@company.com"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs">Contact phone</Label>
+                  <Input
+                    value={(createForm as any).contact_phone ?? ''}
+                    onChange={(e) => setCreateForm((f) => ({ ...f, contact_phone: e.target.value } as any))}
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                If provided, we'll create a Company Admin login and email them a secure link to set their password and start managing their team.
+              </p>
+            </div>
             <label className="flex items-center gap-2 text-sm md:col-span-2">
               <input
                 type="checkbox"
