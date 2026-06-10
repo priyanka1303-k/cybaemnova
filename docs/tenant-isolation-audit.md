@@ -69,14 +69,15 @@ A shared helper `supabase/functions/_shared/tenant.ts` is now available exportin
 | Function | Why prioritized | Status |
 |---|---|---|
 | `meta-webhook` / `google-ads-webhook` / `linkedin-webhook` | Marketing lead ingestion — `integration_settings` now tenant-scoped, secret resolves the tenant | ✅ done (batch 2) |
-| `support-portal` / `itsm-notify` | Already hardened in earlier turns; re-audit after frontend sweep | ✅ partial |
-| `client-portal` / `customer-portal-fetch` | Customer-facing data exposure | ⏳ pending |
-| `notify-new-lead` | Notification routing | ⏳ pending |
-| `create-user` / `user-invite` | Provisioning into wrong tenant | ⏳ pending |
+| `support-portal` | Tightened: `ticket_categories` + `assets` lookups now scope by `tenant_id` | ✅ done (batch 4) |
+| `client-portal` | `client_details` writes now stamp `tenant_id` from closure; `delivery_sla` update tenant-filtered | ✅ done (batch 4) |
+| `customer-portal-fetch` | Already token→tenant scoped; reviewed, no change | ✅ done (batch 4) |
+| `notify-new-lead` | Scope `user_roles` + `profiles` to creator tenant | ✅ done (batch 3) |
+| `create-user` / `user-invite` | Provisioning into wrong tenant | ✅ done (batch 3) |
 | `process-payment` / `payment-webhook` / `generate-invoice` | Finance | ⏳ pending |
 | `data-anonymize` / `data-restore` / `backup-export` | High blast radius | ⏳ pending |
 | `manage-super-admin` | Privilege escalation surface | ⏳ pending |
-| `automation-engine` | Calls global `get_next_sales_executive` | ⏳ pending |
+| `automation-engine` | Calls global `get_next_sales_executive` | ✅ done (batch 3) |
 
 Lower-priority (still in scope): all `ai-*`, `zoho-*`, `recording-*`, `hr-*`, scheduled jobs.
 

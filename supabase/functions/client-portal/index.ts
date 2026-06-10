@@ -77,6 +77,14 @@ Deno.serve(async (req) => {
         });
       }
 
+      // Resolve tenant_id from the closure so writes are tenant-stamped
+      const { data: closureRow } = await supabase
+        .from('closures')
+        .select('tenant_id')
+        .eq('id', closure_id)
+        .maybeSingle();
+      const tenantId = closureRow?.tenant_id ?? null;
+
       const { data: existing } = await supabase
         .from('client_details')
         .select('id')
@@ -86,20 +94,21 @@ Deno.serve(async (req) => {
       if (existing) {
         const { error } = await supabase
           .from('client_details')
-          .update({ ...detailsData, submitted_at: new Date().toISOString() })
+          .update({ ...detailsData, tenant_id: tenantId, submitted_at: new Date().toISOString() })
           .eq('closure_id', closure_id);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from('client_details')
-          .insert({ closure_id, ...detailsData, submitted_at: new Date().toISOString() });
+          .insert({ closure_id, tenant_id: tenantId, ...detailsData, submitted_at: new Date().toISOString() });
         if (error) throw error;
       }
 
       await supabase
         .from('delivery_sla')
         .update({ details_received: true })
-        .eq('closure_id', closure_id);
+        .eq('closure_id', closure_id)
+        .eq('tenant_id', tenantId);
 
       return new Response(JSON.stringify({ success: true }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
