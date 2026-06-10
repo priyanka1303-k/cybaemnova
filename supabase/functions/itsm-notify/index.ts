@@ -110,7 +110,15 @@ Deno.serve(async (req) => {
     }
 
     const subject = render(tpl.subject, vars);
-    const html = render(tpl.html_body, vars);
+    const innerHtml = render(tpl.html_body, vars);
+    const html = buildProfessionalEmail({
+      eventKey: body.event_key,
+      subject,
+      innerHtml,
+      ticket,
+      visit,
+      vars,
+    });
 
     // Load routing (tenant override -> global)
     let routing: any[] = [];
