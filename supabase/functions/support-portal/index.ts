@@ -258,7 +258,7 @@ Deno.serve(async (req) => {
         });
         const { data: tnt } = await supabase.from('tenants').select('slug,name').eq('id', adminTenantId).maybeSingle();
         const slug = tnt?.slug || 'default';
-        const APP_BASE_URL = (Deno.env.get('APP_BASE_URL') || 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app').replace(/\/$/, '');
+        const APP_BASE_URL = resolvePortalBaseUrl(req);
         const setupLink = `${APP_BASE_URL}/support/${slug}/set-password?token=${setupToken}`;
         const html = `<div style="font-family:Arial;max-width:620px;margin:auto"><h2>${tnt?.name || 'Support Portal'}</h2><p>Hi ${pu.full_name || ''},</p><p>Use the secure link below to set your password and activate your customer portal account for <b>${comp.name}</b>.</p><p><a href="${setupLink}" style="background:#2563eb;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">Set password</a></p><p style="font-size:12px;color:#64748b">Link valid for 7 days.</p></div>`;
         await supabase.functions.invoke('send-email', {
