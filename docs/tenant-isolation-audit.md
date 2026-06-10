@@ -75,8 +75,8 @@ A shared helper `supabase/functions/_shared/tenant.ts` is now available exportin
 | `notify-new-lead` | Scope `user_roles` + `profiles` to creator tenant | ✅ done (batch 3) |
 | `create-user` / `user-invite` | Provisioning into wrong tenant | ✅ done (batch 3) |
 | `process-payment` / `payment-webhook` / `generate-invoice` | Finance: payment initiation now JWT-validated + closure tenant-scoped; `payment_transactions` stamped with `tenant_id`. Invoice generation enforces `assertTenantMatch` (defaults `tenant_id` to caller's). `payment-webhook` already resolves tenant from gateway metadata. | ✅ done (batch 5) |
-| `data-anonymize` / `data-restore` / `backup-export` | High blast radius | ⏳ pending |
-| `manage-super-admin` | Privilege escalation surface | ⏳ pending |
+| `data-anonymize` / `data-restore` / `backup-export` | High blast radius: anonymize now admin-only and scoped to caller's tenant; restore + export verify `backup_jobs.tenant_id` matches caller (super-admin can target any); audit-log inserts now stamped with tenant. | ✅ done (batch 6) |
+| `manage-super-admin` | Privilege-escalation surface: validates target exists, enforces primary-SA self-edit lock (`nova@cybaemtech.com` cannot be edited by other admins), records every action to `super_admin_audit_log`. | ✅ done (batch 7) |
 | `automation-engine` | Calls global `get_next_sales_executive` | ✅ done (batch 3) |
 
 Lower-priority (still in scope): all `ai-*`, `zoho-*`, `recording-*`, `hr-*`, scheduled jobs.
