@@ -779,7 +779,7 @@ Deno.serve(async (req) => {
       const tn = `TKT-${Date.now().toString(36).toUpperCase()}`;
 
       const { data: cat } = category_id
-        ? await supabase.from('ticket_categories').select('default_sla_hours, default_response_hours, default_priority').eq('id', category_id).maybeSingle()
+        ? await supabase.from('ticket_categories').select('default_sla_hours, default_response_hours, default_priority').eq('id', category_id).eq('tenant_id', tenant.id).maybeSingle()
         : { data: null } as any;
 
       const slaHours = cat?.default_sla_hours ?? 24;
