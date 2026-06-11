@@ -173,6 +173,8 @@ export const useCreateTicket = () => {
         subject: input.subject || 'Untitled',
         description: input.description ?? null,
         client_id: input.client_id ?? null,
+        company_id: (input as any).company_id ?? null,
+        requester_user_id: (input as any).requester_user_id ?? null,
         category_id: input.category_id ?? null,
         subcategory: input.subcategory ?? null,
         subcategory_id: (input as any).subcategory_id ?? null,
@@ -193,6 +195,7 @@ export const useCreateTicket = () => {
         raised_by_type: role === 'client' ? 'client' : 'staff',
         tenant_id: tenantId!,
       };
+
       const { data, error } = await supabase
         .from('support_tickets')
         .insert(payload as any)
