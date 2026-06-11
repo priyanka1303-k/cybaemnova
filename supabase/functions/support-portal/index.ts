@@ -769,17 +769,35 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'ticket_create') {
-      const { subject, description, priority, category_id, asset_id } = payload || {};
+      const { subject, description, priority, category_id, subcategory_id, asset_id } = payload || {};
       if (!subject) return json({ error: 'subject required' }, 400);
 
-      // Allow ticket creation for any authenticated portal user.
-      // Membership/company association is informational only and does not block raising tickets.
+      // Resolve the user's primary company membership so we can link the ticket
+      // to the right portal_company (and therefore the right CRM client).
+      let resolvedCompanyId: string | null = null;
+      let resolvedClientId: string | null = user.client_id || null;
+      const { data: mem } = await supabase
+        .from('portal_company_members')
+        .select('company_id, company:portal_companies(id, client_id)')
+        .eq('portal_user_id', user.id)
+        .eq('status', 'active')
+        .order('is_primary_company', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (mem) {
+        resolvedCompanyId = (mem as any).company_id || null;
+        if (!resolvedClientId) resolvedClientId = (mem as any)?.company?.client_id || null;
+      }
 
       // ticket number
       const tn = `TKT-${Date.now().toString(36).toUpperCase()}`;
 
-      const { data: cat } = category_id
-        ? await supabase.from('ticket_categories').select('default_sla_hours, default_response_hours, default_priority').eq('id', category_id).eq('tenant_id', tenant.id).maybeSingle()
+      // Pull defaults from sub-category first (more specific), then category
+      const catRowId = subcategory_id || category_id;
+      const { data: cat } = catRowId
+        ? await supabase.from('ticket_categories')
+            .select('default_sla_hours, default_response_hours, default_priority')
+            .eq('id', catRowId).eq('tenant_id', tenant.id).maybeSingle()
         : { data: null } as any;
 
       const slaHours = cat?.default_sla_hours ?? 24;
@@ -797,8 +815,11 @@ Deno.serve(async (req) => {
           description: description || null,
           priority: finalPriority,
           status: 'open',
-          client_id: clientFilter,
+          client_id: resolvedClientId,
+          company_id: resolvedCompanyId,
+          requester_user_id: user.id,
           category_id: category_id || null,
+          subcategory_id: subcategory_id || null,
           asset_id: asset_id || null,
           sla_hours: slaHours,
           response_sla_hours: responseHours,
@@ -830,6 +851,7 @@ Deno.serve(async (req) => {
 
       return json({ ticket: created });
     }
+
 
     if (action === 'ticket_comment') {
       const { ticket_id, content } = payload || {};
