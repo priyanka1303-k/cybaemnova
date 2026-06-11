@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FileText, Plus, Sparkles, Trash2, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
+import MainLayout from '@/components/layout/MainLayout';
 
 const TEMPLATES: { value: ProposalV2Template; label: string }[] = [
   { value: 'software_development', label: 'Software Development' },
