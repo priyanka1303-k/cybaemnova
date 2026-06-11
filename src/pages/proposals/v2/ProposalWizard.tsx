@@ -18,6 +18,7 @@ import { ArrowLeft, ArrowRight, Sparkles, Plus, Trash2, CheckCircle2, FileDown, 
 import { toast } from 'sonner';
 import { downloadProposalV2Pdf } from '@/lib/proposals/proposalV2Pdf';
 import { PROPOSAL_TEMPLATE_LIST } from '@/lib/proposals/templates';
+import MainLayout from '@/components/layout/MainLayout';
 
 const STEPS = [
   { key: 'client', label: 'Client Info' },
