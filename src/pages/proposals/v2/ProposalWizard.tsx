@@ -370,10 +370,19 @@ function GenerateStep({ p, data, totals, update }: any) {
   const downloadPdf = async () => {
     try {
       setGenerating(true);
+      const tenantBrand = await getActiveBrand();
       await downloadProposalV2Pdf({
         proposal: p, sections: data.sections, line_items: data.line_items, phases: data.phases,
         shareUrl: shareUrl || undefined,
-        brand: { name: p.prepared_for || undefined },
+        brand: tenantBrand
+          ? {
+              name: tenantBrand.name,
+              logo_url: tenantBrand.logo_url,
+              primary_color: tenantBrand.primary_color,
+              footer_text: tenantBrand.footer_text,
+              support_email: tenantBrand.support_email,
+            }
+          : { name: p.prepared_for || undefined },
       });
       toast.success('PDF downloaded');
     } catch (e: any) {
