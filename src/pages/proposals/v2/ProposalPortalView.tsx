@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { CheckCircle2, XCircle, MessageSquare, FileDown, Eye } from 'lucide-react';
 import { getTemplateConfig } from '@/lib/proposals/templates';
 import { downloadProposalV2Pdf } from '@/lib/proposals/proposalV2Pdf';
+import EsignDialog from './EsignDialog';
 
 export default function ProposalPortalView() {
   const { token } = useParams<{ token: string }>();
