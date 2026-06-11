@@ -872,9 +872,16 @@ Deno.serve(async (req) => {
     }
 
     if (action === 'categories') {
-      const { data } = await supabase.from('ticket_categories').select('id, name, default_priority').eq('tenant_id', tenant.id);
+      const { data } = await supabase
+        .from('ticket_categories')
+        .select('id, name, parent_id, default_priority, default_sla_hours, is_active')
+        .eq('tenant_id', tenant.id)
+        .eq('is_active', true)
+        .order('display_order', { ascending: true })
+        .order('name', { ascending: true });
       return json({ categories: data || [] });
     }
+
 
     if (action === 'knowledge_list') {
       const search = payload?.search?.toString().trim();
