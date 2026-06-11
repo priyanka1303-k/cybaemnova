@@ -370,19 +370,27 @@ function GenerateStep({ p, data, totals, update }: any) {
   const downloadPdf = async () => {
     try {
       setGenerating(true);
-      const tenantBrand = await getActiveBrand();
+      const { supabase } = await import('@/integrations/supabase/client');
+      const [tenantBrand, orgRes] = await Promise.all([
+        getActiveBrand(),
+        supabase
+          .from('tenant_organization_profile')
+          .select('company_name, logo_url, brand_color_primary, primary_email, website')
+          .maybeSingle(),
+      ]);
+      const org = orgRes.data;
+      const brand = {
+        name: tenantBrand?.name || org?.company_name || p.prepared_for || undefined,
+        logo_url: tenantBrand?.logo_url || org?.logo_url || null,
+        primary_color: tenantBrand?.primary_color || org?.brand_color_primary || undefined,
+        footer_text: tenantBrand?.footer_text || undefined,
+        support_email: tenantBrand?.support_email || org?.primary_email || undefined,
+        website: org?.website || undefined,
+      };
       await downloadProposalV2Pdf({
         proposal: p, sections: data.sections, line_items: data.line_items, phases: data.phases,
         shareUrl: shareUrl || undefined,
-        brand: tenantBrand
-          ? {
-              name: tenantBrand.name,
-              logo_url: tenantBrand.logo_url,
-              primary_color: tenantBrand.primary_color,
-              footer_text: tenantBrand.footer_text,
-              support_email: tenantBrand.support_email,
-            }
-          : { name: p.prepared_for || undefined },
+        brand,
       });
       toast.success('PDF downloaded');
     } catch (e: any) {
