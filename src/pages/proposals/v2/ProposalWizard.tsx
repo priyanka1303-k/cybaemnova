@@ -60,7 +60,7 @@ export default function ProposalWizard() {
   }, [data?.line_items]);
 
   if (isLoading || !data?.proposal) {
-    return <div className="p-8 text-muted-foreground">Loading…</div>;
+    return <MainLayout><div className="p-8 text-muted-foreground">Loading…</div></MainLayout>;
   }
   const p = data.proposal;
 
