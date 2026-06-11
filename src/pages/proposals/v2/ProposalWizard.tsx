@@ -338,35 +338,7 @@ export default function ProposalWizard() {
       )}
 
       {/* STEP 7: Generate */}
-      {step === 6 && (
-        <Card>
-          <CardHeader><CardTitle>Generate Proposal</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="rounded-md border p-4 space-y-2">
-              <div className="text-sm text-muted-foreground">Summary</div>
-              <div className="grid md:grid-cols-2 gap-2 text-sm">
-                <div><strong>Client:</strong> {p.client_company || '—'}</div>
-                <div><strong>Template:</strong> {p.template.replace(/_/g, ' ')}</div>
-                <div><strong>Sections:</strong> {data.sections.length}</div>
-                <div><strong>Items:</strong> {data.line_items.length}</div>
-                <div><strong>Phases:</strong> {data.phases.length}</div>
-                <div><strong>Total:</strong> {p.currency} {(totals.subtotal - Number(p.discount) + Number(p.tax)).toLocaleString()}</div>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => update.mutate({ id: p.id, patch: { status: 'internal_review' } })}>
-                Submit for Internal Review
-              </Button>
-              <Button variant="outline" disabled title="PDF engine ships in Phase 2">
-                <FileDown className="h-4 w-4 mr-1" /> Download PDF (Phase 2)
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Branded PDF, customer portal link, DOCX export and e-signature flow ship in Phase 2 & 3.
-            </p>
-          </CardContent>
-        </Card>
-      )}
+      {step === 6 && <GenerateStep p={p} data={data} totals={totals} update={update} />}
 
       {/* Nav */}
       <div className="flex justify-between pt-4">
