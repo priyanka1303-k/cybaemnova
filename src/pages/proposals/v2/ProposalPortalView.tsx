@@ -17,7 +17,7 @@ export default function ProposalPortalView() {
   const { data, isLoading, error } = usePortalProposalV2(token);
   const respond = usePortalRespond();
   const [notes, setNotes] = useState('');
-  const [openDlg, setOpenDlg] = useState<null | 'accept' | 'reject' | 'changes'>(null);
+  const [openDlg, setOpenDlg] = useState<null | 'changes' | 'reject' | 'esign'>(null);
 
   if (isLoading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading proposal…</div>;
   if (error || !data?.proposal) {
@@ -173,18 +173,17 @@ export default function ProposalPortalView() {
           <Card>
             <CardHeader><CardTitle>Your Response</CardTitle></CardHeader>
             <CardContent className="flex flex-wrap gap-3">
-              <Dialog open={openDlg === 'accept'} onOpenChange={(o) => setOpenDlg(o ? 'accept' : null)}>
-                <DialogTrigger asChild>
-                  <Button style={{ background: tpl.accent }}><CheckCircle2 className="h-4 w-4 mr-1" /> Accept Proposal</Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader><DialogTitle>Accept this proposal</DialogTitle></DialogHeader>
-                  <Textarea placeholder="Optional notes (PO #, comments…)" value={notes} onChange={(e) => setNotes(e.target.value)} />
-                  <DialogFooter>
-                    <Button onClick={() => submit('accept')} disabled={respond.isPending}>Confirm Accept</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
+              <Button style={{ background: tpl.accent }} onClick={() => setOpenDlg('esign')}>
+                <CheckCircle2 className="h-4 w-4 mr-1" /> Accept & E-Sign
+              </Button>
+              <EsignDialog
+                open={openDlg === 'esign'}
+                onOpenChange={(o) => setOpenDlg(o ? 'esign' : null)}
+                shareToken={token!}
+                defaultEmail={p.client_email || ''}
+                defaultName={p.client_contact_name || ''}
+                onSigned={() => window.location.reload()}
+              />
 
               <Dialog open={openDlg === 'changes'} onOpenChange={(o) => setOpenDlg(o ? 'changes' : null)}>
                 <DialogTrigger asChild>
