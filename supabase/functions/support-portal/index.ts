@@ -67,7 +67,7 @@ function resolvePortalBaseUrl(req: Request): string {
   if (referer) {
     try { return new URL(referer).origin; } catch { /* ignore */ }
   }
-  return 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app';
+  return 'https://7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app';
 }
 
 Deno.serve(async (req) => {
