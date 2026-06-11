@@ -5,6 +5,7 @@ import {
   useProposalV2, useUpdateProposalV2, useUpsertSection, useUpsertLineItem,
   useDeleteLineItem, useUpsertPhase, useDeletePhase, useGenerateAISection,
   useShareProposalV2, useRevokeShareV2,
+  useTransitionProposalV2, useWorkflowEvents, useProposalSignatures,
 } from '@/hooks/useProposalsV2';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -416,9 +417,6 @@ function GenerateStep({ p, data, totals, update }: any) {
               <Button variant="ghost" onClick={() => revoke.mutate(p.id)}>Revoke</Button>
             </>
           )}
-          <Button variant="outline" onClick={() => update.mutate({ id: p.id, patch: { status: 'internal_review' } })}>
-            Submit for Internal Review
-          </Button>
         </div>
 
         {shareUrl && (
@@ -429,10 +427,99 @@ function GenerateStep({ p, data, totals, update }: any) {
             )}
           </div>
         )}
-        <p className="text-xs text-muted-foreground">
-          Customer-portal view tracks opens, Accept / Reject / Request Changes. E-signature flow ships in Phase 3.
-        </p>
+
+        <ApprovalWorkflowPanel proposal={p} />
       </CardContent>
     </Card>
+  );
+}
+
+// ============ Approval Workflow + Signatures ============
+function ApprovalWorkflowPanel({ proposal }: { proposal: any }) {
+  const transition = useTransitionProposalV2();
+  const { data: events = [] } = useWorkflowEvents(proposal.id);
+  const { data: signatures = [] } = useProposalSignatures(proposal.id);
+
+  const can = (from: string[]) => from.includes(proposal.status);
+  const run = (action: any) => transition.mutate({
+    id: proposal.id, action, currentStatus: proposal.status,
+  });
+
+  return (
+    <div className="border rounded-md p-4 space-y-4 mt-2">
+      <div className="flex items-center justify-between">
+        <div className="font-semibold text-sm">Approval Workflow</div>
+        <Badge variant="outline">{proposal.status.replace(/_/g, ' ')}</Badge>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {can(['draft']) && (
+          <Button size="sm" onClick={() => run('submit_internal_review')}>Submit for Internal Review</Button>
+        )}
+        {can(['internal_review']) && (
+          <>
+            <Button size="sm" onClick={() => run('submit_management_approval')}>Send for Management Approval</Button>
+            <Button size="sm" variant="ghost" onClick={() => run('reject_internal')}>Send back to Draft</Button>
+          </>
+        )}
+        {can(['management_approval']) && (
+          <>
+            <Button size="sm" onClick={() => run('approve')}>Approve → Ready to Share</Button>
+            <Button size="sm" variant="ghost" onClick={() => run('reject_internal')}>Send back to Draft</Button>
+          </>
+        )}
+        {can(['customer_accepted']) && (
+          <Button size="sm" onClick={() => run('mark_won')}>Mark as Won</Button>
+        )}
+        {can(['customer_rejected', 'customer_shared']) && (
+          <Button size="sm" variant="ghost" onClick={() => run('mark_lost')}>Mark as Lost</Button>
+        )}
+      </div>
+
+      {signatures.length > 0 && (
+        <div>
+          <div className="text-xs font-semibold text-muted-foreground mb-2">Signatures</div>
+          <div className="grid md:grid-cols-2 gap-2">
+            {signatures.map((s: any) => (
+              <div key={s.id} className="border rounded p-2 text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold capitalize">{s.party}</span>
+                  {s.otp_verified && <Badge className="text-[10px]">OTP verified</Badge>}
+                </div>
+                <div>{s.signer_name}{s.signer_title ? `, ${s.signer_title}` : ''}</div>
+                {s.signer_email && <div className="text-muted-foreground">{s.signer_email}</div>}
+                <div className="text-muted-foreground">{new Date(s.signed_at).toLocaleString()}</div>
+                {s.signature_image && (
+                  <img src={s.signature_image} alt="signature" className="h-12 mt-1 bg-white border rounded" />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <div className="text-xs font-semibold text-muted-foreground mb-2">Audit Trail</div>
+        {events.length === 0 ? (
+          <div className="text-xs text-muted-foreground">No workflow events yet.</div>
+        ) : (
+          <ol className="space-y-1.5">
+            {events.map((e: any) => (
+              <li key={e.id} className="text-xs flex gap-2">
+                <span className="text-muted-foreground whitespace-nowrap">
+                  {new Date(e.created_at).toLocaleString()}
+                </span>
+                <span className="font-medium">{e.event_type.replace(/_/g, ' ')}</span>
+                {e.from_status && e.to_status && (
+                  <span className="text-muted-foreground">{e.from_status} → {e.to_status}</span>
+                )}
+                {e.actor_name && <span className="text-muted-foreground">by {e.actor_name}</span>}
+                {e.notes && <span className="italic text-muted-foreground">— {e.notes}</span>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </div>
   );
 }
