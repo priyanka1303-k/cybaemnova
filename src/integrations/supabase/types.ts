@@ -29070,6 +29070,50 @@ export type Database = {
           },
         ]
       }
+      proposal_v2_portal_views: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          ip_address: string | null
+          metadata: Json
+          proposal_id: string
+          share_token: string
+          tenant_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          action?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json
+          proposal_id: string
+          share_token: string
+          tenant_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json
+          proposal_id?: string
+          share_token?: string
+          tenant_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_v2_portal_views_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposal_v2_pricing_options: {
         Row: {
           currency: string
@@ -29371,6 +29415,7 @@ export type Database = {
       }
       proposals_v2: {
         Row: {
+          accepted_at: string | null
           account_manager_id: string | null
           client_address: string | null
           client_category: string | null
@@ -29385,14 +29430,20 @@ export type Database = {
           created_at: string
           created_by: string | null
           currency: string
+          customer_response_notes: string | null
           deleted_at: string | null
           discount: number
           id: string
+          last_viewed_at: string | null
           metadata: Json
           prepared_by: string | null
           prepared_for: string | null
           proposal_number: number
           recurring_amount: number
+          rejected_at: string | null
+          share_expires_at: string | null
+          share_token: string | null
+          shared_at: string | null
           source_id: string | null
           source_type: string | null
           status: Database["public"]["Enums"]["proposal_v2_status"]
@@ -29405,8 +29456,10 @@ export type Database = {
           updated_at: string
           valid_until: string | null
           version_number: number
+          view_count: number
         }
         Insert: {
+          accepted_at?: string | null
           account_manager_id?: string | null
           client_address?: string | null
           client_category?: string | null
@@ -29421,14 +29474,20 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string
+          customer_response_notes?: string | null
           deleted_at?: string | null
           discount?: number
           id?: string
+          last_viewed_at?: string | null
           metadata?: Json
           prepared_by?: string | null
           prepared_for?: string | null
           proposal_number?: number
           recurring_amount?: number
+          rejected_at?: string | null
+          share_expires_at?: string | null
+          share_token?: string | null
+          shared_at?: string | null
           source_id?: string | null
           source_type?: string | null
           status?: Database["public"]["Enums"]["proposal_v2_status"]
@@ -29441,8 +29500,10 @@ export type Database = {
           updated_at?: string
           valid_until?: string | null
           version_number?: number
+          view_count?: number
         }
         Update: {
+          accepted_at?: string | null
           account_manager_id?: string | null
           client_address?: string | null
           client_category?: string | null
@@ -29457,14 +29518,20 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string
+          customer_response_notes?: string | null
           deleted_at?: string | null
           discount?: number
           id?: string
+          last_viewed_at?: string | null
           metadata?: Json
           prepared_by?: string | null
           prepared_for?: string | null
           proposal_number?: number
           recurring_amount?: number
+          rejected_at?: string | null
+          share_expires_at?: string | null
+          share_token?: string | null
+          shared_at?: string | null
           source_id?: string | null
           source_type?: string | null
           status?: Database["public"]["Enums"]["proposal_v2_status"]
@@ -29477,6 +29544,7 @@ export type Database = {
           updated_at?: string
           valid_until?: string | null
           version_number?: number
+          view_count?: number
         }
         Relationships: []
       }

@@ -4,6 +4,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   useProposalV2, useUpdateProposalV2, useUpsertSection, useUpsertLineItem,
   useDeleteLineItem, useUpsertPhase, useDeletePhase, useGenerateAISection,
+  useShareProposalV2, useRevokeShareV2,
 } from '@/hooks/useProposalsV2';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,8 +13,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, ArrowRight, Sparkles, Plus, Trash2, CheckCircle2, FileDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Sparkles, Plus, Trash2, CheckCircle2, FileDown, Link2, Copy, Eye } from 'lucide-react';
 import { toast } from 'sonner';
+import { downloadProposalV2Pdf } from '@/lib/proposals/proposalV2Pdf';
+import { PROPOSAL_TEMPLATE_LIST } from '@/lib/proposals/templates';
 
 const STEPS = [
   { key: 'client', label: 'Client Info' },
@@ -335,35 +338,7 @@ export default function ProposalWizard() {
       )}
 
       {/* STEP 7: Generate */}
-      {step === 6 && (
-        <Card>
-          <CardHeader><CardTitle>Generate Proposal</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="rounded-md border p-4 space-y-2">
-              <div className="text-sm text-muted-foreground">Summary</div>
-              <div className="grid md:grid-cols-2 gap-2 text-sm">
-                <div><strong>Client:</strong> {p.client_company || '—'}</div>
-                <div><strong>Template:</strong> {p.template.replace(/_/g, ' ')}</div>
-                <div><strong>Sections:</strong> {data.sections.length}</div>
-                <div><strong>Items:</strong> {data.line_items.length}</div>
-                <div><strong>Phases:</strong> {data.phases.length}</div>
-                <div><strong>Total:</strong> {p.currency} {(totals.subtotal - Number(p.discount) + Number(p.tax)).toLocaleString()}</div>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button onClick={() => update.mutate({ id: p.id, patch: { status: 'internal_review' } })}>
-                Submit for Internal Review
-              </Button>
-              <Button variant="outline" disabled title="PDF engine ships in Phase 2">
-                <FileDown className="h-4 w-4 mr-1" /> Download PDF (Phase 2)
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Branded PDF, customer portal link, DOCX export and e-signature flow ship in Phase 2 & 3.
-            </p>
-          </CardContent>
-        </Card>
-      )}
+      {step === 6 && <GenerateStep p={p} data={data} totals={totals} update={update} />}
 
       {/* Nav */}
       <div className="flex justify-between pt-4">
@@ -375,5 +350,89 @@ export default function ProposalWizard() {
         </Button>
       </div>
     </div>
+  );
+}
+
+// ============ Generate / Share / PDF step ============
+function GenerateStep({ p, data, totals, update }: any) {
+  const share = useShareProposalV2();
+  const revoke = useRevokeShareV2();
+  const [generating, setGenerating] = useState(false);
+
+  const shareUrl = p.share_token ? `${window.location.origin}/p/proposal/${p.share_token}` : null;
+
+  const downloadPdf = async () => {
+    try {
+      setGenerating(true);
+      await downloadProposalV2Pdf({
+        proposal: p, sections: data.sections, line_items: data.line_items, phases: data.phases,
+        shareUrl: shareUrl || undefined,
+        brand: { name: p.prepared_for || undefined },
+      });
+      toast.success('PDF downloaded');
+    } catch (e: any) {
+      toast.error(e.message || 'PDF failed');
+    } finally { setGenerating(false); }
+  };
+
+  const copyLink = () => {
+    if (!shareUrl) return;
+    navigator.clipboard.writeText(shareUrl);
+    toast.success('Link copied');
+  };
+
+  return (
+    <Card>
+      <CardHeader><CardTitle>Generate & Share</CardTitle></CardHeader>
+      <CardContent className="space-y-4">
+        <div className="rounded-md border p-4 space-y-2">
+          <div className="text-sm text-muted-foreground">Summary</div>
+          <div className="grid md:grid-cols-2 gap-2 text-sm">
+            <div><strong>Client:</strong> {p.client_company || '—'}</div>
+            <div><strong>Template:</strong> {p.template.replace(/_/g, ' ')}</div>
+            <div><strong>Sections:</strong> {data.sections.length}</div>
+            <div><strong>Items:</strong> {data.line_items.length}</div>
+            <div><strong>Phases:</strong> {data.phases.length}</div>
+            <div><strong>Total:</strong> {p.currency} {(totals.subtotal - Number(p.discount) + Number(p.tax)).toLocaleString()}</div>
+            <div><strong>Views:</strong> {p.view_count || 0}</div>
+            <div><strong>Status:</strong> {p.status.replace(/_/g, ' ')}</div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={downloadPdf} disabled={generating}>
+            <FileDown className="h-4 w-4 mr-1" /> {generating ? 'Generating…' : 'Download Branded PDF'}
+          </Button>
+          {!shareUrl ? (
+            <Button variant="outline" onClick={() => share.mutate({ id: p.id })} disabled={share.isPending}>
+              <Link2 className="h-4 w-4 mr-1" /> Create Customer Share Link
+            </Button>
+          ) : (
+            <>
+              <Button variant="outline" onClick={copyLink}><Copy className="h-4 w-4 mr-1" /> Copy Link</Button>
+              <Button variant="outline" asChild>
+                <a href={shareUrl} target="_blank" rel="noreferrer"><Eye className="h-4 w-4 mr-1" /> Preview Portal</a>
+              </Button>
+              <Button variant="ghost" onClick={() => revoke.mutate(p.id)}>Revoke</Button>
+            </>
+          )}
+          <Button variant="outline" onClick={() => update.mutate({ id: p.id, patch: { status: 'internal_review' } })}>
+            Submit for Internal Review
+          </Button>
+        </div>
+
+        {shareUrl && (
+          <div className="rounded-md bg-muted p-3 text-xs break-all">
+            {shareUrl}
+            {p.share_expires_at && (
+              <div className="text-muted-foreground mt-1">Expires {new Date(p.share_expires_at).toLocaleString()}</div>
+            )}
+          </div>
+        )}
+        <p className="text-xs text-muted-foreground">
+          Customer-portal view tracks opens, Accept / Reject / Request Changes. E-signature flow ships in Phase 3.
+        </p>
+      </CardContent>
+    </Card>
   );
 }

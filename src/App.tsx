@@ -182,6 +182,7 @@ const RecurringBilling = lazy(() => import("./pages/RecurringBilling"));
 const ProposalBuilder = lazy(() => import("./pages/ProposalBuilder"));
 const ProposalBuilderV2 = lazy(() => import("./pages/proposals/v2/ProposalBuilderV2"));
 const ProposalWizard = lazy(() => import("./pages/proposals/v2/ProposalWizard"));
+const ProposalPortalView = lazy(() => import("./pages/proposals/v2/ProposalPortalView"));
 const CostingPricingEngine = lazy(() => import("./pages/CostingPricingEngine"));
 const AssetManagement = lazy(() => import("./pages/AssetManagement"));
 const AssetDetail = lazy(() => import("./pages/AssetDetail"));
@@ -582,6 +583,7 @@ const App = () => (
 
                     {/* Public agreement viewer (token-based, no auth) */}
                     <Route path="/agreement/view/:token" element={<PublicAgreementView />} />
+                    <Route path="/p/proposal/:token" element={<ProposalPortalView />} />
 
                     {/* Technician Mobile PWA */}
                     <Route path="/m" element={<ProtectedRoute path="/m"><MobileShell /></ProtectedRoute>}>
