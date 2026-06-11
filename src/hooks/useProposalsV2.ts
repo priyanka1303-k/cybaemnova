@@ -435,3 +435,102 @@ export const usePortalRespond = () => {
     onError: (e: any) => toast.error(e.message || 'Failed to submit'),
   });
 };
+
+// ====================== Approval Workflow ======================
+type WorkflowAction =
+  | 'submit_internal_review' | 'submit_management_approval'
+  | 'approve' | 'reject_internal' | 'mark_won' | 'mark_lost';
+
+const NEXT_STATUS: Record<WorkflowAction, ProposalV2Status> = {
+  submit_internal_review: 'internal_review',
+  submit_management_approval: 'management_approval',
+  approve: 'customer_shared',
+  reject_internal: 'draft',
+  mark_won: 'won',
+  mark_lost: 'lost',
+};
+
+export const useWorkflowEvents = (proposalId?: string) => {
+  return useQuery({
+    queryKey: ['proposal-v2-workflow', proposalId],
+    enabled: !!proposalId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('proposal_v2_workflow_events')
+        .select('*').eq('proposal_id', proposalId).order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+  });
+};
+
+export const useTransitionProposalV2 = () => {
+  const qc = useQueryClient();
+  const { user, tenantId } = useAuth();
+  return useMutation({
+    mutationFn: async ({ id, action, notes, currentStatus }: {
+      id: string; action: WorkflowAction; notes?: string; currentStatus: ProposalV2Status;
+    }) => {
+      if (!tenantId) throw new Error('No tenant');
+      const toStatus = NEXT_STATUS[action];
+      const { error: upErr } = await (supabase as any)
+        .from('proposals_v2').update({ status: toStatus }).eq('id', id);
+      if (upErr) throw upErr;
+      await (supabase as any).from('proposal_v2_workflow_events').insert({
+        proposal_id: id, tenant_id: tenantId,
+        event_type: action, from_status: currentStatus, to_status: toStatus,
+        actor_id: user?.id, actor_name: user?.email, actor_email: user?.email, notes,
+      });
+      return { id, toStatus };
+    },
+    onSuccess: (r) => {
+      qc.invalidateQueries({ queryKey: ['proposal-v2', r.id] });
+      qc.invalidateQueries({ queryKey: ['proposal-v2-workflow', r.id] });
+      qc.invalidateQueries({ queryKey: ['proposals-v2'] });
+      toast.success(`Status updated → ${r.toStatus.replace(/_/g, ' ')}`);
+    },
+    onError: (e: any) => toast.error(e.message),
+  });
+};
+
+export const useProposalSignatures = (proposalId?: string) => {
+  return useQuery({
+    queryKey: ['proposal-v2-signatures', proposalId],
+    enabled: !!proposalId,
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('proposal_v2_signatures').select('*').eq('proposal_id', proposalId)
+        .order('signed_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+  });
+};
+
+// Portal (anon) e-sign helpers — call via invoke (verify_jwt=false)
+export const useRequestEsignOtp = () => useMutation({
+  mutationFn: async (input: { share_token: string; signer_email: string }) => {
+    const { data, error } = await supabase.functions.invoke('proposal-v2-esign', {
+      body: { action: 'send_otp', ...input },
+    });
+    if (error) throw error;
+    if ((data as any)?.error) throw new Error((data as any).error);
+    return data;
+  },
+  onError: (e: any) => toast.error(e.message || 'Failed to send OTP'),
+});
+
+export const useVerifyEsign = () => useMutation({
+  mutationFn: async (input: {
+    share_token: string; signer_email: string; signer_name: string;
+    signer_title?: string; otp: string; signature_image: string;
+  }) => {
+    const { data, error } = await supabase.functions.invoke('proposal-v2-esign', {
+      body: { action: 'verify_and_sign', ...input },
+    });
+    if (error) throw error;
+    if ((data as any)?.error) throw new Error((data as any).error);
+    return data;
+  },
+  onError: (e: any) => toast.error(e.message || 'Verification failed'),
+});
