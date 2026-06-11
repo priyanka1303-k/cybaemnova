@@ -4,6 +4,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   useProposalV2, useUpdateProposalV2, useUpsertSection, useUpsertLineItem,
   useDeleteLineItem, useUpsertPhase, useDeletePhase, useGenerateAISection,
+  useShareProposalV2, useRevokeShareV2,
 } from '@/hooks/useProposalsV2';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,8 +13,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, ArrowRight, Sparkles, Plus, Trash2, CheckCircle2, FileDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Sparkles, Plus, Trash2, CheckCircle2, FileDown, Link2, Copy, Eye } from 'lucide-react';
 import { toast } from 'sonner';
+import { downloadProposalV2Pdf } from '@/lib/proposals/proposalV2Pdf';
+import { PROPOSAL_TEMPLATE_LIST } from '@/lib/proposals/templates';
 
 const STEPS = [
   { key: 'client', label: 'Client Info' },
