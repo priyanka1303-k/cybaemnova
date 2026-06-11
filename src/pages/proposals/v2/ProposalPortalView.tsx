@@ -71,11 +71,23 @@ export default function ProposalPortalView() {
           <Badge variant={isClosed ? 'secondary' : 'default'} className="text-sm">
             <Eye className="h-3.5 w-3.5 mr-1" /> {p.status.replace(/_/g, ' ')}
           </Badge>
-          <Button variant="outline" size="sm" onClick={() => downloadProposalV2Pdf({
-            proposal: p, sections: data.sections, line_items: data.line_items, phases: data.phases,
-            brand: { name: p.prepared_by_name || undefined, primary_color: tpl.accent },
-            shareUrl: window.location.href,
-          })}>
+          <Button variant="outline" size="sm" onClick={async () => {
+            const { getActiveBrand } = await import('@/lib/branding/getActiveBrand');
+            const tenantBrand = await getActiveBrand();
+            await downloadProposalV2Pdf({
+              proposal: p, sections: data.sections, line_items: data.line_items, phases: data.phases,
+              brand: tenantBrand
+                ? {
+                    name: tenantBrand.name,
+                    logo_url: tenantBrand.logo_url,
+                    primary_color: tenantBrand.primary_color,
+                    footer_text: tenantBrand.footer_text,
+                    support_email: tenantBrand.support_email,
+                  }
+                : { name: p.prepared_by_name || undefined, primary_color: tpl.accent },
+              shareUrl: window.location.href,
+            });
+          }}>
             <FileDown className="h-4 w-4 mr-1" /> Download PDF
           </Button>
         </div>
