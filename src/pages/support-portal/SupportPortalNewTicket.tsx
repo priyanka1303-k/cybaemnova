@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { usePortal } from '@/contexts/SupportPortalContext';
@@ -18,12 +18,20 @@ const SupportPortalNewTicket: React.FC = () => {
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState('medium');
   const [categoryId, setCategoryId] = useState<string>('');
+  const [subcategoryId, setSubcategoryId] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
 
   const { data: catData } = useQuery({
     queryKey: ['portal-categories', slug],
     queryFn: () => invoke('categories'),
   });
+
+  const categories: any[] = catData?.categories || [];
+  const parents = useMemo(() => categories.filter((c) => !c.parent_id), [categories]);
+  const subs = useMemo(
+    () => (categoryId ? categories.filter((c) => c.parent_id === categoryId) : []),
+    [categories, categoryId],
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,6 +43,7 @@ const SupportPortalNewTicket: React.FC = () => {
         description: description.trim() || undefined,
         priority,
         category_id: categoryId || undefined,
+        subcategory_id: subcategoryId || undefined,
       });
       toast.success(`Ticket ${res.ticket.ticket_number} created`);
       navigate(`/support/${slug}/tickets/${res.ticket.id}`);
@@ -60,6 +69,30 @@ const SupportPortalNewTicket: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
+              <Label>Category</Label>
+              <Select value={categoryId} onValueChange={(v) => { setCategoryId(v); setSubcategoryId(''); }}>
+                <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                <SelectContent>
+                  {parents.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Subcategory</Label>
+              <Select value={subcategoryId} onValueChange={setSubcategoryId} disabled={!categoryId || subs.length === 0}>
+                <SelectTrigger>
+                  <SelectValue placeholder={!categoryId ? 'Pick a category first' : (subs.length ? 'Select subcategory' : 'No subcategories')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {subs.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
               <Label>Priority</Label>
               <Select value={priority} onValueChange={setPriority}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -68,17 +101,6 @@ const SupportPortalNewTicket: React.FC = () => {
                   <SelectItem value="medium">Medium</SelectItem>
                   <SelectItem value="high">High</SelectItem>
                   <SelectItem value="critical">Critical</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Category</Label>
-              <Select value={categoryId} onValueChange={setCategoryId}>
-                <SelectTrigger><SelectValue placeholder="(optional)" /></SelectTrigger>
-                <SelectContent>
-                  {(catData?.categories || []).map((c: any) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                  ))}
                 </SelectContent>
               </Select>
             </div>
