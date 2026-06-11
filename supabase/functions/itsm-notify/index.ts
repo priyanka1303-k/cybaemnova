@@ -258,7 +258,7 @@ Deno.serve(async (req) => {
       || extraBaseUrl
       || (reqOrigin && /^https?:\/\//i.test(reqOrigin) ? reqOrigin : '')
       || refererOrigin
-      || 'https://id-preview--7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app'
+      || 'https://7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app'
     ).replace(/\/$/, '');
     let tenantSlug = 'default';
     if (tenantId) {
