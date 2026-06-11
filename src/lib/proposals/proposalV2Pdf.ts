@@ -104,58 +104,90 @@ export async function generateProposalV2Pdf(data: ProposalV2PdfData): Promise<js
   const w = doc.internal.pageSize.getWidth();
   const h = doc.internal.pageSize.getHeight();
 
-  // ============ COVER PAGE ============
-  doc.setFillColor(...accent);
-  doc.rect(0, 0, w, h, 'F');
-  // diagonal accent
+  // ============ COVER PAGE — clean, logo-forward, premium ============
+  // White canvas
   doc.setFillColor(255, 255, 255);
-  doc.triangle(0, h, w, h, w, h - 60, 'F');
+  doc.rect(0, 0, w, h, 'F');
+  // Top accent band (thin)
+  doc.setFillColor(...accent);
+  doc.rect(0, 0, w, 4, 'F');
+  // Bottom accent band (full color, ~38% of page)
+  const bandTop = h * 0.62;
+  doc.setFillColor(...accent);
+  doc.rect(0, bandTop, w, h - bandTop, 'F');
+  // Left vertical accent rule
+  doc.setFillColor(...accent);
+  doc.rect(15, 25, 1.2, bandTop - 50, 'F');
 
+  // Logo (preserve aspect ratio, max box 60x30)
+  let logoBottomY = 35;
   if (brand.logo_url) {
     const img = await loadImage(brand.logo_url);
-    if (img) { try { doc.addImage(img, 'PNG', 20, 20, 30, 18); } catch {} }
+    if (img) {
+      try {
+        const maxW = 55, maxH = 28;
+        const ratio = img.w / img.h;
+        let lw = maxW, lh = maxW / ratio;
+        if (lh > maxH) { lh = maxH; lw = maxH * ratio; }
+        doc.addImage(img.data, img.format, 22, 22, lw, lh);
+        logoBottomY = 22 + lh + 6;
+      } catch {}
+    }
   }
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.text(brandName.toUpperCase(), 20, brand.logo_url ? 46 : 28);
 
+  // Brand name (right of logo / under accent rule)
+  doc.setTextColor(...accent);
+  doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
-  doc.setFont('helvetica', 'normal');
-  doc.text(tpl.tagline.toUpperCase(), 20, h / 2 - 30);
+  doc.text(brandName.toUpperCase(), 22, logoBottomY + 3, { charSpace: 0.6 });
 
-  doc.setFontSize(34);
-  doc.setFont('helvetica', 'bold');
-  const titleLines = doc.splitTextToSize(proposal.title || 'Business Proposal', w - 40);
-  doc.text(titleLines, 20, h / 2 - 15);
-
-  doc.setFontSize(13);
-  doc.setFont('helvetica', 'normal');
-  doc.text(`Prepared for: ${proposal.client_company || proposal.prepared_for || '—'}`, 20, h / 2 + 15);
-  if (proposal.client_contact_name) {
-    doc.setFontSize(11);
-    doc.text(`Attn: ${proposal.client_contact_name}`, 20, h / 2 + 22);
-  }
-
-  // proposal meta box (bottom of cover)
-  doc.setTextColor(60, 60, 60);
+  // Tagline label
+  doc.setTextColor(120, 120, 120);
   doc.setFontSize(9);
-  doc.setFont('helvetica', 'bold');
-  doc.text(`Proposal #${proposal.proposal_number}`, 20, h - 35);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Version ${proposal.version_number} · ${new Date(proposal.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`, 20, h - 29);
-  if (proposal.valid_until) {
-    doc.text(`Valid until ${new Date(proposal.valid_until).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`, 20, h - 23);
+  doc.text(tpl.tagline.toUpperCase(), 22, bandTop - 28, { charSpace: 1 });
+
+  // Title — bold, dark
+  doc.setTextColor(30, 30, 35);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(30);
+  const titleLines = doc.splitTextToSize(proposal.title || 'Business Proposal', w - 44);
+  doc.text(titleLines, 22, bandTop - 14);
+
+  // Bottom accent band — white text
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text('PREPARED FOR', 22, bandTop + 14, { charSpace: 1 });
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(16);
+  doc.text(proposal.client_company || proposal.prepared_for || '—', 22, bandTop + 22);
+  if (proposal.client_contact_name) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.text(`Attn: ${proposal.client_contact_name}`, 22, bandTop + 29);
   }
+
+  // Proposal meta (bottom-left of band)
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Proposal #${proposal.proposal_number}  ·  Version ${proposal.version_number}`, 22, h - 18);
+  doc.text(
+    `Issued ${new Date(proposal.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}` +
+      (proposal.valid_until
+        ? `  ·  Valid until ${new Date(proposal.valid_until).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}`
+        : ''),
+    22, h - 12
+  );
 
   // QR for share link
   if (shareUrl) {
     try {
-      const qrDataUrl = await QRCode.toDataURL(shareUrl, { width: 200, margin: 0, color: { dark: '#FFFFFF', light: '#00000000' } });
-      doc.addImage(qrDataUrl, 'PNG', w - 45, h - 50, 28, 28);
+      const qrDataUrl = await QRCode.toDataURL(shareUrl, { width: 240, margin: 0, color: { dark: '#FFFFFF', light: '#00000000' } });
+      doc.addImage(qrDataUrl, 'PNG', w - 45, h - 45, 28, 28);
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(7);
-      doc.text('Scan to view online', w - 31, h - 18, { align: 'center' });
+      doc.text('Scan to view online', w - 31, h - 13, { align: 'center' });
     } catch {}
   }
 
