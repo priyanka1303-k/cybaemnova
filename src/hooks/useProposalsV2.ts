@@ -314,3 +314,124 @@ export const fetchSourceSnapshot = async (
   }
   return {};
 };
+
+// ====================== Share / Portal ======================
+const randomToken = () => {
+  const arr = new Uint8Array(24);
+  crypto.getRandomValues(arr);
+  return Array.from(arr, (b) => b.toString(36).padStart(2, '0')).join('').slice(0, 40);
+};
+
+export const useShareProposalV2 = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, expiresInDays = 30 }: { id: string; expiresInDays?: number }) => {
+      const token = randomToken();
+      const expiresAt = new Date(Date.now() + expiresInDays * 24 * 3600 * 1000).toISOString();
+      const { data, error } = await (supabase as any)
+        .from('proposals_v2')
+        .update({
+          share_token: token,
+          share_expires_at: expiresAt,
+          shared_at: new Date().toISOString(),
+          status: 'customer_shared',
+        })
+        .eq('id', id).select().single();
+      if (error) throw error;
+      const url = `${window.location.origin}/p/proposal/${token}`;
+      return { proposal: data, url };
+    },
+    onSuccess: (res) => {
+      qc.invalidateQueries({ queryKey: ['proposal-v2', res.proposal.id] });
+      qc.invalidateQueries({ queryKey: ['proposals-v2'] });
+      toast.success('Share link created');
+    },
+    onError: (e: any) => toast.error(e.message || 'Failed to share'),
+  });
+};
+
+export const useRevokeShareV2 = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await (supabase as any)
+        .from('proposals_v2')
+        .update({ share_token: null, share_expires_at: null })
+        .eq('id', id);
+      if (error) throw error;
+      return id;
+    },
+    onSuccess: (id) => {
+      qc.invalidateQueries({ queryKey: ['proposal-v2', id] });
+      toast.success('Share link revoked');
+    },
+  });
+};
+
+// Public, token-based fetch (used by portal). Anon SELECT policies grant access.
+export const usePortalProposalV2 = (token?: string) => {
+  return useQuery({
+    queryKey: ['proposal-v2-portal', token],
+    enabled: !!token,
+    queryFn: async () => {
+      const main = await (supabase as any)
+        .from('proposals_v2').select('*').eq('share_token', token).maybeSingle();
+      if (main.error) throw main.error;
+      if (!main.data) throw new Error('Invalid or expired link');
+      const pid = main.data.id;
+      const [sections, items, phases] = await Promise.all([
+        (supabase as any).from('proposal_v2_sections').select('*').eq('proposal_id', pid).order('display_order'),
+        (supabase as any).from('proposal_v2_line_items').select('*').eq('proposal_id', pid).order('display_order'),
+        (supabase as any).from('proposal_v2_phases').select('*').eq('proposal_id', pid).order('display_order'),
+      ]);
+      // log view
+      try {
+        await (supabase as any).from('proposal_v2_portal_views').insert({
+          proposal_id: pid,
+          tenant_id: main.data.tenant_id,
+          share_token: token,
+          action: 'view',
+          user_agent: navigator.userAgent,
+        });
+        await (supabase as any).from('proposals_v2').update({
+          view_count: (Number(main.data.view_count) || 0) + 1,
+          last_viewed_at: new Date().toISOString(),
+        }).eq('id', pid);
+      } catch {}
+      return {
+        proposal: main.data,
+        sections: sections.data || [],
+        line_items: items.data || [],
+        phases: phases.data || [],
+      };
+    },
+  });
+};
+
+export const usePortalRespond = () => {
+  return useMutation({
+    mutationFn: async ({ token, action, notes }: { token: string; action: 'accept' | 'reject' | 'changes'; notes?: string }) => {
+      const { data: prop, error: pe } = await (supabase as any)
+        .from('proposals_v2').select('id, tenant_id').eq('share_token', token).maybeSingle();
+      if (pe || !prop) throw new Error('Invalid link');
+      await (supabase as any).from('proposal_v2_portal_views').insert({
+        proposal_id: prop.id, tenant_id: prop.tenant_id, share_token: token, action,
+        metadata: notes ? { notes } : {},
+      });
+      const patch: any = { customer_response_notes: notes || null };
+      if (action === 'accept') { patch.status = 'customer_accepted'; patch.accepted_at = new Date().toISOString(); }
+      if (action === 'reject') { patch.status = 'customer_rejected'; patch.rejected_at = new Date().toISOString(); }
+      const { error } = await (supabase as any).from('proposals_v2').update(patch).eq('id', prop.id);
+      if (error) throw error;
+      return action;
+    },
+    onSuccess: (action) => {
+      toast.success(
+        action === 'accept' ? 'Proposal accepted — thank you!' :
+        action === 'reject' ? 'Response recorded' :
+        'Change request sent'
+      );
+    },
+    onError: (e: any) => toast.error(e.message || 'Failed to submit'),
+  });
+};
