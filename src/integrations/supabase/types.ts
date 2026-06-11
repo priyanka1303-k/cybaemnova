@@ -29211,6 +29211,65 @@ export type Database = {
           },
         ]
       }
+      proposal_v2_signatures: {
+        Row: {
+          created_at: string
+          id: string
+          ip_address: string | null
+          metadata: Json
+          otp_verified: boolean
+          party: string
+          proposal_id: string
+          signature_image: string | null
+          signed_at: string
+          signer_email: string | null
+          signer_name: string
+          signer_title: string | null
+          tenant_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json
+          otp_verified?: boolean
+          party: string
+          proposal_id: string
+          signature_image?: string | null
+          signed_at?: string
+          signer_email?: string | null
+          signer_name: string
+          signer_title?: string | null
+          tenant_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json
+          otp_verified?: boolean
+          party?: string
+          proposal_id?: string
+          signature_image?: string | null
+          signed_at?: string
+          signer_email?: string | null
+          signer_name?: string
+          signer_title?: string | null
+          tenant_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_v2_signatures_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposal_v2_versions: {
         Row: {
           created_at: string
@@ -29242,6 +29301,59 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "proposal_v2_versions_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_v2_workflow_events: {
+        Row: {
+          actor_email: string | null
+          actor_id: string | null
+          actor_name: string | null
+          created_at: string
+          event_type: string
+          from_status: string | null
+          id: string
+          metadata: Json
+          notes: string | null
+          proposal_id: string
+          tenant_id: string
+          to_status: string | null
+        }
+        Insert: {
+          actor_email?: string | null
+          actor_id?: string | null
+          actor_name?: string | null
+          created_at?: string
+          event_type: string
+          from_status?: string | null
+          id?: string
+          metadata?: Json
+          notes?: string | null
+          proposal_id: string
+          tenant_id: string
+          to_status?: string | null
+        }
+        Update: {
+          actor_email?: string | null
+          actor_id?: string | null
+          actor_name?: string | null
+          created_at?: string
+          event_type?: string
+          from_status?: string | null
+          id?: string
+          metadata?: Json
+          notes?: string | null
+          proposal_id?: string
+          tenant_id?: string
+          to_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_v2_workflow_events_proposal_id_fkey"
             columns: ["proposal_id"]
             isOneToOne: false
             referencedRelation: "proposals_v2"
