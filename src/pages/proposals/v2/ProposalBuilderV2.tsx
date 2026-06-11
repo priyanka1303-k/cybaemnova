@@ -203,5 +203,6 @@ export default function ProposalBuilderV2() {
         </DialogContent>
       </Dialog>
     </div>
+    </MainLayout>
   );
 }
