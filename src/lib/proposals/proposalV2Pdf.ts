@@ -29,16 +29,48 @@ const hexToRgb = (hex: string): [number, number, number] => {
   return m ? [parseInt(m[0], 16), parseInt(m[1], 16), parseInt(m[2], 16)] : [79, 70, 229];
 };
 
-const loadImage = async (url: string): Promise<string | null> => {
+const loadImage = async (url: string): Promise<{ data: string; format: 'PNG' | 'JPEG'; w: number; h: number } | null> => {
+  // Try fetch->blob->dataURL first (works for same-origin & CORS-enabled), then fall back to <img crossOrigin>.
+  const toDataURLFromImg = () =>
+    new Promise<{ data: string; format: 'PNG' | 'JPEG'; w: number; h: number } | null>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 256;
+          canvas.height = img.naturalHeight || 256;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return resolve(null);
+          ctx.drawImage(img, 0, 0);
+          resolve({ data: canvas.toDataURL('image/png'), format: 'PNG', w: canvas.width, h: canvas.height });
+        } catch { resolve(null); }
+      };
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
   try {
     const r = await fetch(url, { mode: 'cors' });
+    if (!r.ok) return await toDataURLFromImg();
     const blob = await r.blob();
-    return await new Promise((res) => {
+    const dataUrl = await new Promise<string>((res, rej) => {
       const fr = new FileReader();
       fr.onloadend = () => res(fr.result as string);
+      fr.onerror = rej;
       fr.readAsDataURL(blob);
     });
-  } catch { return null; }
+    // Need natural size for aspect ratio
+    const dims = await new Promise<{ w: number; h: number }>((res) => {
+      const im = new Image();
+      im.onload = () => res({ w: im.naturalWidth, h: im.naturalHeight });
+      im.onerror = () => res({ w: 256, h: 256 });
+      im.src = dataUrl;
+    });
+    const fmt: 'PNG' | 'JPEG' = blob.type.includes('jpeg') || blob.type.includes('jpg') ? 'JPEG' : 'PNG';
+    return { data: dataUrl, format: fmt, w: dims.w, h: dims.h };
+  } catch {
+    return await toDataURLFromImg();
+  }
 };
 
 const fmtMoney = (n: number, ccy: string) =>
