@@ -1,81 +1,94 @@
-# Multi-Tenant Security & Data Isolation Framework
+# Nova Smart Proposal Builder 2.0
 
-This is a large, security-critical initiative. I'll execute it in phased, verifiable steps so we never break legitimate access while closing every leak.
+Replaces the current Proposal Builder with a fully dynamic, AI-assisted, branded proposal engine that auto-pulls from CRM/CPQ/Deal/Catalog.
 
-## Phase 1 — Discovery & Baseline Audit (read-only)
+This is a large rebuild. Shipping in **3 phases** so each phase is reviewable and your team can start using value early. You approve this plan once — then each phase is built sequentially.
 
-1. Inventory every `public.*` table and classify:
-   - Has `tenant_id` column? (Y/N)
-   - RLS enabled? (Y/N)
-   - Policies reference `tenant_id` / `get_user_tenant_id(auth.uid())`? (Y/N)
-   - GRANTs correct (anon vs authenticated vs service_role)?
-2. Inventory edge functions for: missing tenant scoping, use of service-role without re-scoping, missing `Origin`/JWT validation.
-3. Inventory frontend hooks/queries: any `.from('x').select()` without `useTenantFilter` / `.eq('tenant_id', …)`.
-4. Produce a **Leak Report** (tables, functions, queries) — committed as `docs/tenant-isolation-audit.md`.
+---
 
-## Phase 2 — Database Hardening (migrations)
+## Phase 1 — Wizard + Auto-pull + AI sections (this phase)
 
-For every tenant-owned table missing isolation:
-1. Backfill `tenant_id` where derivable; soft-archive orphan rows.
-2. Add `tenant_id uuid NOT NULL` + FK to `tenants(id)` + index.
-3. Enable RLS + tenant-scoped policies using existing security-definer `get_user_tenant_id(auth.uid())` (already hardened to return NULL for unprovisioned users).
-4. Add **RESTRICTIVE** policy `tenant_id = get_user_tenant_id(auth.uid())` as a belt-and-braces guard on top of any permissive policy.
-5. Fix GRANTs per the public-schema rules.
-6. Add a DB trigger `enforce_tenant_id()` that auto-fills `tenant_id` on INSERT from the caller's profile if missing, and rejects mismatches on UPDATE.
+**Route:** `/proposals/v2` becomes the new builder. Old `/proposals` route stays read-only for 1 release for existing drafts, then removed.
 
-Modules covered (each as its own migration for safe review):
-- CRM: leads, prospects, ai_prospects, closures, sub_deals, clients, contacts, activities, meetings, visits, tasks, quotations, invoices, proposals
-- ITSM: support_tickets, assets, portal_companies, portal_users, amc_contracts, knowledge_articles, field_service_visits, escalation_rules, sla_*
-- HRMS: hr_employees, hr_attendance, hr_leave_*, hr_offer_letters, hr_employee_*
-- Recruitment: hr_candidates, hr_applications, hr_interviews, job_openings
-- Projects: projects, sprints, stories, tasks, time_entries
-- Finance: gst_invoices, payment_*, expenses, purchase_orders, vendors, credit_notes, proforma_invoices
-- Visits: field_service_visits, visit_*, meetings
-- Files/Docs: documents, document_*, attachments
+**7-step Wizard**
+1. Client Information — auto-filled from chosen Lead / Deal / Prospect / Client (account manager, GST, industry, address, contact, mobile, email, website).
+2. Scope & Requirements — Business Requirement, Solution Overview, Objectives, Challenges, Benefits, In/Out of Scope, Assumptions, Dependencies, Responsibilities.
+3. Products & Services — pulled from CPQ analyze output, Deal sub-deals, Product/Service catalog. Editable line items.
+4. Project Phases — Phase name, description, deliverables, duration, dependencies, milestones. Timeline + Gantt + Milestone views.
+5. Pricing — License / Implementation / Support / Recurring / Tax / Discount / Total. Multi-currency (INR, USD, SGD, AED, EUR, GBP) using existing `currency_exchange_rates`. Optional Pricing (Option A/B/C/Enterprise/Custom).
+6. Terms — Payment Terms, Milestones, AMC, Renewal, License, T&C (dynamic templates by service type / country / industry from `quotation_tc_templates`).
+7. Generate — preview + create PDF + portal link + email.
 
-## Phase 3 — Backend (Edge Functions)
+**Auto Data Collection**
+- "Create from Lead / Deal / Prospect / Client / CPQ Analysis" entry points.
+- Single resolver service reads existing tables: `leads`, `closures` (deals), `sub_deals`, `clients`, `client_contacts`, `prospects`, `cost_sheets`, `cost_sheet_items`, `services`, `tenant_organization_profile`.
 
-1. Create shared helper `_shared/tenant.ts` (resolveTenantFromJWT, assertTenantMatches).
-2. Refactor every function that uses `SERVICE_ROLE_KEY` to:
-   - Validate caller JWT
-   - Resolve caller's tenant
-   - Apply `.eq('tenant_id', tenantId)` to every query
-   - Reject any payload `tenant_id` that doesn't match caller's tenant
-3. Priority targets: `support-portal`, `itsm-notify`, `check-access`, `lead-form-submit`, `notify-new-lead`, `customer-portal-fetch`, AI prospect functions, marketing webhooks (meta/linkedin/google-ads).
+**AI Generation (Lovable AI — google/gemini-3-flash-preview)**
+- Generate: Executive Summary, Business Objective, Expected Outcomes, Key Benefits, Project Scope, Feature Descriptions, Commercial Notes, Implementation Plan.
+- One "Improve this section" button per block. All editable.
+- Tracked in `ai_usage_logs`.
 
-## Phase 4 — Frontend Hardening
+**Phase 1 deliverables**
+- DB migration: new `proposals_v2`, `proposal_sections`, `proposal_line_items`, `proposal_phases`, `proposal_pricing_options`, `proposal_versions`. RLS + GRANTs per project rules.
+- Wizard UI under `src/pages/proposals/v2/` and `src/components/proposals/v2/`.
+- Edge function `proposal-ai-generate` for section generation.
+- Replace launcher entry for "Proposals" to point at v2.
 
-1. Audit all hooks under `src/hooks/**` and direct `supabase.from(...)` calls in `src/pages/**` & `src/components/**`.
-2. Standardize on `useTenantFilter()` — replace ad-hoc queries.
-3. Add an ESLint rule (custom) forbidding `supabase.from(...)` without `.eq('tenant_id', ...)` (warning level).
-4. Global search, dashboards, KPIs, exports — wrap every query through `useTenantFilter`.
-5. Notifications: ensure recipient resolution scoped by tenant.
+---
 
-## Phase 5 — Audit Logging & Observability
+## Phase 2 — New Branded PDF + Templates + Portal
 
-1. New table `tenant_access_violations` capturing any RLS denial caught at edge-function layer.
-2. Log every cross-tenant attempt with: user_id, attempted_tenant_id, caller_tenant_id, resource, timestamp.
-3. Surface in Super Admin → Security.
+**PDF Engine** — new `proposalPdfEngine.ts` (jsPDF + html2canvas, follows existing engine standards: 2.5x scale, 8-row chunk, 60% page threshold).
 
-## Phase 6 — Validation Suite
+Cover, Executive Summary, Client Details, Project Overview, Features (grouped by module: CRM/ITSM/HRMS/ERP/Projects/Marketing/Assets/Recruitment), Scope of Work, Tech Stack, Phases (timeline graphic), Implementation Plan, Pricing tables, Optional Pricing comparison, Commercial Terms, T&C, Risk & Assumptions, Team Structure, Signature page.
 
-1. SQL test script seeding 3 tenants (A/B/C) + 1 user each.
-2. Automated checks (run via `psql`): for every tenant-owned table, assert `count` visible to user-A = count of A-only rows; same for B, C.
-3. Manual checklist for UI: Leads, Tickets, Employees, Assets, Reports, Dashboards, Search, Files, Notifications, Portal.
+Cover & section design: modern cover with brand colors, section banners, icons, color-coded sections, page numbering, watermark when Draft, QR code → portal link, digital signature area.
 
-## Technical notes
+**11 Templates** as section-presets + cover variants:
+Software Development · CRM · ERP · ITSM · Cloud Services · Cyber Security · Managed Services · Consulting · Training · AMC · Recruitment.
 
-- We will **not** alter `auth.*`, `storage.*`, `realtime.*` schemas.
-- We will reuse the already-hardened `public.get_user_tenant_id(uuid)` (NULL on missing profile).
-- Super-admin bypass remains via `has_role(auth.uid(), 'super_admin')` in each policy.
-- All migrations idempotent (`IF NOT EXISTS`, `DROP POLICY IF EXISTS ... CREATE POLICY`).
-- Each phase delivered as a separate PR-style migration batch so you can verify between steps.
+Each template = default sections + tech-stack defaults + T&C defaults + cover style.
 
-## Suggested execution order (what I'll do next on approval)
+**Customer Portal View**
+- Public route `/p/:token` (already have patterns in `portal_*` tables).
+- Shareable signed link with view tracking.
+- Accept / Reject / Request Changes buttons.
 
-1. Run Phase 1 audit and post the Leak Report in chat (no code changes yet).
-2. You confirm priority modules → I ship Phase 2 migrations module-by-module.
-3. Phase 3 + 4 in parallel per module.
-4. Phase 5 + 6 to close.
+**DOCX export** — `docx` npm package, one-shot render from same section model.
 
-Approve to start with Phase 1 (audit only, zero risk), or tell me to jump straight into Phase 2 for a specific module (e.g. ITSM first).
+---
+
+## Phase 3 — Approval Workflow + E-signature
+
+**Workflow states:** Draft → Internal Review → Management Approval → Customer Shared → Customer Accepted / Rejected → Won / Lost. Reuses `proposal_approvals` + new `proposal_workflow_events`.
+
+**E-signature**
+- Reuse `proposal_esign` + `document_signatures` tables.
+- OTP approval via existing `client-otp` edge function.
+- Email approval link.
+- Customer + Company signature blocks on PDF.
+
+**Notifications** — email + in-app on each state change using existing branded email engine.
+
+---
+
+## Technical Notes (for engineers)
+
+- **Tenant isolation:** every new table has `tenant_id`, uses `useTenantFilter` hook + RLS via `has_role` / `is_same_tenant`.
+- **Permissions:** gated via `useUnifiedAccess`. Field-level via `FieldGuard`.
+- **State:** `useOptimisticMutation` for line-item edits; `react-query` cache invalidation by ID.
+- **Math:** reuses existing quotation calc sequence (Line Total → Line Discount → Net → Subtotal → Overall Discount → Tax → Grand Total), integer rounding.
+- **Old builder migration:** read-only adapter that loads existing `proposals` into v2 viewer; new edits force convert.
+- **Memory updates:** I'll update `mem://features/finance/enterprise-proposal-and-quotation-system` after Phase 1 ships.
+
+---
+
+## What I'll do right after you approve
+
+Start Phase 1 only:
+1. DB migration for `proposals_v2` and child tables.
+2. Wizard skeleton + Step 1 (Client) + Step 5 (Pricing) wired to live data.
+3. `proposal-ai-generate` edge function.
+4. Replace launcher entry → v2.
+
+Phases 2 and 3 begin only after you've reviewed Phase 1 in the preview.

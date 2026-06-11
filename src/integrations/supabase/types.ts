@@ -28952,6 +28952,259 @@ export type Database = {
         }
         Relationships: []
       }
+      proposal_v2_line_items: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          discount_percent: number
+          display_order: number
+          id: string
+          line_total: number
+          module: string | null
+          name: string
+          proposal_id: string
+          quantity: number
+          recurring: boolean
+          recurring_period: string | null
+          tax_percent: number
+          tenant_id: string
+          unit: string | null
+          unit_price: number
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          display_order?: number
+          id?: string
+          line_total?: number
+          module?: string | null
+          name: string
+          proposal_id: string
+          quantity?: number
+          recurring?: boolean
+          recurring_period?: string | null
+          tax_percent?: number
+          tenant_id: string
+          unit?: string | null
+          unit_price?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          discount_percent?: number
+          display_order?: number
+          id?: string
+          line_total?: number
+          module?: string | null
+          name?: string
+          proposal_id?: string
+          quantity?: number
+          recurring?: boolean
+          recurring_period?: string | null
+          tax_percent?: number
+          tenant_id?: string
+          unit?: string | null
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_v2_line_items_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_v2_phases: {
+        Row: {
+          deliverables: Json
+          dependencies: Json
+          description: string | null
+          display_order: number
+          duration_days: number | null
+          id: string
+          milestones: Json
+          phase_name: string
+          proposal_id: string
+          start_offset_days: number | null
+          tenant_id: string
+        }
+        Insert: {
+          deliverables?: Json
+          dependencies?: Json
+          description?: string | null
+          display_order?: number
+          duration_days?: number | null
+          id?: string
+          milestones?: Json
+          phase_name: string
+          proposal_id: string
+          start_offset_days?: number | null
+          tenant_id: string
+        }
+        Update: {
+          deliverables?: Json
+          dependencies?: Json
+          description?: string | null
+          display_order?: number
+          duration_days?: number | null
+          id?: string
+          milestones?: Json
+          phase_name?: string
+          proposal_id?: string
+          start_offset_days?: number | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_v2_phases_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_v2_pricing_options: {
+        Row: {
+          currency: string
+          description: string | null
+          display_order: number
+          features: Json
+          id: string
+          is_recommended: boolean
+          label: string
+          proposal_id: string
+          recurring_amount: number
+          tenant_id: string
+          total_amount: number
+        }
+        Insert: {
+          currency?: string
+          description?: string | null
+          display_order?: number
+          features?: Json
+          id?: string
+          is_recommended?: boolean
+          label: string
+          proposal_id: string
+          recurring_amount?: number
+          tenant_id: string
+          total_amount?: number
+        }
+        Update: {
+          currency?: string
+          description?: string | null
+          display_order?: number
+          features?: Json
+          id?: string
+          is_recommended?: boolean
+          label?: string
+          proposal_id?: string
+          recurring_amount?: number
+          tenant_id?: string
+          total_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_v2_pricing_options_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_v2_sections: {
+        Row: {
+          content: Json
+          created_at: string
+          display_order: number
+          id: string
+          is_enabled: boolean
+          proposal_id: string
+          section_key: string
+          tenant_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content?: Json
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_enabled?: boolean
+          proposal_id: string
+          section_key: string
+          tenant_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          display_order?: number
+          id?: string
+          is_enabled?: boolean
+          proposal_id?: string
+          section_key?: string
+          tenant_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_v2_sections_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      proposal_v2_versions: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          proposal_id: string
+          snapshot: Json
+          tenant_id: string
+          version_number: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          proposal_id: string
+          snapshot: Json
+          tenant_id: string
+          version_number: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          proposal_id?: string
+          snapshot?: Json
+          tenant_id?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_v2_versions_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals_v2"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       proposal_versions: {
         Row: {
           change_summary: string | null
@@ -29115,6 +29368,117 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      proposals_v2: {
+        Row: {
+          account_manager_id: string | null
+          client_address: string | null
+          client_category: string | null
+          client_company: string | null
+          client_contact_name: string | null
+          client_email: string | null
+          client_gst: string | null
+          client_id: string | null
+          client_industry: string | null
+          client_mobile: string | null
+          client_website: string | null
+          created_at: string
+          created_by: string | null
+          currency: string
+          deleted_at: string | null
+          discount: number
+          id: string
+          metadata: Json
+          prepared_by: string | null
+          prepared_for: string | null
+          proposal_number: number
+          recurring_amount: number
+          source_id: string | null
+          source_type: string | null
+          status: Database["public"]["Enums"]["proposal_v2_status"]
+          subtotal: number
+          tax: number
+          template: Database["public"]["Enums"]["proposal_v2_template"]
+          tenant_id: string
+          title: string
+          total_amount: number
+          updated_at: string
+          valid_until: string | null
+          version_number: number
+        }
+        Insert: {
+          account_manager_id?: string | null
+          client_address?: string | null
+          client_category?: string | null
+          client_company?: string | null
+          client_contact_name?: string | null
+          client_email?: string | null
+          client_gst?: string | null
+          client_id?: string | null
+          client_industry?: string | null
+          client_mobile?: string | null
+          client_website?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          deleted_at?: string | null
+          discount?: number
+          id?: string
+          metadata?: Json
+          prepared_by?: string | null
+          prepared_for?: string | null
+          proposal_number?: number
+          recurring_amount?: number
+          source_id?: string | null
+          source_type?: string | null
+          status?: Database["public"]["Enums"]["proposal_v2_status"]
+          subtotal?: number
+          tax?: number
+          template?: Database["public"]["Enums"]["proposal_v2_template"]
+          tenant_id: string
+          title: string
+          total_amount?: number
+          updated_at?: string
+          valid_until?: string | null
+          version_number?: number
+        }
+        Update: {
+          account_manager_id?: string | null
+          client_address?: string | null
+          client_category?: string | null
+          client_company?: string | null
+          client_contact_name?: string | null
+          client_email?: string | null
+          client_gst?: string | null
+          client_id?: string | null
+          client_industry?: string | null
+          client_mobile?: string | null
+          client_website?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          deleted_at?: string | null
+          discount?: number
+          id?: string
+          metadata?: Json
+          prepared_by?: string | null
+          prepared_for?: string | null
+          proposal_number?: number
+          recurring_amount?: number
+          source_id?: string | null
+          source_type?: string | null
+          status?: Database["public"]["Enums"]["proposal_v2_status"]
+          subtotal?: number
+          tax?: number
+          template?: Database["public"]["Enums"]["proposal_v2_template"]
+          tenant_id?: string
+          title?: string
+          total_amount?: number
+          updated_at?: string
+          valid_until?: string | null
+          version_number?: number
+        }
+        Relationships: []
       }
       prospect_admin_settings: {
         Row: {
@@ -43499,6 +43863,28 @@ export type Database = {
         | "delayed"
         | "completed"
         | "cancelled"
+      proposal_v2_status:
+        | "draft"
+        | "internal_review"
+        | "management_approval"
+        | "customer_shared"
+        | "customer_accepted"
+        | "customer_rejected"
+        | "won"
+        | "lost"
+      proposal_v2_template:
+        | "software_development"
+        | "crm"
+        | "erp"
+        | "itsm"
+        | "cloud_services"
+        | "cyber_security"
+        | "managed_services"
+        | "consulting"
+        | "training"
+        | "amc"
+        | "recruitment"
+        | "generic"
       prospect_data_source:
         | "manual_import"
         | "web_search"
@@ -44248,6 +44634,30 @@ export const Constants = {
         "delayed",
         "completed",
         "cancelled",
+      ],
+      proposal_v2_status: [
+        "draft",
+        "internal_review",
+        "management_approval",
+        "customer_shared",
+        "customer_accepted",
+        "customer_rejected",
+        "won",
+        "lost",
+      ],
+      proposal_v2_template: [
+        "software_development",
+        "crm",
+        "erp",
+        "itsm",
+        "cloud_services",
+        "cyber_security",
+        "managed_services",
+        "consulting",
+        "training",
+        "amc",
+        "recruitment",
+        "generic",
       ],
       prospect_data_source: [
         "manual_import",
