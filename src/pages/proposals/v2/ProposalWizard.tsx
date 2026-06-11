@@ -353,8 +353,10 @@ export default function ProposalWizard() {
         </Button>
       </div>
     </div>
+    </MainLayout>
   );
 }
+
 
 // ============ Generate / Share / PDF step ============
 function GenerateStep({ p, data, totals, update }: any) {
