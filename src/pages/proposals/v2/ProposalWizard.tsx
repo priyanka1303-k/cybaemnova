@@ -18,6 +18,7 @@ import { ArrowLeft, ArrowRight, Sparkles, Plus, Trash2, CheckCircle2, FileDown, 
 import { toast } from 'sonner';
 import { downloadProposalV2Pdf } from '@/lib/proposals/proposalV2Pdf';
 import { PROPOSAL_TEMPLATE_LIST } from '@/lib/proposals/templates';
+import MainLayout from '@/components/layout/MainLayout';
 
 const STEPS = [
   { key: 'client', label: 'Client Info' },
@@ -59,7 +60,7 @@ export default function ProposalWizard() {
   }, [data?.line_items]);
 
   if (isLoading || !data?.proposal) {
-    return <div className="p-8 text-muted-foreground">Loading…</div>;
+    return <MainLayout><div className="p-8 text-muted-foreground">Loading…</div></MainLayout>;
   }
   const p = data.proposal;
 
@@ -68,6 +69,7 @@ export default function ProposalWizard() {
   };
 
   return (
+    <MainLayout>
     <div className="container mx-auto p-6 max-w-7xl space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -351,8 +353,10 @@ export default function ProposalWizard() {
         </Button>
       </div>
     </div>
+    </MainLayout>
   );
 }
+
 
 // ============ Generate / Share / PDF step ============
 function GenerateStep({ p, data, totals, update }: any) {
