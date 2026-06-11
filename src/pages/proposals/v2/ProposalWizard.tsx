@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { downloadProposalV2Pdf } from '@/lib/proposals/proposalV2Pdf';
 import { PROPOSAL_TEMPLATE_LIST } from '@/lib/proposals/templates';
 import MainLayout from '@/components/layout/MainLayout';
+import { getActiveBrand } from '@/lib/branding/getActiveBrand';
 
 const STEPS = [
   { key: 'client', label: 'Client Info' },
