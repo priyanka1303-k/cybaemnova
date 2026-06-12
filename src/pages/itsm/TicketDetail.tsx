@@ -14,18 +14,20 @@ import {
   TICKET_STATUSES, TICKET_PRIORITIES, STATUS_LABEL, PRIORITY_LABEL,
   STATUS_COLORS, PRIORITY_COLORS, TicketStatus, TicketPriority,
 } from '@/hooks/useItsmTickets';
-import { ArrowLeft, AlertTriangle, Paperclip, MessageSquare, Activity, Package, CalendarCheck, Shield, Upload, Send, FileIcon, Users, X } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Paperclip, MessageSquare, Activity, Package, CalendarCheck, Shield, Upload, Send, FileIcon, Users, X, Lock, Pencil } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { AiAssistPanel } from '@/components/itsm/AiAssistPanel';
 import { AssignEngineersDialog } from '@/components/itsm/AssignEngineersDialog';
+import { EditTicketDialog } from '@/components/itsm/EditTicketDialog';
 
 const TicketDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: ticket, isLoading } = useTicket(id);
   const update = useUpdateTicket();
+  const [editOpen, setEditOpen] = useState(false);
 
   if (isLoading) return <MainLayout><div className="p-6 text-muted-foreground">Loading…</div></MainLayout>;
   if (!ticket) return <MainLayout><div className="p-6">Ticket not found.</div></MainLayout>;
@@ -46,10 +48,19 @@ const TicketDetail: React.FC = () => {
               <Badge variant="outline" className={PRIORITY_COLORS[ticket.priority]}>{PRIORITY_LABEL[ticket.priority]}</Badge>
               {breached && <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" />SLA Breached</Badge>}
               {ticket.escalation_level > 0 && <Badge variant="outline">Escalated L{ticket.escalation_level}</Badge>}
+              {(ticket as any).is_locked && (
+                <Badge variant="outline" className="gap-1 border-amber-500 text-amber-700 bg-amber-50">
+                  <Lock className="h-3 w-3" /> Locked for client
+                </Badge>
+              )}
             </div>
             <h1 className="text-2xl font-bold tracking-tight mt-1">{ticket.subject}</h1>
           </div>
+          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+            <Pencil className="h-4 w-4 mr-1" /> Edit
+          </Button>
         </div>
+        <EditTicketDialog ticket={ticket} open={editOpen} onOpenChange={setEditOpen} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Main column */}
