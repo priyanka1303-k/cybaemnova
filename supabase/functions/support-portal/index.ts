@@ -652,7 +652,7 @@ Deno.serve(async (req) => {
       const { data: ticket } = await supabase
         .from('support_tickets').select('*').eq('id', id).eq('tenant_id', tenant.id).maybeSingle();
       if (!ticket) return json({ error: 'Not found' }, 404);
-      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id && ticket.requester_user_id !== user.id && ticket.end_user_id !== user.id) return json({ error: 'Forbidden' }, 403);
       if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
 
       const [comments, attachments, primaryEngineer, assigneeRows, category, asset, visits] = await Promise.all([
