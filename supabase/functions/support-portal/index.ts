@@ -622,7 +622,7 @@ Deno.serve(async (req) => {
 
       const ticketsQuery = user.role === 'company_admin' && clientFilter
         ? baseTickets.eq('client_id', clientFilter)
-        : baseTickets.eq('raised_by', user.id);
+        : baseTickets.or(`raised_by.eq.${user.id},requester_user_id.eq.${user.id},end_user_id.eq.${user.id}`);
 
       const { data: tickets } = await ticketsQuery.order('created_at', { ascending: false }).limit(100);
 
