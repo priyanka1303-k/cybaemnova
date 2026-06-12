@@ -622,7 +622,7 @@ Deno.serve(async (req) => {
 
       const ticketsQuery = user.role === 'company_admin' && clientFilter
         ? baseTickets.eq('client_id', clientFilter)
-        : baseTickets.eq('raised_by', user.id);
+        : baseTickets.or(`raised_by.eq.${user.id},requester_user_id.eq.${user.id},end_user_id.eq.${user.id}`);
 
       const { data: tickets } = await ticketsQuery.order('created_at', { ascending: false }).limit(100);
 
@@ -652,7 +652,7 @@ Deno.serve(async (req) => {
       const { data: ticket } = await supabase
         .from('support_tickets').select('*').eq('id', id).eq('tenant_id', tenant.id).maybeSingle();
       if (!ticket) return json({ error: 'Not found' }, 404);
-      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id && ticket.requester_user_id !== user.id && ticket.end_user_id !== user.id) return json({ error: 'Forbidden' }, 403);
       if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
 
       const [comments, attachments, primaryEngineer, assigneeRows, category, asset, visits] = await Promise.all([
@@ -724,9 +724,9 @@ Deno.serve(async (req) => {
     if (action === 'ticket_approve_resolution') {
       const { ticket_id, feedback, rating } = payload || {};
       if (!ticket_id) return json({ error: 'ticket_id required' }, 400);
-      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
+      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id, requester_user_id, end_user_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
       if (!ticket) return json({ error: 'Not found' }, 404);
-      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id && ticket.requester_user_id !== user.id && ticket.end_user_id !== user.id) return json({ error: 'Forbidden' }, 403);
       if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
       await supabase.from('support_tickets').update({ status: 'closed', updated_at: new Date().toISOString() }).eq('id', ticket_id);
       await supabase.from('ticket_comments').insert({
@@ -739,9 +739,9 @@ Deno.serve(async (req) => {
     if (action === 'ticket_reject_resolution') {
       const { ticket_id, reason } = payload || {};
       if (!ticket_id || !reason) return json({ error: 'ticket_id and reason required' }, 400);
-      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
+      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id, requester_user_id, end_user_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
       if (!ticket) return json({ error: 'Not found' }, 404);
-      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id && ticket.requester_user_id !== user.id && ticket.end_user_id !== user.id) return json({ error: 'Forbidden' }, 403);
       if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
       await supabase.from('support_tickets').update({ status: 'in_progress', resolved_at: null, resolution_notes: null, updated_at: new Date().toISOString() }).eq('id', ticket_id);
       await supabase.from('ticket_comments').insert({
@@ -856,9 +856,9 @@ Deno.serve(async (req) => {
     if (action === 'ticket_comment') {
       const { ticket_id, content } = payload || {};
       if (!ticket_id || !content) return json({ error: 'ticket_id and content required' }, 400);
-      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id, is_locked, locked_reason, company_admin_user_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
+      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id, is_locked, locked_reason, company_admin_user_id, requester_user_id, end_user_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
       if (!ticket) return json({ error: 'Not found' }, 404);
-      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id && ticket.requester_user_id !== user.id && ticket.end_user_id !== user.id) return json({ error: 'Forbidden' }, 403);
       if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
       // Locked tickets: only company admin (or the assigned company_admin) can comment
       if (ticket.is_locked && user.role !== 'company_admin' && ticket.company_admin_user_id !== user.id) {
