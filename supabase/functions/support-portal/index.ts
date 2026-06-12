@@ -856,9 +856,9 @@ Deno.serve(async (req) => {
     if (action === 'ticket_comment') {
       const { ticket_id, content } = payload || {};
       if (!ticket_id || !content) return json({ error: 'ticket_id and content required' }, 400);
-      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id, is_locked, locked_reason, company_admin_user_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
+      const { data: ticket } = await supabase.from('support_tickets').select('id, raised_by, client_id, is_locked, locked_reason, company_admin_user_id, requester_user_id, end_user_id').eq('id', ticket_id).eq('tenant_id', tenant.id).maybeSingle();
       if (!ticket) return json({ error: 'Not found' }, 404);
-      if (user.role !== 'company_admin' && ticket.raised_by !== user.id) return json({ error: 'Forbidden' }, 403);
+      if (user.role !== 'company_admin' && ticket.raised_by !== user.id && ticket.requester_user_id !== user.id && ticket.end_user_id !== user.id) return json({ error: 'Forbidden' }, 403);
       if (clientFilter && ticket.client_id && ticket.client_id !== clientFilter) return json({ error: 'Forbidden' }, 403);
       // Locked tickets: only company admin (or the assigned company_admin) can comment
       if (ticket.is_locked && user.role !== 'company_admin' && ticket.company_admin_user_id !== user.id) {
