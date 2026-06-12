@@ -36276,6 +36276,7 @@ export type Database = {
           category_id: string | null
           client_id: string | null
           closure_id: string | null
+          company_admin_user_id: string | null
           company_id: string | null
           contact_person_email: string | null
           contact_person_name: string | null
@@ -36285,11 +36286,16 @@ export type Database = {
           department: string | null
           description: string | null
           due_date: string | null
+          end_user_id: string | null
           escalation_level: number
           first_response_at: string | null
           id: string
           is_archived: boolean
+          is_locked: boolean
           location_id: string | null
+          locked_at: string | null
+          locked_by: string | null
+          locked_reason: string | null
           priority: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by: string
           raised_by_type: string | null
@@ -36322,6 +36328,7 @@ export type Database = {
           category_id?: string | null
           client_id?: string | null
           closure_id?: string | null
+          company_admin_user_id?: string | null
           company_id?: string | null
           contact_person_email?: string | null
           contact_person_name?: string | null
@@ -36331,11 +36338,16 @@ export type Database = {
           department?: string | null
           description?: string | null
           due_date?: string | null
+          end_user_id?: string | null
           escalation_level?: number
           first_response_at?: string | null
           id?: string
           is_archived?: boolean
+          is_locked?: boolean
           location_id?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
+          locked_reason?: string | null
           priority?: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by: string
           raised_by_type?: string | null
@@ -36368,6 +36380,7 @@ export type Database = {
           category_id?: string | null
           client_id?: string | null
           closure_id?: string | null
+          company_admin_user_id?: string | null
           company_id?: string | null
           contact_person_email?: string | null
           contact_person_name?: string | null
@@ -36377,11 +36390,16 @@ export type Database = {
           department?: string | null
           description?: string | null
           due_date?: string | null
+          end_user_id?: string | null
           escalation_level?: number
           first_response_at?: string | null
           id?: string
           is_archived?: boolean
+          is_locked?: boolean
           location_id?: string | null
+          locked_at?: string | null
+          locked_by?: string | null
+          locked_reason?: string | null
           priority?: Database["public"]["Enums"]["ticket_priority"] | null
           raised_by?: string
           raised_by_type?: string | null
@@ -36429,10 +36447,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "support_tickets_company_admin_user_id_fkey"
+            columns: ["company_admin_user_id"]
+            isOneToOne: false
+            referencedRelation: "portal_users"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "support_tickets_company_id_fkey"
             columns: ["company_id"]
             isOneToOne: false
             referencedRelation: "portal_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_end_user_id_fkey"
+            columns: ["end_user_id"]
+            isOneToOne: false
+            referencedRelation: "portal_users"
             referencedColumns: ["id"]
           },
           {
