@@ -86,6 +86,7 @@ export const EditTicketDialog: React.FC<Props> = ({ ticket, open, onOpenChange }
         is_locked: form.is_locked,
         locked_reason: form.is_locked ? (form.locked_reason || null) : null,
       };
+      const lockChanged = !!form.is_locked !== !!ticket.is_locked;
       if (form.is_locked && !ticket.is_locked) {
         updates.locked_at = new Date().toISOString();
         updates.locked_by = user?.id;
@@ -95,10 +96,23 @@ export const EditTicketDialog: React.FC<Props> = ({ ticket, open, onOpenChange }
       }
       const { error } = await supabase.from('support_tickets').update(updates).eq('id', ticket.id);
       if (error) throw error;
+
+      // Log lock/unlock action as an internal comment for ticket history
+      if (lockChanged) {
+        const action = form.is_locked ? '🔒 Ticket locked for end user' : '🔓 Ticket unlocked for end user';
+        const reason = form.is_locked && form.locked_reason ? ` — Reason: ${form.locked_reason}` : '';
+        await supabase.from('ticket_comments').insert({
+          ticket_id: ticket.id,
+          author_id: user?.id,
+          content: `${action}${reason}`,
+          is_internal: true,
+        });
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['itsm-ticket', ticket.id] });
       qc.invalidateQueries({ queryKey: ['itsm-tickets'] });
+      qc.invalidateQueries({ queryKey: ['ticket-comments', ticket.id] });
       toast({ title: 'Ticket updated' });
       onOpenChange(false);
     },
