@@ -132,6 +132,7 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
       client_id: clientId,
       company_id: companyId || null,
       requester_user_id: contactUserId || null,
+      end_user_id: contactUserId || null,
       asset_id: assetId || null,
       category_id: categoryId || null,
       subcategory_id: subcategoryId || null,
