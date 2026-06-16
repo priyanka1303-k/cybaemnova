@@ -558,6 +558,7 @@ const App = () => (
                     <Route path="/itsm/analytics/assets" element={<ProtectedRoute path="/itsm/analytics/assets"><ItsmStubs.AssetReportsPage /></ProtectedRoute>} />
                     <Route path="/itsm/analytics/attendance" element={<ProtectedRoute path="/itsm/analytics/engineers"><AttendanceReports /></ProtectedRoute>} />
                     <Route path="/itsm/field/my-visits" element={<ProtectedRoute path="/itsm/field/my-visits"><ItsmStubs.MyVisitsPage /></ProtectedRoute>} />
+                    <Route path="/my-visits" element={<ProtectedRoute path="/my-visits"><ItsmStubs.MyVisitsPage /></ProtectedRoute>} />
                     <Route path="/itsm/cmdb" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbPage /></ProtectedRoute>} />
                     <Route path="/itsm/cmdb/:id" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbDetailPage /></ProtectedRoute>} />
                     <Route path="/itsm/admin/categories" element={<ProtectedRoute path="/itsm/admin/categories"><ItsmStubs.CategoryManagementPage /></ProtectedRoute>} />
