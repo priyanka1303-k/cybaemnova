@@ -228,6 +228,9 @@ export const UnifiedDashboard: React.FC = () => {
   const detailSections = useMemo(() => {
     const sections: { id: string; title: string; icon: React.ElementType; component: React.LazyExoticComponent<React.ComponentType>; span: 'half' | 'full'; path?: string; module: string }[] = [];
 
+    // Today's field visits — always available so users can quickly Check In/Out
+    sections.push({ id: 'today_visits', title: "Today's Visits", icon: MapPin, component: TodayVisitsWidget, span: 'half', path: '/visit-management', module: 'dashboard' });
+
     if (hasLeads) {
       sections.push({ id: 'focus_today', title: 'Focus Today', icon: Zap, component: FocusTodayWidgetWrapper, span: 'full', module: 'leads' });
       sections.push({ id: 'leads_pipeline', title: 'Pipeline by Stage', icon: GitBranch, component: LeadsPipelineWidget, span: 'half', path: '/leads', module: 'leads' });
