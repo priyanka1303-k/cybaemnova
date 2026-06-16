@@ -404,6 +404,9 @@ Object.keys(defaultNavByRole).forEach((roleKey) => {
   if (!defaultNavByRole[roleKey].includes('/visit-management')) {
     defaultNavByRole[roleKey].push('/visit-management');
   }
+  if (!defaultNavByRole[roleKey].includes('/my-visits')) {
+    defaultNavByRole[roleKey].push('/my-visits');
+  }
 });
 
 const Sidebar: React.FC = () => {
