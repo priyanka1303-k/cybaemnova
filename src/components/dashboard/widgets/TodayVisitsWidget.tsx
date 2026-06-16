@@ -46,7 +46,7 @@ const TodayVisitsWidget: React.FC = () => {
     queryKey: ['today-visits', tenant?.id, user?.id, today, isManager],
     queryFn: async () => {
       if (!tenant?.id) return [];
-      const baseSelect = 'id, visit_title, visit_date, scheduled_time, status, priority, location, assigned_user_id, check_in_time, check_out_time, lead_id, deal_id, client_id';
+      const baseSelect = 'id, visit_title, visit_date, scheduled_time, status, priority, location, assigned_user_id, check_in_time, check_out_time, lead_id, deal_id, client_id, approval_status, requires_approval';
 
       if (isManager || !user?.id) {
         const { data, error } = await supabase
@@ -88,7 +88,11 @@ const TodayVisitsWidget: React.FC = () => {
       }
       const map = new Map<string, any>();
       [...(primary.data || []), ...secondary].forEach((v) => map.set(v.id, v));
-      return Array.from(map.values()).sort((a, b) =>
+      // Non-managers: only show visits that don't require approval OR have been approved
+      const accessible = Array.from(map.values()).filter(
+        (v) => !v.requires_approval || v.approval_status === 'approved'
+      );
+      return accessible.sort((a, b) =>
         (a.scheduled_time || '').localeCompare(b.scheduled_time || '')
       );
     },
@@ -160,6 +164,7 @@ const TodayVisitsWidget: React.FC = () => {
       {visits.map((v: any) => {
         const checkedIn = !!v.check_in_time;
         const checkedOut = !!v.check_out_time;
+        const isPending = v.requires_approval && v.approval_status !== 'approved';
         return (
           <Card key={v.id} className="border-border/50">
             <CardContent className="p-2.5 space-y-1.5">
@@ -185,9 +190,15 @@ const TodayVisitsWidget: React.FC = () => {
                     )}
                   </div>
                 </div>
-                <Badge variant={STATUS_VARIANTS[v.status] || 'outline'} className="text-[10px] h-5 capitalize">
-                  {v.status?.replace('_', ' ')}
-                </Badge>
+                {isPending ? (
+                  <Badge variant="outline" className="text-[10px] h-5 border-amber-500 text-amber-600">
+                    Pending Approval
+                  </Badge>
+                ) : (
+                  <Badge variant={STATUS_VARIANTS[v.status] || 'outline'} className="text-[10px] h-5 capitalize">
+                    {v.status?.replace('_', ' ')}
+                  </Badge>
+                )}
               </div>
 
               <div className="flex gap-1.5 pt-0.5">
@@ -196,10 +207,11 @@ const TodayVisitsWidget: React.FC = () => {
                     size="sm"
                     className="h-7 text-xs flex-1"
                     onClick={() => handleCheckIn(v)}
-                    disabled={busyId === v.id}
+                    disabled={busyId === v.id || isPending}
+                    title={isPending ? 'Awaiting manager approval' : undefined}
                   >
                     {busyId === v.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogIn className="h-3 w-3 mr-1" />}
-                    Check In
+                    {isPending ? 'Awaiting Approval' : 'Check In'}
                   </Button>
                 )}
                 {checkedIn && !checkedOut && (
