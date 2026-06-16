@@ -24,7 +24,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 
 interface EntityVisitsPanelProps {
-  entityType: 'lead' | 'deal';
+  entityType: 'lead' | 'deal' | 'client';
   entityId: string;
   entityName?: string;
   clientId?: string;
@@ -117,7 +117,7 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
     queryFn: async () => {
       if (!tenant?.id || !entityId) return [];
 
-      const column = entityType === 'lead' ? 'lead_id' : 'deal_id';
+      const column = entityType === 'lead' ? 'lead_id' : entityType === 'deal' ? 'deal_id' : 'client_id';
       const { data, error } = await supabase
         .from('field_service_visits')
         .select('id, visit_title, visit_date, scheduled_time, status, priority, visit_type, location, assigned_user_id, check_in_time, check_out_time, problem_description, work_done_summary, issue_resolved')
@@ -154,7 +154,7 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
       const { error } = await supabase
         .from('field_service_visits')
         .insert({
-          visit_title: form.visit_title || `${entityType === 'lead' ? 'Lead' : 'Deal'} Visit`,
+          visit_title: form.visit_title || `${entityType === 'lead' ? 'Lead' : entityType === 'deal' ? 'Deal' : 'Client'} Visit`,
           visit_type: form.visit_type,
           priority: form.priority,
           visit_date: form.visit_date,
@@ -163,7 +163,7 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
           problem_description: form.problem_description || null,
           status: 'scheduled',
           tenant_id: tenant.id,
-          client_id: clientId || null,
+          client_id: entityType === 'client' ? entityId : (clientId || null),
           lead_id: entityType === 'lead' ? entityId : null,
           deal_id: entityType === 'deal' ? entityId : null,
           assigned_user_id: user?.id || null,
