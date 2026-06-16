@@ -174,7 +174,8 @@ const navGroups: NavGroup[] = [
     icon: CalendarCheck,
     section: 'operations',
     items: [
-      { path: '/visit-management', label: 'Visits', icon: CalendarCheck },
+      { path: '/my-visits', label: 'My Visits', icon: MapPin },
+      { path: '/visit-management', label: 'All Visits', icon: CalendarCheck },
     ],
   },
   {
@@ -402,6 +403,9 @@ Object.keys(defaultNavByRole).forEach((roleKey) => {
   if (roleKey === 'client' || roleKey === 'lead_partner') return;
   if (!defaultNavByRole[roleKey].includes('/visit-management')) {
     defaultNavByRole[roleKey].push('/visit-management');
+  }
+  if (!defaultNavByRole[roleKey].includes('/my-visits')) {
+    defaultNavByRole[roleKey].push('/my-visits');
   }
 });
 

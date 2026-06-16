@@ -113,6 +113,14 @@ const defaultNavByRole: Record<string, string[]> = {
   }
 });
 
+// /my-visits — every internal role (except external clients/partners) can reach their own visits
+Object.keys(defaultNavByRole).forEach((roleKey) => {
+  if (roleKey === 'client' || roleKey === 'lead_partner' || roleKey === 'data_uploader') return;
+  if (!defaultNavByRole[roleKey].includes('/my-visits')) {
+    defaultNavByRole[roleKey].push('/my-visits');
+  }
+});
+
 interface ProtectedRouteProps {
   children: React.ReactNode;
   path: string;
