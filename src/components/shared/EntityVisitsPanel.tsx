@@ -117,7 +117,7 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
     queryFn: async () => {
       if (!tenant?.id || !entityId) return [];
 
-      const column = entityType === 'lead' ? 'lead_id' : 'deal_id';
+      const column = entityType === 'lead' ? 'lead_id' : entityType === 'deal' ? 'deal_id' : 'client_id';
       const { data, error } = await supabase
         .from('field_service_visits')
         .select('id, visit_title, visit_date, scheduled_time, status, priority, visit_type, location, assigned_user_id, check_in_time, check_out_time, problem_description, work_done_summary, issue_resolved')
