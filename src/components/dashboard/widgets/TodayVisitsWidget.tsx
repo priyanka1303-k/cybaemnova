@@ -190,9 +190,15 @@ const TodayVisitsWidget: React.FC = () => {
                     )}
                   </div>
                 </div>
-                <Badge variant={STATUS_VARIANTS[v.status] || 'outline'} className="text-[10px] h-5 capitalize">
-                  {v.status?.replace('_', ' ')}
-                </Badge>
+                {isPending ? (
+                  <Badge variant="outline" className="text-[10px] h-5 border-amber-500 text-amber-600">
+                    Pending Approval
+                  </Badge>
+                ) : (
+                  <Badge variant={STATUS_VARIANTS[v.status] || 'outline'} className="text-[10px] h-5 capitalize">
+                    {v.status?.replace('_', ' ')}
+                  </Badge>
+                )}
               </div>
 
               <div className="flex gap-1.5 pt-0.5">
