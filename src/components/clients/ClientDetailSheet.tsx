@@ -9,6 +9,7 @@ import { formatPhone, formatCurrency, formatDate } from '@/lib/formatters';
 import ClassificationPanel from '@/components/classification/ClassificationPanel';
 import EntityMeetingsPanel from '@/components/meetings/EntityMeetingsPanel';
 import EntityChatPanel from '@/components/chat/EntityChatPanel';
+import EntityVisitsPanel from '@/components/shared/EntityVisitsPanel';
 
 interface ClientDetailSheetProps {
   client: any;
