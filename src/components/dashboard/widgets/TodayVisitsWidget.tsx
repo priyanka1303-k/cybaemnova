@@ -46,16 +46,51 @@ const TodayVisitsWidget: React.FC = () => {
     queryKey: ['today-visits', tenant?.id, user?.id, today, isManager],
     queryFn: async () => {
       if (!tenant?.id) return [];
-      let q = supabase
-        .from('field_service_visits')
-        .select('id, visit_title, visit_date, scheduled_time, status, priority, location, assigned_user_id, check_in_time, check_out_time, lead_id, deal_id, client_id')
-        .eq('tenant_id', tenant.id)
-        .eq('visit_date', today)
-        .order('scheduled_time', { ascending: true, nullsFirst: false });
-      if (!isManager && user?.id) q = q.eq('assigned_user_id', user.id);
-      const { data, error } = await q;
-      if (error) throw error;
-      return data || [];
+      const baseSelect = 'id, visit_title, visit_date, scheduled_time, status, priority, location, assigned_user_id, check_in_time, check_out_time, lead_id, deal_id, client_id';
+
+      if (isManager || !user?.id) {
+        const { data, error } = await supabase
+          .from('field_service_visits')
+          .select(baseSelect)
+          .eq('tenant_id', tenant.id)
+          .eq('visit_date', today)
+          .order('scheduled_time', { ascending: true, nullsFirst: false });
+        if (error) throw error;
+        return data || [];
+      }
+
+      // Non-manager: include both primary assignee and secondary engineer assignments
+      const [primary, engineerLinks] = await Promise.all([
+        supabase
+          .from('field_service_visits')
+          .select(baseSelect)
+          .eq('tenant_id', tenant.id)
+          .eq('visit_date', today)
+          .eq('assigned_user_id', user.id),
+        supabase
+          .from('visit_engineer_assignments')
+          .select('visit_id')
+          .eq('tenant_id', tenant.id)
+          .eq('engineer_id', user.id),
+      ]);
+      if (primary.error) throw primary.error;
+      const engineerVisitIds = (engineerLinks.data || []).map((r: any) => r.visit_id);
+      let secondary: any[] = [];
+      if (engineerVisitIds.length) {
+        const { data, error } = await supabase
+          .from('field_service_visits')
+          .select(baseSelect)
+          .eq('tenant_id', tenant.id)
+          .eq('visit_date', today)
+          .in('id', engineerVisitIds);
+        if (error) throw error;
+        secondary = data || [];
+      }
+      const map = new Map<string, any>();
+      [...(primary.data || []), ...secondary].forEach((v) => map.set(v.id, v));
+      return Array.from(map.values()).sort((a, b) =>
+        (a.scheduled_time || '').localeCompare(b.scheduled_time || '')
+      );
     },
     enabled: !!tenant?.id,
     refetchInterval: 60000,
