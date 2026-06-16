@@ -164,6 +164,7 @@ const TodayVisitsWidget: React.FC = () => {
       {visits.map((v: any) => {
         const checkedIn = !!v.check_in_time;
         const checkedOut = !!v.check_out_time;
+        const isPending = v.requires_approval && v.approval_status !== 'approved';
         return (
           <Card key={v.id} className="border-border/50">
             <CardContent className="p-2.5 space-y-1.5">
