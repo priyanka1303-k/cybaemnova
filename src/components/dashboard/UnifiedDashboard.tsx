@@ -48,6 +48,7 @@ const ConversionFunnelWidget = lazy(() => import('./widgets/ConversionFunnelWidg
 const ServiceDistributionWidget = lazy(() => import('./widgets/ServiceDistributionWidget'));
 const RevenueBreakdownWidget = lazy(() => import('./widgets/RevenueBreakdownWidget'));
 const LeadDiscoveryWidget = lazy(() => import('./widgets/LeadDiscoveryWidget'));
+const TodayVisitsWidget = lazy(() => import('./widgets/TodayVisitsWidget'));
 
 const WidgetFallback = () => <CardSkeleton count={1} />;
 
