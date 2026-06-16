@@ -46,7 +46,7 @@ const TodayVisitsWidget: React.FC = () => {
     queryKey: ['today-visits', tenant?.id, user?.id, today, isManager],
     queryFn: async () => {
       if (!tenant?.id) return [];
-      const baseSelect = 'id, visit_title, visit_date, scheduled_time, status, priority, location, assigned_user_id, check_in_time, check_out_time, lead_id, deal_id, client_id';
+      const baseSelect = 'id, visit_title, visit_date, scheduled_time, status, priority, location, assigned_user_id, check_in_time, check_out_time, lead_id, deal_id, client_id, approval_status, requires_approval';
 
       if (isManager || !user?.id) {
         const { data, error } = await supabase
