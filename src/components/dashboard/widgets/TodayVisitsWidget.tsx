@@ -88,7 +88,11 @@ const TodayVisitsWidget: React.FC = () => {
       }
       const map = new Map<string, any>();
       [...(primary.data || []), ...secondary].forEach((v) => map.set(v.id, v));
-      return Array.from(map.values()).sort((a, b) =>
+      // Non-managers: only show visits that don't require approval OR have been approved
+      const accessible = Array.from(map.values()).filter(
+        (v) => !v.requires_approval || v.approval_status === 'approved'
+      );
+      return accessible.sort((a, b) =>
         (a.scheduled_time || '').localeCompare(b.scheduled_time || '')
       );
     },
