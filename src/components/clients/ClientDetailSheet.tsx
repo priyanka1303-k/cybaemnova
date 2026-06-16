@@ -36,10 +36,11 @@ const ClientDetailSheet: React.FC<ClientDetailSheetProps> = ({ client, open, onO
         </SheetHeader>
 
         <Tabs defaultValue="details">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="details">Details</TabsTrigger>
             <TabsTrigger value="classification">Classify</TabsTrigger>
             <TabsTrigger value="meetings">Meetings</TabsTrigger>
+            <TabsTrigger value="visits">Visits</TabsTrigger>
             <TabsTrigger value="chat">Chat</TabsTrigger>
           </TabsList>
 
@@ -50,6 +51,11 @@ const ClientDetailSheet: React.FC<ClientDetailSheetProps> = ({ client, open, onO
           <TabsContent value="meetings" className="mt-4">
             <EntityMeetingsPanel entityType="client" entityId={client.id} entityName={client.business_name} />
           </TabsContent>
+
+          <TabsContent value="visits" className="mt-4">
+            <EntityVisitsPanel entityType="client" entityId={client.id} entityName={client.business_name} clientId={client.id} />
+          </TabsContent>
+
 
           <TabsContent value="details" className="space-y-4 mt-4">
             <Card>
