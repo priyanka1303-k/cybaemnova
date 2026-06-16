@@ -154,7 +154,7 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
       const { error } = await supabase
         .from('field_service_visits')
         .insert({
-          visit_title: form.visit_title || `${entityType === 'lead' ? 'Lead' : 'Deal'} Visit`,
+          visit_title: form.visit_title || `${entityType === 'lead' ? 'Lead' : entityType === 'deal' ? 'Deal' : 'Client'} Visit`,
           visit_type: form.visit_type,
           priority: form.priority,
           visit_date: form.visit_date,
@@ -163,7 +163,7 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
           problem_description: form.problem_description || null,
           status: 'scheduled',
           tenant_id: tenant.id,
-          client_id: clientId || null,
+          client_id: entityType === 'client' ? entityId : (clientId || null),
           lead_id: entityType === 'lead' ? entityId : null,
           deal_id: entityType === 'deal' ? entityId : null,
           assigned_user_id: user?.id || null,
