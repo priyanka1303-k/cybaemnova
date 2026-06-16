@@ -207,10 +207,11 @@ const TodayVisitsWidget: React.FC = () => {
                     size="sm"
                     className="h-7 text-xs flex-1"
                     onClick={() => handleCheckIn(v)}
-                    disabled={busyId === v.id}
+                    disabled={busyId === v.id || isPending}
+                    title={isPending ? 'Awaiting manager approval' : undefined}
                   >
                     {busyId === v.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogIn className="h-3 w-3 mr-1" />}
-                    Check In
+                    {isPending ? 'Awaiting Approval' : 'Check In'}
                   </Button>
                 )}
                 {checkedIn && !checkedOut && (
