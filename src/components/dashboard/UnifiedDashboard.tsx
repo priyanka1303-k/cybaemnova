@@ -14,7 +14,7 @@ import {
   Users, Briefcase, TrendingUp, FolderKanban, ListTodo, Clock,
   AlertTriangle, CheckCircle2, Activity, UserSearch, ArrowUpRight,
   ArrowDownRight, Minus, Target, Zap, GitBranch, Filter, Shield,
-  History, Gift, Send,
+  History, Gift, Send, MapPin,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
@@ -48,6 +48,7 @@ const ConversionFunnelWidget = lazy(() => import('./widgets/ConversionFunnelWidg
 const ServiceDistributionWidget = lazy(() => import('./widgets/ServiceDistributionWidget'));
 const RevenueBreakdownWidget = lazy(() => import('./widgets/RevenueBreakdownWidget'));
 const LeadDiscoveryWidget = lazy(() => import('./widgets/LeadDiscoveryWidget'));
+const TodayVisitsWidget = lazy(() => import('./widgets/TodayVisitsWidget'));
 
 const WidgetFallback = () => <CardSkeleton count={1} />;
 
@@ -226,6 +227,9 @@ export const UnifiedDashboard: React.FC = () => {
   // Define detail sections to show
   const detailSections = useMemo(() => {
     const sections: { id: string; title: string; icon: React.ElementType; component: React.LazyExoticComponent<React.ComponentType>; span: 'half' | 'full'; path?: string; module: string }[] = [];
+
+    // Today's field visits — always available so users can quickly Check In/Out
+    sections.push({ id: 'today_visits', title: "Today's Visits", icon: MapPin, component: TodayVisitsWidget, span: 'half', path: '/visit-management', module: 'dashboard' });
 
     if (hasLeads) {
       sections.push({ id: 'focus_today', title: 'Focus Today', icon: Zap, component: FocusTodayWidgetWrapper, span: 'full', module: 'leads' });
