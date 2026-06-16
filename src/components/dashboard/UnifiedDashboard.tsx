@@ -14,7 +14,7 @@ import {
   Users, Briefcase, TrendingUp, FolderKanban, ListTodo, Clock,
   AlertTriangle, CheckCircle2, Activity, UserSearch, ArrowUpRight,
   ArrowDownRight, Minus, Target, Zap, GitBranch, Filter, Shield,
-  History, Gift, Send,
+  History, Gift, Send, MapPin,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
