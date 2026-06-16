@@ -577,11 +577,14 @@ const Sidebar: React.FC = () => {
         const arr = JSON.parse(stored) as string[];
         const set = new Set(arr);
         activeGroups.forEach(g => set.add(g));
+        // Always keep Field Operations expanded so the Visit link is one click away
+        set.add('Field Operations');
         return set;
       }
     } catch {}
     const initial = new Set(activeGroups);
     if (initial.size === 0) initial.add('Workspace');
+    initial.add('Field Operations');
     return initial;
   });
 
