@@ -24,7 +24,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 
 interface EntityVisitsPanelProps {
-  entityType: 'lead' | 'deal';
+  entityType: 'lead' | 'deal' | 'client';
   entityId: string;
   entityName?: string;
   clientId?: string;
