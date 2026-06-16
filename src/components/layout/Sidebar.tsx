@@ -174,7 +174,7 @@ const navGroups: NavGroup[] = [
     icon: CalendarCheck,
     section: 'operations',
     items: [
-      { path: '/visit-management', label: 'Field Operations', icon: CalendarCheck },
+      { path: '/visit-management', label: 'Visits', icon: CalendarCheck },
     ],
   },
   {
