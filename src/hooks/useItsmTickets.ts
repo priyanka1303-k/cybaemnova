@@ -258,8 +258,12 @@ export const useUpdateTicket = () => {
         .update(patch as any)
         .eq('id', id)
         .select()
-        .single();
+        .maybeSingle();
       if (error) throw error;
+      // If RLS hides the row from the post-update SELECT (e.g. closing/resolving
+      // moves it out of the user's visible scope), the update itself still
+      // succeeded — fall back to prev so the rest of the flow works.
+      const updatedRow: any = data ?? { id, ...(prev as any), ...patch };
 
       const p: any = prev || {};
       const tenantId = p.tenant_id;
@@ -306,7 +310,7 @@ export const useUpdateTicket = () => {
         };
         fireItsmNotify({ event_key: (map[updates.status as string] || 'ticket.status_changed'), ticket_id: id });
       }
-      return data;
+      return updatedRow;
     },
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ['itsm-tickets'] });
