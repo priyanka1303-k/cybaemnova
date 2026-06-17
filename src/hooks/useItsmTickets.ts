@@ -310,7 +310,7 @@ export const useUpdateTicket = () => {
         };
         fireItsmNotify({ event_key: (map[updates.status as string] || 'ticket.status_changed'), ticket_id: id });
       }
-      return data;
+      return updatedRow;
     },
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ['itsm-tickets'] });
