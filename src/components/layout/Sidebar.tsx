@@ -616,7 +616,9 @@ const Sidebar: React.FC = () => {
   };
 
   // Filter to only the active workspace's groups (+ always include personal groups)
-  const personalGroupLabels = ['My Tasks', 'Notes', 'Time Tracker'];
+  // Field Operations is cross-workspace — always show it for internal users so
+  // visit tracking is reachable from any workspace (CRM, Admin, Personal, etc.)
+  const personalGroupLabels = ['My Tasks', 'Notes', 'Time Tracker', 'Field Operations'];
   const isSearchingMenu = search.trim().length > 0;
   const workspaceGroupLabels = new Set<string>([
     ...currentWorkspace.groupLabels,
