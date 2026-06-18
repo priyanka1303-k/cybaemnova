@@ -169,20 +169,34 @@ export const useEnhancedUsers = () => {
 
       // Update role if provided — delete non-super_admin roles and insert new one
       if (updates.role) {
-        // Look up the target user's tenant so the new role row passes the
-        // tenant_isolation_clamp RLS check (NULL/mismatched tenant_id is rejected).
-        const { data: targetProfile } = await supabase
-          .from('profiles')
-          .select('tenant_id')
-          .eq('id', id)
-          .maybeSingle();
-        const targetTenantId = (targetProfile as any)?.tenant_id ?? null;
+        // Use the CALLER's tenant_id so the new row passes the
+        // tenant_isolation_clamp RLS check. Falling back to the target user's
+        // tenant only if the caller has none (e.g. super admin).
+        const { data: authData } = await supabase.auth.getUser();
+        const callerId = authData?.user?.id;
+        let tenantId: string | null = null;
+        if (callerId) {
+          const { data: callerProfile } = await supabase
+            .from('profiles')
+            .select('tenant_id')
+            .eq('id', callerId)
+            .maybeSingle();
+          tenantId = (callerProfile as any)?.tenant_id ?? null;
+        }
+        if (!tenantId) {
+          const { data: targetProfile } = await supabase
+            .from('profiles')
+            .select('tenant_id')
+            .eq('id', id)
+            .maybeSingle();
+          tenantId = (targetProfile as any)?.tenant_id ?? null;
+        }
 
         // Remove existing roles (but preserve super_admin if present)
         await supabase.from('user_roles').delete().eq('user_id', id).neq('role', 'super_admin' as any);
         const { error: roleError } = await supabase
           .from('user_roles')
-          .insert({ user_id: id, role: updates.role as any, tenant_id: targetTenantId } as any);
+          .insert({ user_id: id, role: updates.role as any, tenant_id: tenantId } as any);
         if (roleError) throw roleError;
       }
 
