@@ -163,10 +163,16 @@ const HRModule: React.FC = () => {
             <h1 className="page-header">{activeWs.title}</h1>
             <p className="text-sm text-muted-foreground">{activeWs.subtitle}</p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
-            <Download className="w-3.5 h-3.5 mr-1.5" />Export Report
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => setAddEmpOpen(true)}>
+              <Plus className="w-3.5 h-3.5 mr-1.5" />Add Employee
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
+              <Download className="w-3.5 h-3.5 mr-1.5" />Export Report
+            </Button>
+          </div>
         </div>
+        <EmployeeOnboardingWizard open={addEmpOpen} onOpenChange={setAddEmpOpen} />
 
         {/* Workspace switcher */}
         <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-border/60 bg-muted/40">
