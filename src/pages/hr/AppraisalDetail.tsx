@@ -26,6 +26,8 @@ import {
   finalRatingLabel,
 } from '@/lib/appraisal/sections';
 import SignatureCaptureDialog from '@/components/appraisal/SignatureCaptureDialog';
+import Feedback360Card from '@/components/appraisal/Feedback360Card';
+import AiSummaryCard from '@/components/appraisal/AiSummaryCard';
 import { generateAppraisalPdf } from '@/lib/appraisal/appraisalPdf';
 
 type Role = 'employee' | 'manager' | 'dept_head' | 'hr' | 'viewer';
@@ -489,6 +491,9 @@ const AppraisalDetail: React.FC = () => {
             </CardContent>
           </Card>
         )}
+
+        <Feedback360Card appraisalId={appraisal.id} canReview={role !== 'employee'} />
+        <AiSummaryCard appraisalId={appraisal.id} canGenerate={role === 'hr'} />
 
         <div className="flex flex-wrap items-center justify-end gap-2 sticky bottom-0 bg-background/95 backdrop-blur py-3 border-t">
           <Actions />
