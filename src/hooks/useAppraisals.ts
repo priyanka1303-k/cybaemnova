@@ -240,4 +240,83 @@ export const logActivity = async (
   });
 };
 
-export { SECTIONS };
+// ---------- Signatures ----------
+export interface AppraisalSignature {
+  id: string; appraisal_id: string; signer_user_id: string;
+  signer_name: string | null; role: string;
+  signature_data_url: string; signed_at: string; notes: string | null;
+}
+
+export const useAppraisalSignatures = (appraisalId: string | undefined) =>
+  useQuery({
+    queryKey: ['appraisal_signatures', appraisalId], enabled: !!appraisalId,
+    queryFn: async () => {
+      const { data, error } = await sb.from('appraisal_signatures').select('*')
+        .eq('appraisal_id', appraisalId).order('signed_at');
+      if (error) throw error;
+      return (data || []) as AppraisalSignature[];
+    },
+  });
+
+export const useAddSignature = () => {
+  const qc = useQueryClient(); const { tenantId } = useTenantFilter(); const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (input: { appraisal_id: string; role: string; signature_data_url: string; signer_name?: string }) => {
+      const { data: ud } = await supabase.auth.getUser();
+      const { error } = await sb.from('appraisal_signatures').insert({
+        tenant_id: tenantId, appraisal_id: input.appraisal_id,
+        signer_user_id: ud.user?.id, signer_name: input.signer_name || ud.user?.email,
+        role: input.role, signature_data_url: input.signature_data_url,
+      });
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      qc.invalidateQueries({ queryKey: ['appraisal_signatures', vars.appraisal_id] });
+      toast({ title: 'Signature captured' });
+    },
+    onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
+  });
+};
+
+// ---------- Notifications (in-app) ----------
+export const notifyAppraisal = async (
+  tenantId: string | null,
+  userId: string | null | undefined,
+  title: string,
+  message: string,
+  appraisalId: string,
+) => {
+  if (!tenantId || !userId) return;
+  await sb.from('notifications').insert({
+    tenant_id: tenantId, user_id: userId,
+    notification_type: 'hr_update', title, message,
+    related_entity_type: 'appraisal', related_entity_id: appraisalId,
+    module_source: 'performance_appraisal', priority: 'normal',
+  });
+};
+
+// ---------- PIP creation hook ----------
+export const useCreatePipFromAppraisal = () => {
+  const qc = useQueryClient(); const { tenantId } = useTenantFilter(); const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (input: { employee_user_id: string; trigger_reason: string; improvement_goals: string; duration_days?: number }) => {
+      const { data: ud } = await supabase.auth.getUser();
+      const start = new Date();
+      const days = input.duration_days || 60;
+      const end = new Date(start.getTime() + days * 86400000);
+      const { error } = await sb.from('pip_records').insert({
+        tenant_id: tenantId, user_id: input.employee_user_id,
+        start_date: start.toISOString().slice(0, 10),
+        end_date: end.toISOString().slice(0, 10),
+        duration_days: days, status: 'active',
+        trigger_reason: input.trigger_reason,
+        improvement_goals: input.improvement_goals,
+        approved_by: ud.user?.id, approved_at: new Date().toISOString(),
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['pip_records'] }); toast({ title: 'PIP created' }); },
+    onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
+  });
+};
+

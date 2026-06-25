@@ -10,20 +10,23 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { ArrowLeft, Save, Send, CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Save, Send, CheckCircle2, Plus, Trash2, FileDown, PenLine, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import {
   useAppraisal, useAppraisalResponses, useAppraisalGoals,
   useUpsertAppraisal, useSaveResponse, useSaveGoal, useDeleteGoal,
-  computeSideScore, computeFinal, logActivity,
+  useAppraisalSignatures, useAddSignature, useCreatePipFromAppraisal,
+  computeSideScore, computeFinal, logActivity, notifyAppraisal,
   type AppraisalResponse, type AppraisalGoal,
 } from '@/hooks/useAppraisals';
 import {
   SECTIONS, RATING_OPTIONS, DEPARTMENT_COMPETENCIES, RESPONSIBILITIES, BEHAVIOURAL,
   finalRatingLabel,
 } from '@/lib/appraisal/sections';
+import SignatureCaptureDialog from '@/components/appraisal/SignatureCaptureDialog';
+import { generateAppraisalPdf } from '@/lib/appraisal/appraisalPdf';
 
 type Role = 'employee' | 'manager' | 'dept_head' | 'hr' | 'viewer';
 
@@ -179,8 +182,14 @@ const AppraisalDetail: React.FC = () => {
   const { tenantId } = useTenantFilter();
   const { data: appraisal, isLoading } = useAppraisal(id);
   const { data: responses = [] } = useAppraisalResponses(id);
+  const { data: goals = [] } = useAppraisalGoals(id);
+  const { data: signatures = [] } = useAppraisalSignatures(id);
   const upsert = useUpsertAppraisal();
+  const addSignature = useAddSignature();
+  const createPip = useCreatePipFromAppraisal();
   const [tab, setTab] = useState('goals');
+  const [sigOpen, setSigOpen] = useState(false);
+  const [pendingTransition, setPendingTransition] = useState<{ to: string; action: string; sigRole: string } | null>(null);
 
   const role: Role = useMemo(() => {
     if (!appraisal || !user) return 'viewer';
@@ -216,6 +225,20 @@ const AppraisalDetail: React.FC = () => {
   const transition = async (to: string, action: string, patch: Partial<typeof appraisal> = {}) => {
     await upsert.mutateAsync({ id: appraisal.id, status: to as any, ...patch, ...(stageStamp(to)) });
     await logActivity(tenantId, appraisal.id, action, appraisal.status, to);
+    // Notify next stakeholder
+    const notifyMap: Record<string, string | null | undefined> = {
+      self_submitted: appraisal.manager_user_id,
+      manager_reviewed: appraisal.dept_head_user_id,
+      dept_head_reviewed: null, // HR — broadcast via title only
+      hr_reviewed: null,
+      final_approved: appraisal.employee_user_id,
+      acknowledged: appraisal.manager_user_id,
+      revision_required: appraisal.employee_user_id,
+    };
+    const recipient = notifyMap[to];
+    if (recipient) {
+      await notifyAppraisal(tenantId, recipient, `Appraisal: ${to.replace(/_/g, ' ')}`, action, appraisal.id);
+    }
     toast({ title: 'Status updated', description: to.replace(/_/g, ' ') });
   };
 
@@ -230,23 +253,66 @@ const AppraisalDetail: React.FC = () => {
     return {};
   }
 
+  const sigByRole = useMemo(() => new Map(signatures.map(s => [s.role, s])), [signatures]);
+
+  const askSignThenTransition = (to: string, action: string, sigRole: string) => {
+    if (sigByRole.has(sigRole)) {
+      // already signed earlier — just transition
+      transition(to, action);
+      return;
+    }
+    setPendingTransition({ to, action, sigRole });
+    setSigOpen(true);
+  };
+
+  const handleSignatureSaved = async (dataUrl: string) => {
+    if (!pendingTransition) return;
+    await addSignature.mutateAsync({
+      appraisal_id: appraisal.id, role: pendingTransition.sigRole,
+      signature_data_url: dataUrl,
+    });
+    await transition(pendingTransition.to, pendingTransition.action);
+    setPendingTransition(null);
+  };
+
+  const downloadPdf = async () => {
+    const doc = await generateAppraisalPdf({
+      appraisal, responses, goals, signatures,
+      cycleName: 'Appraisal Cycle',
+    });
+    doc.save(`appraisal-${appraisal.id.slice(0, 8)}.pdf`);
+  };
+
   const Actions = () => {
     const status = appraisal.status;
     const buttons: React.ReactNode[] = [];
     if (role === 'employee' && status === 'draft')
-      buttons.push(<Button key="submit" onClick={() => transition('self_submitted', 'Self-appraisal submitted')}><Send className="h-4 w-4 mr-1" /> Submit Self-Appraisal</Button>);
+      buttons.push(<Button key="submit" onClick={() => askSignThenTransition('self_submitted', 'Self-appraisal submitted', 'employee')}><PenLine className="h-4 w-4 mr-1" /> Sign & Submit Self-Appraisal</Button>);
     if (role === 'manager' && status === 'self_submitted')
-      buttons.push(<Button key="mgr" onClick={() => transition('manager_reviewed', 'Manager review completed')}><CheckCircle2 className="h-4 w-4 mr-1" /> Submit Manager Review</Button>);
+      buttons.push(<Button key="mgr" onClick={() => askSignThenTransition('manager_reviewed', 'Manager review completed', 'manager')}><PenLine className="h-4 w-4 mr-1" /> Sign & Submit Manager Review</Button>);
     if (role === 'dept_head' && status === 'manager_reviewed')
-      buttons.push(<Button key="dh" onClick={() => transition('dept_head_reviewed', 'Department head review completed')}><CheckCircle2 className="h-4 w-4 mr-1" /> Approve as Dept Head</Button>);
+      buttons.push(<Button key="dh" onClick={() => askSignThenTransition('dept_head_reviewed', 'Department head review completed', 'dept_head')}><PenLine className="h-4 w-4 mr-1" /> Sign & Approve as Dept Head</Button>);
     if (role === 'hr' && (status === 'dept_head_reviewed' || status === 'manager_reviewed'))
-      buttons.push(<Button key="hr" onClick={() => transition('hr_reviewed', 'HR review completed')}><CheckCircle2 className="h-4 w-4 mr-1" /> Submit HR Review</Button>);
+      buttons.push(<Button key="hr" onClick={() => askSignThenTransition('hr_reviewed', 'HR review completed', 'hr')}><PenLine className="h-4 w-4 mr-1" /> Sign & Submit HR Review</Button>);
     if (role === 'hr' && status === 'hr_reviewed')
       buttons.push(<Button key="final" onClick={() => transition('final_approved', 'Final approval granted')}><CheckCircle2 className="h-4 w-4 mr-1" /> Final Approve</Button>);
     if (role === 'employee' && status === 'final_approved')
-      buttons.push(<Button key="ack" onClick={() => transition('acknowledged', 'Employee acknowledged appraisal')}><CheckCircle2 className="h-4 w-4 mr-1" /> Acknowledge</Button>);
+      buttons.push(<Button key="ack" onClick={() => askSignThenTransition('acknowledged', 'Employee acknowledged appraisal', 'employee')}><CheckCircle2 className="h-4 w-4 mr-1" /> Sign & Acknowledge</Button>);
     if (role === 'hr' && !['draft', 'final_approved', 'acknowledged'].includes(status))
       buttons.push(<Button key="rev" variant="outline" onClick={() => transition('revision_required', 'Sent back for revision')}>Send Back</Button>);
+
+    // PIP creation
+    if (role === 'hr' && appraisal.final_score != null && appraisal.final_score < 60 && ['hr_reviewed', 'final_approved', 'acknowledged'].includes(status))
+      buttons.push(<Button key="pip" variant="destructive" onClick={() => createPip.mutate({
+        employee_user_id: appraisal.employee_user_id,
+        trigger_reason: `Appraisal score ${appraisal.final_score} (${finalRatingLabel(appraisal.final_score)})`,
+        improvement_goals: appraisal.manager_improvements || 'See appraisal review.',
+        duration_days: 60,
+      })}><AlertTriangle className="h-4 w-4 mr-1" /> Create PIP</Button>);
+
+    // PDF always available
+    buttons.push(<Button key="pdf" variant="outline" onClick={downloadPdf}><FileDown className="h-4 w-4 mr-1" /> Download PDF</Button>);
+
     return <>{buttons}</>;
   };
 
@@ -254,6 +320,11 @@ const AppraisalDetail: React.FC = () => {
 
   return (
     <MainLayout>
+      <SignatureCaptureDialog
+        open={sigOpen} onOpenChange={(o) => { setSigOpen(o); if (!o) setPendingTransition(null); }}
+        title={pendingTransition ? `Sign as ${pendingTransition.sigRole.replace(/_/g, ' ')}` : 'Sign'}
+        onSigned={handleSignatureSaved}
+      />
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={() => navigate(-1)}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button>
@@ -401,9 +472,28 @@ const AppraisalDetail: React.FC = () => {
           </TabsContent>
         </Tabs>
 
-        <div className="flex items-center justify-end gap-2 sticky bottom-0 bg-background/95 backdrop-blur py-3 border-t">
+        {signatures.length > 0 && (
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-base flex items-center gap-2"><PenLine className="h-4 w-4" /> Signatures</CardTitle></CardHeader>
+            <CardContent>
+              <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {signatures.map((s) => (
+                  <div key={s.id} className="border rounded p-2 bg-muted/30">
+                    <div className="text-[10px] uppercase text-muted-foreground tracking-wide">{s.role.replace(/_/g, ' ')}</div>
+                    <img src={s.signature_data_url} alt={`${s.role} signature`} className="h-14 w-full object-contain bg-white rounded" />
+                    <div className="text-xs mt-1">{s.signer_name || '—'}</div>
+                    <div className="text-[10px] text-muted-foreground">{new Date(s.signed_at).toLocaleString()}</div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <div className="flex flex-wrap items-center justify-end gap-2 sticky bottom-0 bg-background/95 backdrop-blur py-3 border-t">
           <Actions />
         </div>
+
       </div>
     </MainLayout>
   );
