@@ -172,7 +172,7 @@ const HRModule: React.FC = () => {
             </Button>
           </div>
         </div>
-        <EmployeeOnboardingWizard open={addEmpOpen} onOpenChange={setAddEmpOpen} />
+        <EmployeeOnboardingWizard open={addEmpOpen} onClose={() => setAddEmpOpen(false)} />
 
         {/* Workspace switcher */}
         <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-border/60 bg-muted/40">
