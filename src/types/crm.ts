@@ -277,6 +277,8 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   itsm_team_lead: 'ITSM Team Lead',
   itsm_system_admin: 'ITSM System Admin',
   data_uploader: 'Data Uploader (Contacts)',
+  reviewer_360: 'Reviewer (360° Feedback)',
+  auditor: 'Auditor / Compliance',
 };
 
 /** Roles visible to tenants — excludes platform-level super_admin */
