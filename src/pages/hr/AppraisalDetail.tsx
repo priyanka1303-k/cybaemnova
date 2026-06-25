@@ -223,11 +223,14 @@ const AppraisalDetail: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [responses.length, responses.map(r => `${r.self_rating}-${r.manager_rating}`).join('|')]);
 
+  const sigByRole = useMemo(() => new Map(signatures.map(s => [s.role, s])), [signatures]);
+
   if (isLoading || !appraisal) {
     return <MainLayout><div className="p-6 text-sm text-muted-foreground">Loading…</div></MainLayout>;
   }
 
   const techItems = appraisal.department_key ? DEPARTMENT_COMPETENCIES[appraisal.department_key]?.items || [] : [];
+
 
   const transition = async (to: string, action: string, patch: Partial<typeof appraisal> = {}) => {
     await upsert.mutateAsync({ id: appraisal.id, status: to as any, ...patch, ...(stageStamp(to)) });
@@ -260,7 +263,8 @@ const AppraisalDetail: React.FC = () => {
     return {};
   }
 
-  const sigByRole = useMemo(() => new Map(signatures.map(s => [s.role, s])), [signatures]);
+
+
 
   const askSignThenTransition = (to: string, action: string, sigRole: string) => {
     if (sigByRole.has(sigRole)) {
