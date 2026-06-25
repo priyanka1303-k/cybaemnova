@@ -110,6 +110,8 @@ const defaultNavByRole: Record<string, string[]> = {
   operations_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/team-directory'],
   operations_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/tasks', '/time-tracking', '/delivery-management', '/team-directory'],
   data_uploader: ['/dashboard', '/data-capture', '/profile'],
+  reviewer_360: ['/dashboard', '/my-appraisals', '/profile', '/notifications'],
+  auditor: ['/dashboard', '/profile', '/hr/appraisals', '/hr/appraisals/analytics', '/my-appraisals', '/audit-logs', '/notifications'],
 };
 
 // Relationship Hub (/contacts) — accessible to ALL sales roles within tenant
