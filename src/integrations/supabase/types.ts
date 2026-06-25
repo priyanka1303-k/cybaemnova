@@ -44365,6 +44365,8 @@ export type Database = {
         | "itsm_team_lead"
         | "itsm_system_admin"
         | "data_uploader"
+        | "reviewer_360"
+        | "auditor"
       appraisal_status:
         | "draft"
         | "self_submitted"
@@ -45118,6 +45120,8 @@ export const Constants = {
         "itsm_team_lead",
         "itsm_system_admin",
         "data_uploader",
+        "reviewer_360",
+        "auditor",
       ],
       appraisal_status: [
         "draft",

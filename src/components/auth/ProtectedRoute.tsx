@@ -50,7 +50,9 @@ const routeModuleMap: Record<string, string> = {
   '/marketing-dashboard': 'marketing',
   '/hr': 'hr',
   '/hr/appraisals': 'hr',
+  '/hr/appraisals/analytics': 'hr',
   '/hr/appraisals/:id': 'dashboard',
+  '/hr/succession': 'hr',
   '/my-appraisals': 'dashboard',
   '/team-appraisals': 'dashboard',
   '/purchase': 'purchase',
@@ -64,7 +66,7 @@ const routeModuleMap: Record<string, string> = {
 
 // Roles that have access to specific departmental routes
 const departmentRoles: Record<string, string[]> = {
-  hr: ['admin', 'tenant_admin', 'founder', 'hr_executive', 'hr_manager'],
+  hr: ['admin', 'tenant_admin', 'founder', 'super_admin', 'hr_executive', 'hr_manager', 'auditor'],
   purchase: ['admin', 'tenant_admin', 'founder', 'purchase_manager', 'purchase_executive'],
   marketing: ['admin', 'tenant_admin', 'founder', 'digital_marketing', 'marketing_manager'],
   finance: ['admin', 'tenant_admin', 'founder', 'finance', 'finance_manager', 'accounts_executive', 'sales_manager'],
@@ -108,6 +110,8 @@ const defaultNavByRole: Record<string, string[]> = {
   operations_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/team-directory'],
   operations_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/tasks', '/time-tracking', '/delivery-management', '/team-directory'],
   data_uploader: ['/dashboard', '/data-capture', '/profile'],
+  reviewer_360: ['/dashboard', '/my-appraisals', '/profile', '/notifications'],
+  auditor: ['/dashboard', '/profile', '/hr/appraisals', '/hr/appraisals/analytics', '/my-appraisals', '/audit-logs', '/notifications'],
 };
 
 // Relationship Hub (/contacts) — accessible to ALL sales roles within tenant

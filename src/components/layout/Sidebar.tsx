@@ -18,6 +18,7 @@ import { useAccessControl } from '@/hooks/useAccessControl';
 import { getAddonForSidebarGroup, isCoreGroup } from '@/lib/addonDefinitions';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
+import { useAppraisalAccess, APPRAISAL_ROUTE_ACTIONS } from '@/lib/appraisal/permissions';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -499,6 +500,7 @@ const Sidebar: React.FC = () => {
   };
 
   const isHRRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'hr_executive');
+  const appraisalAccess = useAppraisalAccess();
   const isPurchaseRole = hasAnyRole('purchase_manager', 'purchase_executive', 'admin', 'tenant_admin', 'founder');
   const isMarketingRole = hasAnyRole('digital_marketing', 'marketing_manager', 'admin', 'tenant_admin', 'founder');
   const isSalesRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'branch_manager', 'lead_partner');
@@ -530,6 +532,10 @@ const Sidebar: React.FC = () => {
     }
 
     // --- Department-specific gates FIRST (these are role-restricted regardless of plan) ---
+    // Appraisal-specific gating — uses the Self-Appraisal permission matrix
+    const apprAction = APPRAISAL_ROUTE_ACTIONS[item.path];
+    if (apprAction) return appraisalAccess.can(apprAction);
+
     if (item.moduleKey === 'hr') return isHRRole;
     if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (item.moduleKey === 'marketing') return isMarketingRole;

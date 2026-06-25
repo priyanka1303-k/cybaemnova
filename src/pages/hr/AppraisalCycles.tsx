@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useNavigate } from 'react-router-dom';
 import { Plus, Calendar, Users } from 'lucide-react';
 import { useAppraisalCycles, useUpsertCycle, type AppraisalCycle } from '@/hooks/useAppraisals';
+import { useAppraisalAccess } from '@/lib/appraisal/permissions';
+import { Lock } from 'lucide-react';
 
 const StatusBadge: React.FC<{ s: string }> = ({ s }) => {
   const v = s === 'active' ? 'default' : s === 'closed' ? 'secondary' : 'outline';
@@ -60,16 +62,22 @@ const CycleDialog: React.FC<{ cycle?: AppraisalCycle; trigger: React.ReactNode }
 const AppraisalCycles: React.FC = () => {
   const navigate = useNavigate();
   const { data: cycles = [], isLoading } = useAppraisalCycles();
+  const access = useAppraisalAccess();
 
   return (
-    <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'hr_executive']}>
+    <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'super_admin', 'hr_executive', 'auditor']}>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Performance Appraisals</h1>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              Performance Appraisals
+              {access.isReadOnly && <Badge variant="outline" className="gap-1"><Lock className="h-3 w-3" /> Read-only (Auditor)</Badge>}
+            </h1>
             <p className="text-sm text-muted-foreground">Run appraisal cycles, monitor progress and approve performance reviews.</p>
           </div>
-          <CycleDialog trigger={<Button><Plus className="h-4 w-4 mr-1" /> New Cycle</Button>} />
+          {access.can('create_cycle') && (
+            <CycleDialog trigger={<Button><Plus className="h-4 w-4 mr-1" /> New Cycle</Button>} />
+          )}
         </div>
 
         {isLoading ? (
@@ -99,7 +107,9 @@ const AppraisalCycles: React.FC = () => {
                     <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/hr/appraisals/cycles/${c.id}`); }}>
                       <Users className="h-3.5 w-3.5 mr-1" /> Manage
                     </Button>
-                    <CycleDialog cycle={c} trigger={<Button size="sm" variant="ghost" onClick={(e) => e.stopPropagation()}>Edit</Button>} />
+                    {access.can('create_cycle') && (
+                      <CycleDialog cycle={c} trigger={<Button size="sm" variant="ghost" onClick={(e) => e.stopPropagation()}>Edit</Button>} />
+                    )}
                   </div>
                 </CardContent>
               </Card>
