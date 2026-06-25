@@ -354,6 +354,7 @@ const EmployeeDirectory: React.FC = () => {
       )}
 
       <Employee360Profile employeeId={profileId} open={!!profileId} onClose={() => setProfileId(null)} />
+      <EmployeeOnboardingWizard open={wizardOpen} onClose={() => setWizardOpen(false)} />
     </div>
   );
 };
