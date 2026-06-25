@@ -353,6 +353,7 @@ const AppraisalDetail: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Badge variant={STATUS_COLOR[appraisal.status] as any} className="capitalize">{appraisal.status.replace(/_/g, ' ')}</Badge>
                 <Badge variant="outline">Viewing as: {role}</Badge>
+                {access.isReadOnly && <Badge variant="outline" className="gap-1"><Lock className="h-3 w-3" /> Auditor (Read-only)</Badge>}
               </div>
             </div>
           </CardHeader>
