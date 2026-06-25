@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useHREmployees } from '@/hooks/useHRModule';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -8,10 +8,20 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import {
   Search, LayoutGrid, Table as TableIcon, Network, MapPin, Mail, Phone,
   CalendarDays, Plane, Laptop, Star, MessageSquare, Building2,
+  Plus, Upload, Download, FileSpreadsheet, Settings2,
 } from 'lucide-react';
 import Employee360Profile from './Employee360Profile';
+import EmployeeOnboardingWizard from './EmployeeOnboardingWizard';
+import { downloadTemplate, parseImportFile, exportEmployees } from '@/lib/hr/employeeImportExport';
+import { supabase } from '@/integrations/supabase/client';
+import { useTenant } from '@/contexts/TenantContext';
+import { useToast } from '@/hooks/use-toast';
+import { useQueryClient } from '@tanstack/react-query';
 
 const initials = (name?: string) => (name || '?').split(' ').map(s => s[0]).slice(0, 2).join('').toUpperCase();
 
@@ -25,11 +35,88 @@ const statusTone: Record<string, string> = {
 
 const EmployeeDirectory: React.FC = () => {
   const { data: employees = [], isLoading } = useHREmployees();
+  const tenantId = useTenant().tenant?.id;
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  const fileRef = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<'grid' | 'table' | 'org'>('grid');
   const [search, setSearch] = useState('');
   const [dept, setDept] = useState('all');
   const [status, setStatus] = useState('all');
   const [profileId, setProfileId] = useState<string | null>(null);
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
+
+  const handleImport = async (file: File) => {
+    setImporting(true);
+    try {
+      const rows = await parseImportFile(file);
+      if (!rows.length) throw new Error('No rows found in file');
+      // Build inserts with duplicate guard on official_email
+      const existingEmails = new Set(employees.map((e: any) => (e.official_email || '').toLowerCase()).filter(Boolean));
+      const toInsert: any[] = [];
+      const skipped: string[] = [];
+      for (const r of rows) {
+        const email = String(r.official_email || '').toLowerCase().trim();
+        if (!email) { skipped.push(`(missing email): ${r.first_name || ''}`); continue; }
+        if (existingEmails.has(email)) { skipped.push(email); continue; }
+        const fullName = [r.first_name, r.middle_name, r.last_name].filter(Boolean).join(' ').trim();
+        toInsert.push({
+          tenant_id: tenantId,
+          full_name: fullName || email,
+          first_name: r.first_name || null,
+          middle_name: r.middle_name || null,
+          last_name: r.last_name || null,
+          preferred_name: r.preferred_name || null,
+          employee_code: r.employee_code || null,
+          gender: r.gender || null,
+          date_of_birth: r.date_of_birth || null,
+          blood_group: r.blood_group || null,
+          marital_status: r.marital_status || null,
+          nationality: r.nationality || null,
+          email: r.email || null,
+          official_email: email,
+          personal_mobile: r.personal_mobile || null,
+          emergency_contact: r.emergency_contact || null,
+          branch: r.branch || null,
+          business_unit: r.business_unit || null,
+          department: r.department || null,
+          team: r.team || null,
+          designation: r.designation || null,
+          job_role: r.job_role || null,
+          employee_type: r.employee_type || 'permanent',
+          employment_status: r.employment_status || 'active',
+          work_location: r.work_location || null,
+          joining_date: r.joining_date || null,
+          probation_end_date: r.probation_end_date || null,
+          confirmation_date: r.confirmation_date || null,
+          ctc: r.ctc ? Number(r.ctc) : null,
+          gross_salary: r.gross_salary ? Number(r.gross_salary) : null,
+          basic_salary: r.basic_salary ? Number(r.basic_salary) : null,
+          allowances: r.allowances ? Number(r.allowances) : null,
+          pf_amount: r.pf_amount ? Number(r.pf_amount) : null,
+          esic_amount: r.esic_amount ? Number(r.esic_amount) : null,
+          professional_tax: r.professional_tax ? Number(r.professional_tax) : null,
+          uan_number: r.uan_number || null,
+          onboarding_status: 'pending_hr',
+          provisioning_status: 'pending',
+        });
+      }
+      if (!toInsert.length) {
+        toast({ title: 'Nothing to import', description: `Skipped ${skipped.length} rows (duplicates or missing email)`, variant: 'destructive' });
+        return;
+      }
+      const { error } = await supabase.from('hr_employees').insert(toInsert as any);
+      if (error) throw error;
+      qc.invalidateQueries({ queryKey: ['hr_employees'] });
+      toast({
+        title: `Imported ${toInsert.length} employees`,
+        description: skipped.length ? `Skipped ${skipped.length} (duplicate/invalid)` : 'All rows imported',
+      });
+    } catch (e: any) {
+      toast({ title: 'Import failed', description: e.message, variant: 'destructive' });
+    } finally { setImporting(false); }
+  };
 
   const departments = useMemo(
     () => Array.from(new Set(employees.map((e: any) => e.department).filter(Boolean))).sort() as string[],
