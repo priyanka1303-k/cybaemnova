@@ -4855,6 +4855,50 @@ export type Database = {
           },
         ]
       }
+      appraisal_signatures: {
+        Row: {
+          appraisal_id: string
+          id: string
+          notes: string | null
+          role: string
+          signature_data_url: string
+          signed_at: string
+          signer_name: string | null
+          signer_user_id: string
+          tenant_id: string
+        }
+        Insert: {
+          appraisal_id: string
+          id?: string
+          notes?: string | null
+          role: string
+          signature_data_url: string
+          signed_at?: string
+          signer_name?: string | null
+          signer_user_id: string
+          tenant_id: string
+        }
+        Update: {
+          appraisal_id?: string
+          id?: string
+          notes?: string | null
+          role?: string
+          signature_data_url?: string
+          signed_at?: string
+          signer_name?: string | null
+          signer_user_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appraisal_signatures_appraisal_id_fkey"
+            columns: ["appraisal_id"]
+            isOneToOne: false
+            referencedRelation: "appraisals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appraisal_templates: {
         Row: {
           created_at: string
