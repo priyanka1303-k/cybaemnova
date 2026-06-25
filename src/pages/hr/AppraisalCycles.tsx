@@ -65,7 +65,7 @@ const AppraisalCycles: React.FC = () => {
   const access = useAppraisalAccess();
 
   return (
-    <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'super_admin', 'hr_executive', 'hr_manager', 'auditor']}>
+    <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'super_admin', 'hr_executive', 'auditor']}>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
