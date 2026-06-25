@@ -69,7 +69,7 @@ export const ZohoPeoplePanel: React.FC = () => {
           <Alert>
             <AlertCircle className="h-4 w-4" />
             <AlertDescription className="text-xs">
-              Create an OAuth client in <a className="underline" href="https://api-console.zoho.com" target="_blank" rel="noreferrer">Zoho API Console <ExternalLink className="inline h-3 w-3" /></a> (Server-based Apps).
+              Create an OAuth client in <a className="underline" href="https://api-console.zoho.in" target="_blank" rel="noreferrer">Zoho API Console (India) <ExternalLink className="inline h-3 w-3" /></a> (Server-based Apps).
               Use this Redirect URI: <code className="bg-muted px-1 rounded text-[11px]">{redirectUri}</code>
             </AlertDescription>
           </Alert>
