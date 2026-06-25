@@ -270,6 +270,7 @@ const navGroups: NavGroup[] = [
     items: [
       { path: '/hr/operations', label: 'HR Operations', icon: BarChart3, moduleKey: 'hr' },
       { path: '/hr/recruitment', label: 'Recruitment', icon: Briefcase, moduleKey: 'hr' },
+      { path: '/hr/appraisals', label: 'Performance Appraisals', icon: ClipboardCheck, moduleKey: 'hr' },
       { path: '/hr/analytics', label: 'Workforce Analytics', icon: TrendingUp, moduleKey: 'hr' },
       { path: '/hr/employees', label: 'Employee Directory', icon: Contact, moduleKey: 'hr' },
       { path: '/hr/candidates', label: 'Candidates', icon: Users, moduleKey: 'hr' },
@@ -286,6 +287,8 @@ const navGroups: NavGroup[] = [
     section: 'people',
     items: [
       { path: '/my-tasks', label: 'My Tasks', icon: CheckSquare, moduleKey: 'dashboard' },
+      { path: '/my-appraisals', label: 'My Appraisal', icon: ClipboardCheck, moduleKey: 'dashboard' },
+      { path: '/team-appraisals', label: 'Team Appraisals', icon: Users, moduleKey: 'dashboard' },
       { path: '/notifications', label: 'Notifications', icon: Bell, moduleKey: 'dashboard' },
     ],
   },

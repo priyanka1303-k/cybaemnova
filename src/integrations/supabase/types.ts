@@ -4654,6 +4654,378 @@ export type Database = {
           },
         ]
       }
+      appraisal_activity_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          appraisal_id: string
+          created_at: string
+          from_status: string | null
+          id: string
+          notes: string | null
+          tenant_id: string
+          to_status: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          appraisal_id: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          notes?: string | null
+          tenant_id: string
+          to_status?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          appraisal_id?: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          notes?: string | null
+          tenant_id?: string
+          to_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appraisal_activity_log_appraisal_id_fkey"
+            columns: ["appraisal_id"]
+            isOneToOne: false
+            referencedRelation: "appraisals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      appraisal_cycles: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          department_ids: string[] | null
+          description: string | null
+          id: string
+          name: string
+          period_end: string
+          period_start: string
+          status: string
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          department_ids?: string[] | null
+          description?: string | null
+          id?: string
+          name: string
+          period_end: string
+          period_start: string
+          status?: string
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          department_ids?: string[] | null
+          description?: string | null
+          id?: string
+          name?: string
+          period_end?: string
+          period_start?: string
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      appraisal_goals: {
+        Row: {
+          achievement: string | null
+          appraisal_id: string
+          business_impact: string | null
+          completion_pct: number | null
+          created_at: string
+          evidence_url: string | null
+          goal_title: string
+          id: string
+          manager_rating: number | null
+          sort_order: number | null
+          target: string | null
+          tenant_id: string
+          updated_at: string
+          weight: number | null
+        }
+        Insert: {
+          achievement?: string | null
+          appraisal_id: string
+          business_impact?: string | null
+          completion_pct?: number | null
+          created_at?: string
+          evidence_url?: string | null
+          goal_title: string
+          id?: string
+          manager_rating?: number | null
+          sort_order?: number | null
+          target?: string | null
+          tenant_id: string
+          updated_at?: string
+          weight?: number | null
+        }
+        Update: {
+          achievement?: string | null
+          appraisal_id?: string
+          business_impact?: string | null
+          completion_pct?: number | null
+          created_at?: string
+          evidence_url?: string | null
+          goal_title?: string
+          id?: string
+          manager_rating?: number | null
+          sort_order?: number | null
+          target?: string | null
+          tenant_id?: string
+          updated_at?: string
+          weight?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appraisal_goals_appraisal_id_fkey"
+            columns: ["appraisal_id"]
+            isOneToOne: false
+            referencedRelation: "appraisals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      appraisal_responses: {
+        Row: {
+          appraisal_id: string
+          created_at: string
+          evidence_urls: string[] | null
+          id: string
+          item_key: string
+          item_label: string | null
+          manager_comment: string | null
+          manager_rating: number | null
+          section_key: string
+          self_comment: string | null
+          self_rating: number | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          appraisal_id: string
+          created_at?: string
+          evidence_urls?: string[] | null
+          id?: string
+          item_key: string
+          item_label?: string | null
+          manager_comment?: string | null
+          manager_rating?: number | null
+          section_key: string
+          self_comment?: string | null
+          self_rating?: number | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          appraisal_id?: string
+          created_at?: string
+          evidence_urls?: string[] | null
+          id?: string
+          item_key?: string
+          item_label?: string | null
+          manager_comment?: string | null
+          manager_rating?: number | null
+          section_key?: string
+          self_comment?: string | null
+          self_rating?: number | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appraisal_responses_appraisal_id_fkey"
+            columns: ["appraisal_id"]
+            isOneToOne: false
+            referencedRelation: "appraisals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      appraisal_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          department_key: string | null
+          id: string
+          is_active: boolean
+          name: string
+          sections: Json
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          department_key?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          sections?: Json
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          department_key?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          sections?: Json
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      appraisals: {
+        Row: {
+          acknowledged_at: string | null
+          attendance_score: number | null
+          ceo_comments: string | null
+          created_at: string
+          created_by: string | null
+          cycle_id: string
+          department_key: string | null
+          dept_head_comments: string | null
+          dept_head_reviewed_at: string | null
+          dept_head_score: number | null
+          dept_head_user_id: string | null
+          designation: string | null
+          employee_acknowledgement: string | null
+          employee_hr_id: string | null
+          employee_user_id: string
+          final_approved_at: string | null
+          final_rating: string | null
+          final_score: number | null
+          hr_comments: string | null
+          hr_reviewed_at: string | null
+          hr_score: number | null
+          id: string
+          increment_recommended_pct: number | null
+          learning_score: number | null
+          manager_comments: string | null
+          manager_improvements: string | null
+          manager_reviewed_at: string | null
+          manager_score: number | null
+          manager_strengths: string | null
+          manager_user_id: string | null
+          promotion_recommended: boolean | null
+          self_score: number | null
+          self_submitted_at: string | null
+          status: Database["public"]["Enums"]["appraisal_status"]
+          template_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          attendance_score?: number | null
+          ceo_comments?: string | null
+          created_at?: string
+          created_by?: string | null
+          cycle_id: string
+          department_key?: string | null
+          dept_head_comments?: string | null
+          dept_head_reviewed_at?: string | null
+          dept_head_score?: number | null
+          dept_head_user_id?: string | null
+          designation?: string | null
+          employee_acknowledgement?: string | null
+          employee_hr_id?: string | null
+          employee_user_id: string
+          final_approved_at?: string | null
+          final_rating?: string | null
+          final_score?: number | null
+          hr_comments?: string | null
+          hr_reviewed_at?: string | null
+          hr_score?: number | null
+          id?: string
+          increment_recommended_pct?: number | null
+          learning_score?: number | null
+          manager_comments?: string | null
+          manager_improvements?: string | null
+          manager_reviewed_at?: string | null
+          manager_score?: number | null
+          manager_strengths?: string | null
+          manager_user_id?: string | null
+          promotion_recommended?: boolean | null
+          self_score?: number | null
+          self_submitted_at?: string | null
+          status?: Database["public"]["Enums"]["appraisal_status"]
+          template_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          attendance_score?: number | null
+          ceo_comments?: string | null
+          created_at?: string
+          created_by?: string | null
+          cycle_id?: string
+          department_key?: string | null
+          dept_head_comments?: string | null
+          dept_head_reviewed_at?: string | null
+          dept_head_score?: number | null
+          dept_head_user_id?: string | null
+          designation?: string | null
+          employee_acknowledgement?: string | null
+          employee_hr_id?: string | null
+          employee_user_id?: string
+          final_approved_at?: string | null
+          final_rating?: string | null
+          final_score?: number | null
+          hr_comments?: string | null
+          hr_reviewed_at?: string | null
+          hr_score?: number | null
+          id?: string
+          increment_recommended_pct?: number | null
+          learning_score?: number | null
+          manager_comments?: string | null
+          manager_improvements?: string | null
+          manager_reviewed_at?: string | null
+          manager_score?: number | null
+          manager_strengths?: string | null
+          manager_user_id?: string | null
+          promotion_recommended?: boolean | null
+          self_score?: number | null
+          self_submitted_at?: string | null
+          status?: Database["public"]["Enums"]["appraisal_status"]
+          template_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appraisals_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "appraisal_cycles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appraisals_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "appraisal_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       asset_allocations: {
         Row: {
           actual_return_date: string | null
@@ -43783,6 +44155,16 @@ export type Database = {
         | "itsm_team_lead"
         | "itsm_system_admin"
         | "data_uploader"
+      appraisal_status:
+        | "draft"
+        | "self_submitted"
+        | "manager_reviewed"
+        | "dept_head_reviewed"
+        | "hr_reviewed"
+        | "final_approved"
+        | "acknowledged"
+        | "revision_required"
+        | "rejected"
       approval_status: "pending" | "approved" | "rejected"
       asset_category:
         | "desktop"
@@ -44526,6 +44908,17 @@ export const Constants = {
         "itsm_team_lead",
         "itsm_system_admin",
         "data_uploader",
+      ],
+      appraisal_status: [
+        "draft",
+        "self_submitted",
+        "manager_reviewed",
+        "dept_head_reviewed",
+        "hr_reviewed",
+        "final_approved",
+        "acknowledged",
+        "revision_required",
+        "rejected",
       ],
       approval_status: ["pending", "approved", "rejected"],
       asset_category: [

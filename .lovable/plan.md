@@ -1,94 +1,67 @@
-# Nova Smart Proposal Builder 2.0
+# Self-Appraisal & Performance Management Module
 
-Replaces the current Proposal Builder with a fully dynamic, AI-assisted, branded proposal engine that auto-pulls from CRM/CPQ/Deal/Catalog.
+A large module. I'll build it in 3 phases so each ships working, then layer depth. Confirm phasing before I start.
 
-This is a large rebuild. Shipping in **3 phases** so each phase is reviewable and your team can start using value early. You approve this plan once — then each phase is built sequentially.
-
----
-
-## Phase 1 — Wizard + Auto-pull + AI sections (this phase)
-
-**Route:** `/proposals/v2` becomes the new builder. Old `/proposals` route stays read-only for 1 release for existing drafts, then removed.
-
-**7-step Wizard**
-1. Client Information — auto-filled from chosen Lead / Deal / Prospect / Client (account manager, GST, industry, address, contact, mobile, email, website).
-2. Scope & Requirements — Business Requirement, Solution Overview, Objectives, Challenges, Benefits, In/Out of Scope, Assumptions, Dependencies, Responsibilities.
-3. Products & Services — pulled from CPQ analyze output, Deal sub-deals, Product/Service catalog. Editable line items.
-4. Project Phases — Phase name, description, deliverables, duration, dependencies, milestones. Timeline + Gantt + Milestone views.
-5. Pricing — License / Implementation / Support / Recurring / Tax / Discount / Total. Multi-currency (INR, USD, SGD, AED, EUR, GBP) using existing `currency_exchange_rates`. Optional Pricing (Option A/B/C/Enterprise/Custom).
-6. Terms — Payment Terms, Milestones, AMC, Renewal, License, T&C (dynamic templates by service type / country / industry from `quotation_tc_templates`).
-7. Generate — preview + create PDF + portal link + email.
-
-**Auto Data Collection**
-- "Create from Lead / Deal / Prospect / Client / CPQ Analysis" entry points.
-- Single resolver service reads existing tables: `leads`, `closures` (deals), `sub_deals`, `clients`, `client_contacts`, `prospects`, `cost_sheets`, `cost_sheet_items`, `services`, `tenant_organization_profile`.
-
-**AI Generation (Lovable AI — google/gemini-3-flash-preview)**
-- Generate: Executive Summary, Business Objective, Expected Outcomes, Key Benefits, Project Scope, Feature Descriptions, Commercial Notes, Implementation Plan.
-- One "Improve this section" button per block. All editable.
-- Tracked in `ai_usage_logs`.
-
-**Phase 1 deliverables**
-- DB migration: new `proposals_v2`, `proposal_sections`, `proposal_line_items`, `proposal_phases`, `proposal_pricing_options`, `proposal_versions`. RLS + GRANTs per project rules.
-- Wizard UI under `src/pages/proposals/v2/` and `src/components/proposals/v2/`.
-- Edge function `proposal-ai-generate` for section generation.
-- Replace launcher entry for "Proposals" to point at v2.
+## Scope (full vision)
+Appraisal cycles → department templates → 10-section self-appraisal → Manager → Dept Head → HR → CEO approval → final score, increment & promotion recommendation, signed PDF, history & analytics.
 
 ---
 
-## Phase 2 — New Branded PDF + Templates + Portal
+## Phase 1 — Core Appraisal Engine (ship first)
 
-**PDF Engine** — new `proposalPdfEngine.ts` (jsPDF + html2canvas, follows existing engine standards: 2.5x scale, 8-row chunk, 60% page threshold).
+**Backend (Lovable Cloud)**
+- `appraisal_cycles` — name, period_start/end, status (draft/active/closed), department scope
+- `appraisal_templates` — per department; JSON sections config (Sections 1–10 toggles & competency lists)
+- `appraisals` — cycle_id, employee_id, manager_id, dept_head_id, status (draft→self_submitted→manager_reviewed→dept_head_reviewed→hr_reviewed→final_approved→acknowledged), current_stage, final_score, final_rating
+- `appraisal_responses` — appraisal_id, section_key, item_key, self_rating, self_comment, manager_rating, manager_comment, evidence_urls[]
+- `appraisal_goals` — KRA, target, achievement, completion_pct, business_impact, evidence, manager_rating
+- `appraisal_signatures` — role (employee/manager/dept_head/hr/ceo), signed_at, signature_url
+- `appraisal_activity_log` — full audit trail
+- Storage bucket `appraisal-evidence` (private, RLS)
+- All tables: tenant_id, RLS via `useTenantFilter` + role gating (employee sees own, manager sees team, HR sees all)
+- GRANTs on every public table
 
-Cover, Executive Summary, Client Details, Project Overview, Features (grouped by module: CRM/ITSM/HRMS/ERP/Projects/Marketing/Assets/Recruitment), Scope of Work, Tech Stack, Phases (timeline graphic), Implementation Plan, Pricing tables, Optional Pricing comparison, Commercial Terms, T&C, Risk & Assumptions, Team Structure, Signature page.
+**Frontend**
+- `/hr/appraisals` — HR cycle management (create cycle, assign templates, monitor progress)
+- `/hr/appraisals/templates` — Template builder (pick sections, configure competencies per department)
+- `/my-appraisals` — Employee list of own appraisals + active self-appraisal form
+- `/team-appraisals` — Manager review queue
+- 10-section wizard form with auto-save drafts (Goals/KRA, Responsibilities, Tech Competencies by dept, Behavioural, Achievements, Challenges, Training, Innovation, Customer Feedback, Future Goals)
+- Sidebar: add "Performance Appraisal" under HRMS workspace + employee entry under Personal
 
-Cover & section design: modern cover with brand colors, section banners, icons, color-coded sections, page numbering, watermark when Draft, QR code → portal link, digital signature area.
+**Scoring**
+- Weighted score: Self 20 / Mgr 40 / DH 20 / HR 10 / Attendance 5 / Learning 5 → final 0–100
+- Stored on appraisal row, recomputed on each stage submit
 
-**11 Templates** as section-presets + cover variants:
-Software Development · CRM · ERP · ITSM · Cloud Services · Cyber Security · Managed Services · Consulting · Training · AMC · Recruitment.
+## Phase 2 — Workflow, Signatures, PDF, Notifications
+- Stage transitions with role guards & validation
+- Digital signature (reuse `SignaturePad`) per stage
+- PDF export of completed appraisal (reuse `pdfEngine`)
+- Email notifications & reminders (reuse branded email)
+- Promotion / increment recommendation fields on Manager + HR review
+- PIP record creation hook into existing `pip_records`
+- Acknowledgement step
 
-Each template = default sections + tech-stack defaults + T&C defaults + cover style.
-
-**Customer Portal View**
-- Public route `/p/:token` (already have patterns in `portal_*` tables).
-- Shareable signed link with view tracking.
-- Accept / Reject / Request Changes buttons.
-
-**DOCX export** — `docx` npm package, one-shot render from same section model.
-
----
-
-## Phase 3 — Approval Workflow + E-signature
-
-**Workflow states:** Draft → Internal Review → Management Approval → Customer Shared → Customer Accepted / Rejected → Won / Lost. Reuses `proposal_approvals` + new `proposal_workflow_events`.
-
-**E-signature**
-- Reuse `proposal_esign` + `document_signatures` tables.
-- OTP approval via existing `client-otp` edge function.
-- Email approval link.
-- Customer + Company signature blocks on PDF.
-
-**Notifications** — email + in-app on each state change using existing branded email engine.
-
----
-
-## Technical Notes (for engineers)
-
-- **Tenant isolation:** every new table has `tenant_id`, uses `useTenantFilter` hook + RLS via `has_role` / `is_same_tenant`.
-- **Permissions:** gated via `useUnifiedAccess`. Field-level via `FieldGuard`.
-- **State:** `useOptimisticMutation` for line-item edits; `react-query` cache invalidation by ID.
-- **Math:** reuses existing quotation calc sequence (Line Total → Line Discount → Net → Subtotal → Overall Discount → Tax → Grand Total), integer rounding.
-- **Old builder migration:** read-only adapter that loads existing `proposals` into v2 viewer; new edits force convert.
-- **Memory updates:** I'll update `mem://features/finance/enterprise-proposal-and-quotation-system` after Phase 1 ships.
+## Phase 3 — Analytics, 360°, AI
+- Employee / Manager / HR dashboards (rating distribution, skill gaps, HiPo, attrition risk, completion %)
+- Historical comparison & trend charts
+- 360° feedback (peer reviewers table + anonymous responses)
+- AI summary + AI training recommendations (Lovable AI Gateway)
+- Succession planning matrix (9-box)
+- Export to CSV/PDF
 
 ---
 
-## What I'll do right after you approve
+## Technical notes
+- Uses existing patterns: `useTenantFilter`, `useUnifiedAccess` for role gates, `FieldGuard` for HR-only fields, `useOptimisticMutation` for saves
+- Templates stored as JSONB so HR can customize per department without schema changes
+- Reuses HR module (`hr_employees`, `hr_designations`, `hr_reporting_lines`) for org data
+- Reuses `pip_records` for PIP flow
+- All evidence uploads via signed URLs (7-day expiry like existing pattern)
 
-Start Phase 1 only:
-1. DB migration for `proposals_v2` and child tables.
-2. Wizard skeleton + Step 1 (Client) + Step 5 (Pricing) wired to live data.
-3. `proposal-ai-generate` edge function.
-4. Replace launcher entry → v2.
+## What I need from you
+1. **Confirm Phase 1 first?** (~core engine; usable end-to-end self → manager → HR final approval, no PDF/360°/AI yet)
+2. **Who creates cycles?** HR only, or also Dept Heads?
+3. **Mandatory signatures at each stage**, or only employee + final HR?
 
-Phases 2 and 3 begin only after you've reviewed Phase 1 in the preview.
+Reply "go phase 1" and I'll build it.
