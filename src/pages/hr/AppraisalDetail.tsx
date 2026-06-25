@@ -175,7 +175,7 @@ const AppraisalDetail: React.FC = () => {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, hasRole } = useAuth() as any;
+  const { user, roles } = useAuth();
   const { tenantId } = useTenantFilter();
   const { data: appraisal, isLoading } = useAppraisal(id);
   const { data: responses = [] } = useAppraisalResponses(id);
@@ -184,7 +184,7 @@ const AppraisalDetail: React.FC = () => {
 
   const role: Role = useMemo(() => {
     if (!appraisal || !user) return 'viewer';
-    const isHr = hasRole?.('admin') || hasRole?.('tenant_admin') || hasRole?.('founder') || hasRole?.('hr_executive');
+    const isHr = roles.some(r => ['admin','tenant_admin','founder','hr_executive'].includes(r as string));
     if (appraisal.employee_user_id === user.id) return 'employee';
     if (appraisal.manager_user_id === user.id) return 'manager';
     if (appraisal.dept_head_user_id === user.id) return 'dept_head';
