@@ -62,16 +62,22 @@ const CycleDialog: React.FC<{ cycle?: AppraisalCycle; trigger: React.ReactNode }
 const AppraisalCycles: React.FC = () => {
   const navigate = useNavigate();
   const { data: cycles = [], isLoading } = useAppraisalCycles();
+  const access = useAppraisalAccess();
 
   return (
-    <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'hr_executive']}>
+    <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'super_admin', 'hr_executive', 'hr_manager', 'auditor']}>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Performance Appraisals</h1>
+            <h1 className="text-2xl font-bold flex items-center gap-2">
+              Performance Appraisals
+              {access.isReadOnly && <Badge variant="outline" className="gap-1"><Lock className="h-3 w-3" /> Read-only (Auditor)</Badge>}
+            </h1>
             <p className="text-sm text-muted-foreground">Run appraisal cycles, monitor progress and approve performance reviews.</p>
           </div>
-          <CycleDialog trigger={<Button><Plus className="h-4 w-4 mr-1" /> New Cycle</Button>} />
+          {access.can('create_cycle') && (
+            <CycleDialog trigger={<Button><Plus className="h-4 w-4 mr-1" /> New Cycle</Button>} />
+          )}
         </div>
 
         {isLoading ? (
