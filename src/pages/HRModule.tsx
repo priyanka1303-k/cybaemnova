@@ -10,6 +10,7 @@ import CandidatesTable from '@/components/hr/CandidatesTable';
 import ResumeUploadParser from '@/components/hr/ResumeUploadParser';
 import OfferLetterManager from '@/components/hr/OfferLetterManager';
 import EnhancedOnboardingModule from '@/components/hr/EnhancedOnboardingModule';
+import EmployeeOnboardingWizard from '@/components/hr/EmployeeOnboardingWizard';
 import { JobOpeningAssignedUsers } from '@/components/hr/JobOpeningAssignedUsers';
 import { useMyJobAssignments } from '@/hooks/useJobOpeningAssignments';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -128,6 +129,7 @@ const HRModule: React.FC = () => {
   const [tab, setTab] = useState(initialTab);
   const [workspace, setWorkspace] = useState<WorkspaceKey>(tabToWorkspace[initialTab] || 'operations');
   const [exportOpen, setExportOpen] = useState(false);
+  const [addEmpOpen, setAddEmpOpen] = useState(false);
 
   useEffect(() => {
     const t = routeToTab[location.pathname];
@@ -161,10 +163,16 @@ const HRModule: React.FC = () => {
             <h1 className="page-header">{activeWs.title}</h1>
             <p className="text-sm text-muted-foreground">{activeWs.subtitle}</p>
           </div>
-          <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
-            <Download className="w-3.5 h-3.5 mr-1.5" />Export Report
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => setAddEmpOpen(true)}>
+              <Plus className="w-3.5 h-3.5 mr-1.5" />Add Employee
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
+              <Download className="w-3.5 h-3.5 mr-1.5" />Export Report
+            </Button>
+          </div>
         </div>
+        <EmployeeOnboardingWizard open={addEmpOpen} onClose={() => setAddEmpOpen(false)} />
 
         {/* Workspace switcher */}
         <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-border/60 bg-muted/40">
