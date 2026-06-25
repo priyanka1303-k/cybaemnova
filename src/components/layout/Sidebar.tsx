@@ -532,6 +532,10 @@ const Sidebar: React.FC = () => {
     }
 
     // --- Department-specific gates FIRST (these are role-restricted regardless of plan) ---
+    // Appraisal-specific gating — uses the Self-Appraisal permission matrix
+    const apprAction = APPRAISAL_ROUTE_ACTIONS[item.path];
+    if (apprAction) return appraisalAccess.can(apprAction);
+
     if (item.moduleKey === 'hr') return isHRRole;
     if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (item.moduleKey === 'marketing') return isMarketingRole;
