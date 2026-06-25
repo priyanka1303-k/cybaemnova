@@ -263,7 +263,8 @@ const AppraisalDetail: React.FC = () => {
     return {};
   }
 
-  const sigByRole = useMemo(() => new Map(signatures.map(s => [s.role, s])), [signatures]);
+
+
 
   const askSignThenTransition = (to: string, action: string, sigRole: string) => {
     if (sigByRole.has(sigRole)) {
