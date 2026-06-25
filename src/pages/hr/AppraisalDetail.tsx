@@ -472,9 +472,28 @@ const AppraisalDetail: React.FC = () => {
           </TabsContent>
         </Tabs>
 
-        <div className="flex items-center justify-end gap-2 sticky bottom-0 bg-background/95 backdrop-blur py-3 border-t">
+        {signatures.length > 0 && (
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-base flex items-center gap-2"><PenLine className="h-4 w-4" /> Signatures</CardTitle></CardHeader>
+            <CardContent>
+              <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {signatures.map((s) => (
+                  <div key={s.id} className="border rounded p-2 bg-muted/30">
+                    <div className="text-[10px] uppercase text-muted-foreground tracking-wide">{s.role.replace(/_/g, ' ')}</div>
+                    <img src={s.signature_data_url} alt={`${s.role} signature`} className="h-14 w-full object-contain bg-white rounded" />
+                    <div className="text-xs mt-1">{s.signer_name || '—'}</div>
+                    <div className="text-[10px] text-muted-foreground">{new Date(s.signed_at).toLocaleString()}</div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        <div className="flex flex-wrap items-center justify-end gap-2 sticky bottom-0 bg-background/95 backdrop-blur py-3 border-t">
           <Actions />
         </div>
+
       </div>
     </MainLayout>
   );
