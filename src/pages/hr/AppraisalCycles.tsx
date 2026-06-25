@@ -11,6 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useNavigate } from 'react-router-dom';
 import { Plus, Calendar, Users } from 'lucide-react';
 import { useAppraisalCycles, useUpsertCycle, type AppraisalCycle } from '@/hooks/useAppraisals';
+import { useAppraisalAccess } from '@/lib/appraisal/permissions';
+import { Lock } from 'lucide-react';
 
 const StatusBadge: React.FC<{ s: string }> = ({ s }) => {
   const v = s === 'active' ? 'default' : s === 'closed' ? 'secondary' : 'outline';
