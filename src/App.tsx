@@ -559,6 +559,14 @@ const App = () => (
                     <Route path="/itsm/analytics/attendance" element={<ProtectedRoute path="/itsm/analytics/engineers"><AttendanceReports /></ProtectedRoute>} />
                     <Route path="/itsm/field/my-visits" element={<ProtectedRoute path="/itsm/field/my-visits"><ItsmStubs.MyVisitsPage /></ProtectedRoute>} />
                     <Route path="/my-visits" element={<ProtectedRoute path="/my-visits"><ItsmStubs.MyVisitsPage /></ProtectedRoute>} />
+
+                    {/* Performance Appraisal */}
+                    <Route path="/hr/appraisals" element={<ProtectedRoute path="/hr/appraisals"><AppraisalCycles /></ProtectedRoute>} />
+                    <Route path="/hr/appraisals/cycles/:cycleId" element={<ProtectedRoute path="/hr/appraisals"><AppraisalCycleDetail /></ProtectedRoute>} />
+                    <Route path="/hr/appraisals/:id" element={<ProtectedRoute path="/hr/appraisals/:id"><AppraisalDetail /></ProtectedRoute>} />
+                    <Route path="/my-appraisals" element={<ProtectedRoute path="/my-appraisals"><MyAppraisals /></ProtectedRoute>} />
+                    <Route path="/team-appraisals" element={<ProtectedRoute path="/team-appraisals"><TeamAppraisals /></ProtectedRoute>} />
+
                     <Route path="/itsm/cmdb" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbPage /></ProtectedRoute>} />
                     <Route path="/itsm/cmdb/:id" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbDetailPage /></ProtectedRoute>} />
                     <Route path="/itsm/admin/categories" element={<ProtectedRoute path="/itsm/admin/categories"><ItsmStubs.CategoryManagementPage /></ProtectedRoute>} />
