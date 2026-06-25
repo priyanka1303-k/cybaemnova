@@ -181,6 +181,37 @@ const EmployeeDirectory: React.FC = () => {
             <TabsTrigger value="org" className="gap-1.5 text-xs"><Network className="h-3.5 w-3.5" />Org</TabsTrigger>
           </TabsList>
         </Tabs>
+
+        {/* Action buttons */}
+        <div className="flex items-center gap-1.5 ml-auto">
+          <Button size="sm" className="h-9 gap-1.5" onClick={() => setWizardOpen(true)}>
+            <Plus className="h-3.5 w-3.5" /> Add Employee
+          </Button>
+          <input
+            ref={fileRef} type="file" accept=".xlsx,.xls,.csv" className="hidden"
+            onChange={(ev) => { const f = ev.target.files?.[0]; if (f) handleImport(f); ev.target.value = ''; }}
+          />
+          <Button size="sm" variant="outline" className="h-9 gap-1.5"
+            onClick={() => fileRef.current?.click()} disabled={importing}>
+            <Upload className="h-3.5 w-3.5" /> Import
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="sm" variant="outline" className="h-9 gap-1.5">
+                <Download className="h-3.5 w-3.5" /> Export
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => exportEmployees(filtered, 'xlsx')}>Excel (.xlsx)</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportEmployees(filtered, 'csv')}>CSV</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportEmployees(filtered, 'json')}>JSON</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={downloadTemplate}>
+                <FileSpreadsheet className="h-3.5 w-3.5 mr-2" /> Download Import Template
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
       <div className="text-xs text-muted-foreground">
