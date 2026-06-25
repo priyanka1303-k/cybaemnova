@@ -29,8 +29,10 @@ import SignatureCaptureDialog from '@/components/appraisal/SignatureCaptureDialo
 import Feedback360Card from '@/components/appraisal/Feedback360Card';
 import AiSummaryCard from '@/components/appraisal/AiSummaryCard';
 import { generateAppraisalPdf } from '@/lib/appraisal/appraisalPdf';
+import { useAppraisalAccess } from '@/lib/appraisal/permissions';
+import { Lock } from 'lucide-react';
 
-type Role = 'employee' | 'manager' | 'dept_head' | 'hr' | 'viewer';
+type Role = 'employee' | 'manager' | 'dept_head' | 'hr' | 'ceo' | 'auditor' | 'viewer';
 
 const STATUS_COLOR: Record<string, string> = {
   draft: 'outline', self_submitted: 'default', manager_reviewed: 'default',
