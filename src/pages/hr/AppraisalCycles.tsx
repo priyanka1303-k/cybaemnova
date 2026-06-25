@@ -107,7 +107,9 @@ const AppraisalCycles: React.FC = () => {
                     <Button size="sm" variant="outline" onClick={(e) => { e.stopPropagation(); navigate(`/hr/appraisals/cycles/${c.id}`); }}>
                       <Users className="h-3.5 w-3.5 mr-1" /> Manage
                     </Button>
-                    <CycleDialog cycle={c} trigger={<Button size="sm" variant="ghost" onClick={(e) => e.stopPropagation()}>Edit</Button>} />
+                    {access.can('create_cycle') && (
+                      <CycleDialog cycle={c} trigger={<Button size="sm" variant="ghost" onClick={(e) => e.stopPropagation()}>Edit</Button>} />
+                    )}
                   </div>
                 </CardContent>
               </Card>
