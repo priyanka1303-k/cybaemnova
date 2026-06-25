@@ -182,8 +182,14 @@ const AppraisalDetail: React.FC = () => {
   const { tenantId } = useTenantFilter();
   const { data: appraisal, isLoading } = useAppraisal(id);
   const { data: responses = [] } = useAppraisalResponses(id);
+  const { data: goals = [] } = useAppraisalGoals(id);
+  const { data: signatures = [] } = useAppraisalSignatures(id);
   const upsert = useUpsertAppraisal();
+  const addSignature = useAddSignature();
+  const createPip = useCreatePipFromAppraisal();
   const [tab, setTab] = useState('goals');
+  const [sigOpen, setSigOpen] = useState(false);
+  const [pendingTransition, setPendingTransition] = useState<{ to: string; action: string; sigRole: string } | null>(null);
 
   const role: Role = useMemo(() => {
     if (!appraisal || !user) return 'viewer';
