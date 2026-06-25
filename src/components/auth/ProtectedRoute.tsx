@@ -66,7 +66,7 @@ const routeModuleMap: Record<string, string> = {
 
 // Roles that have access to specific departmental routes
 const departmentRoles: Record<string, string[]> = {
-  hr: ['admin', 'tenant_admin', 'founder', 'hr_executive', 'hr_manager'],
+  hr: ['admin', 'tenant_admin', 'founder', 'super_admin', 'hr_executive', 'hr_manager', 'auditor'],
   purchase: ['admin', 'tenant_admin', 'founder', 'purchase_manager', 'purchase_executive'],
   marketing: ['admin', 'tenant_admin', 'founder', 'digital_marketing', 'marketing_manager'],
   finance: ['admin', 'tenant_admin', 'founder', 'finance', 'finance_manager', 'accounts_executive', 'sales_manager'],
