@@ -22,10 +22,10 @@ const useProfiles = () => {
   return useQuery({
     queryKey: ['appraisal_profiles', tenantId], enabled: !!tenantId,
     queryFn: async () => {
-      const { data, error } = await sb.from('profiles').select('id, full_name, email, role')
+      const { data, error } = await sb.from('profiles').select('id, full_name, email')
         .eq('tenant_id', tenantId).order('full_name');
       if (error) throw error;
-      return (data || []) as { id: string; full_name: string; email: string; role: string | null }[];
+      return (data || []) as { id: string; full_name: string; email: string }[];
     },
   });
 };
