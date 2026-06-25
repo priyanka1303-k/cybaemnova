@@ -137,6 +137,8 @@ const AppraisalCycleDetail = lazy(() => import("./pages/hr/AppraisalCycleDetail"
 const AppraisalDetail = lazy(() => import("./pages/hr/AppraisalDetail"));
 const MyAppraisals = lazy(() => import("./pages/MyAppraisals"));
 const TeamAppraisals = lazy(() => import("./pages/TeamAppraisals"));
+const AppraisalAnalytics = lazy(() => import("./pages/hr/AppraisalAnalytics"));
+const SuccessionPlanning = lazy(() => import("./pages/hr/SuccessionPlanning"));
 const DailyCallingTracker = lazy(() => import("./pages/DailyCallingTracker"));
 const LeadIntegrations = lazy(() => import("./pages/LeadIntegrations"));
 const ProspectList = lazy(() => import("./pages/ProspectList"));
