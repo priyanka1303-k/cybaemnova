@@ -10,20 +10,23 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { ArrowLeft, Save, Send, CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Save, Send, CheckCircle2, Plus, Trash2, FileDown, PenLine, AlertTriangle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import {
   useAppraisal, useAppraisalResponses, useAppraisalGoals,
   useUpsertAppraisal, useSaveResponse, useSaveGoal, useDeleteGoal,
-  computeSideScore, computeFinal, logActivity,
+  useAppraisalSignatures, useAddSignature, useCreatePipFromAppraisal,
+  computeSideScore, computeFinal, logActivity, notifyAppraisal,
   type AppraisalResponse, type AppraisalGoal,
 } from '@/hooks/useAppraisals';
 import {
   SECTIONS, RATING_OPTIONS, DEPARTMENT_COMPETENCIES, RESPONSIBILITIES, BEHAVIOURAL,
   finalRatingLabel,
 } from '@/lib/appraisal/sections';
+import SignatureCaptureDialog from '@/components/appraisal/SignatureCaptureDialog';
+import { generateAppraisalPdf } from '@/lib/appraisal/appraisalPdf';
 
 type Role = 'employee' | 'manager' | 'dept_head' | 'hr' | 'viewer';
 
