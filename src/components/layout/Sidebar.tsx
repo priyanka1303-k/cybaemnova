@@ -287,6 +287,8 @@ const navGroups: NavGroup[] = [
     section: 'people',
     items: [
       { path: '/my-tasks', label: 'My Tasks', icon: CheckSquare, moduleKey: 'dashboard' },
+      { path: '/my-appraisals', label: 'My Appraisal', icon: ClipboardCheck, moduleKey: 'dashboard' },
+      { path: '/team-appraisals', label: 'Team Appraisals', icon: Users, moduleKey: 'dashboard' },
       { path: '/notifications', label: 'Notifications', icon: Bell, moduleKey: 'dashboard' },
     ],
   },
