@@ -190,7 +190,7 @@ const AppraisalDetail: React.FC = () => {
     if (appraisal.dept_head_user_id === user.id) return 'dept_head';
     if (isHr) return 'hr';
     return 'viewer';
-  }, [appraisal, user, hasRole]);
+  }, [appraisal, user, roles]);
 
   // recompute scores when responses change
   useEffect(() => {
