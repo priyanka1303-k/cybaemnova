@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { useTenantId } from '@/hooks/useTenantId';
+import { useTenant } from '@/contexts/TenantContext';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -57,7 +57,7 @@ const genTemp = () => {
 
 const EmployeeOnboardingWizard: React.FC<Props> = ({ open, onClose }) => {
   const { user } = useAuth();
-  const tenantId = useTenantId();
+  const tenantId = useTenant().tenant?.id;
   const { toast } = useToast();
   const qc = useQueryClient();
   const [step, setStep] = useState<string>('basic');
