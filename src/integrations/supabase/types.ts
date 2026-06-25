@@ -18357,9 +18357,12 @@ export type Database = {
           document_type: string
           document_url: string | null
           employee_id: string
+          expiry_date: string | null
           id: string
+          notes: string | null
           tenant_id: string
           uploaded_at: string
+          uploaded_by: string | null
         }
         Insert: {
           document_category?: string | null
@@ -18367,9 +18370,12 @@ export type Database = {
           document_type: string
           document_url?: string | null
           employee_id: string
+          expiry_date?: string | null
           id?: string
+          notes?: string | null
           tenant_id: string
           uploaded_at?: string
+          uploaded_by?: string | null
         }
         Update: {
           document_category?: string | null
@@ -18377,9 +18383,12 @@ export type Database = {
           document_type?: string
           document_url?: string | null
           employee_id?: string
+          expiry_date?: string | null
           id?: string
+          notes?: string | null
           tenant_id?: string
           uploaded_at?: string
+          uploaded_by?: string | null
         }
         Relationships: [
           {
@@ -18703,16 +18712,31 @@ export type Database = {
       hr_employees: {
         Row: {
           aadhaar: string | null
+          activated_at: string | null
+          allowances: number | null
+          approval_workflow: Json | null
+          archived_at: string | null
+          assigned_assets: Json | null
+          bank_details: Json | null
+          basic_salary: number | null
           blood_group: string | null
           branch: string | null
+          business_unit: string | null
           candidate_id: string | null
+          company_id: string | null
           confirmation_date: string | null
           cost_center: string | null
           created_at: string
           created_by: string | null
+          ctc: number | null
           current_address: Json | null
           date_of_birth: string | null
+          default_dashboard: string | null
+          default_language: string | null
           department: string | null
+          dept_head_approved_at: string | null
+          dept_head_approved_by: string | null
+          dept_head_id: string | null
           designation: string | null
           designation_id: string | null
           division_id: string | null
@@ -18725,6 +18749,7 @@ export type Database = {
           employee_type: string | null
           employment_category: string | null
           employment_status: string
+          esic_amount: number | null
           exit_date: string | null
           exit_interview_done: boolean | null
           exit_reason: string | null
@@ -18733,49 +18758,84 @@ export type Database = {
           full_name: string
           gender: string | null
           grade: string | null
+          gross_salary: number | null
+          hr_approved_at: string | null
+          hr_approved_by: string | null
           id: string
+          it_provisioned_at: string | null
+          it_provisioned_by: string | null
+          job_role: string | null
           joining_date: string | null
           last_name: string | null
           lifecycle_stage: string | null
           marital_status: string | null
           middle_name: string | null
+          module_access: Json | null
           nationality: string | null
           notice_period_days: number | null
           office_address: Json | null
           official_email: string | null
+          onboarding_status: string | null
           pan: string | null
           passport_number: string | null
           permanent_address: Json | null
           personal_email: string | null
           personal_mobile: string | null
+          pf_amount: number | null
           phone: string | null
           photo_url: string | null
           preferred_name: string | null
           probation_end_date: string | null
+          professional_tax: number | null
           profile_id: string | null
+          provision_mode: string | null
+          provisioning_status: string | null
           reporting_manager: string | null
           reporting_manager_id: string | null
+          role_assignments: Json | null
           salary: number | null
           secondary_manager_id: string | null
+          shift_id: string | null
           source: string
+          tax_info: Json | null
           team: string | null
+          temp_password_hash: string | null
           tenant_id: string
+          time_zone: string | null
+          uan_number: string | null
           updated_at: string
+          username: string | null
+          work_location: string | null
           work_mode: string | null
           zoho_employee_id: string | null
         }
         Insert: {
           aadhaar?: string | null
+          activated_at?: string | null
+          allowances?: number | null
+          approval_workflow?: Json | null
+          archived_at?: string | null
+          assigned_assets?: Json | null
+          bank_details?: Json | null
+          basic_salary?: number | null
           blood_group?: string | null
           branch?: string | null
+          business_unit?: string | null
           candidate_id?: string | null
+          company_id?: string | null
           confirmation_date?: string | null
           cost_center?: string | null
           created_at?: string
           created_by?: string | null
+          ctc?: number | null
           current_address?: Json | null
           date_of_birth?: string | null
+          default_dashboard?: string | null
+          default_language?: string | null
           department?: string | null
+          dept_head_approved_at?: string | null
+          dept_head_approved_by?: string | null
+          dept_head_id?: string | null
           designation?: string | null
           designation_id?: string | null
           division_id?: string | null
@@ -18788,6 +18848,7 @@ export type Database = {
           employee_type?: string | null
           employment_category?: string | null
           employment_status?: string
+          esic_amount?: number | null
           exit_date?: string | null
           exit_interview_done?: boolean | null
           exit_reason?: string | null
@@ -18796,49 +18857,84 @@ export type Database = {
           full_name: string
           gender?: string | null
           grade?: string | null
+          gross_salary?: number | null
+          hr_approved_at?: string | null
+          hr_approved_by?: string | null
           id?: string
+          it_provisioned_at?: string | null
+          it_provisioned_by?: string | null
+          job_role?: string | null
           joining_date?: string | null
           last_name?: string | null
           lifecycle_stage?: string | null
           marital_status?: string | null
           middle_name?: string | null
+          module_access?: Json | null
           nationality?: string | null
           notice_period_days?: number | null
           office_address?: Json | null
           official_email?: string | null
+          onboarding_status?: string | null
           pan?: string | null
           passport_number?: string | null
           permanent_address?: Json | null
           personal_email?: string | null
           personal_mobile?: string | null
+          pf_amount?: number | null
           phone?: string | null
           photo_url?: string | null
           preferred_name?: string | null
           probation_end_date?: string | null
+          professional_tax?: number | null
           profile_id?: string | null
+          provision_mode?: string | null
+          provisioning_status?: string | null
           reporting_manager?: string | null
           reporting_manager_id?: string | null
+          role_assignments?: Json | null
           salary?: number | null
           secondary_manager_id?: string | null
+          shift_id?: string | null
           source?: string
+          tax_info?: Json | null
           team?: string | null
+          temp_password_hash?: string | null
           tenant_id: string
+          time_zone?: string | null
+          uan_number?: string | null
           updated_at?: string
+          username?: string | null
+          work_location?: string | null
           work_mode?: string | null
           zoho_employee_id?: string | null
         }
         Update: {
           aadhaar?: string | null
+          activated_at?: string | null
+          allowances?: number | null
+          approval_workflow?: Json | null
+          archived_at?: string | null
+          assigned_assets?: Json | null
+          bank_details?: Json | null
+          basic_salary?: number | null
           blood_group?: string | null
           branch?: string | null
+          business_unit?: string | null
           candidate_id?: string | null
+          company_id?: string | null
           confirmation_date?: string | null
           cost_center?: string | null
           created_at?: string
           created_by?: string | null
+          ctc?: number | null
           current_address?: Json | null
           date_of_birth?: string | null
+          default_dashboard?: string | null
+          default_language?: string | null
           department?: string | null
+          dept_head_approved_at?: string | null
+          dept_head_approved_by?: string | null
+          dept_head_id?: string | null
           designation?: string | null
           designation_id?: string | null
           division_id?: string | null
@@ -18851,6 +18947,7 @@ export type Database = {
           employee_type?: string | null
           employment_category?: string | null
           employment_status?: string
+          esic_amount?: number | null
           exit_date?: string | null
           exit_interview_done?: boolean | null
           exit_reason?: string | null
@@ -18859,34 +18956,54 @@ export type Database = {
           full_name?: string
           gender?: string | null
           grade?: string | null
+          gross_salary?: number | null
+          hr_approved_at?: string | null
+          hr_approved_by?: string | null
           id?: string
+          it_provisioned_at?: string | null
+          it_provisioned_by?: string | null
+          job_role?: string | null
           joining_date?: string | null
           last_name?: string | null
           lifecycle_stage?: string | null
           marital_status?: string | null
           middle_name?: string | null
+          module_access?: Json | null
           nationality?: string | null
           notice_period_days?: number | null
           office_address?: Json | null
           official_email?: string | null
+          onboarding_status?: string | null
           pan?: string | null
           passport_number?: string | null
           permanent_address?: Json | null
           personal_email?: string | null
           personal_mobile?: string | null
+          pf_amount?: number | null
           phone?: string | null
           photo_url?: string | null
           preferred_name?: string | null
           probation_end_date?: string | null
+          professional_tax?: number | null
           profile_id?: string | null
+          provision_mode?: string | null
+          provisioning_status?: string | null
           reporting_manager?: string | null
           reporting_manager_id?: string | null
+          role_assignments?: Json | null
           salary?: number | null
           secondary_manager_id?: string | null
+          shift_id?: string | null
           source?: string
+          tax_info?: Json | null
           team?: string | null
+          temp_password_hash?: string | null
           tenant_id?: string
+          time_zone?: string | null
+          uan_number?: string | null
           updated_at?: string
+          username?: string | null
+          work_location?: string | null
           work_mode?: string | null
           zoho_employee_id?: string | null
         }
@@ -43027,6 +43144,48 @@ export type Database = {
       }
     }
     Views: {
+      hr_documents_expiring_soon: {
+        Row: {
+          document_category: string | null
+          document_name: string | null
+          document_type: string | null
+          document_url: string | null
+          emp_tenant_id: string | null
+          employee_id: string | null
+          employee_name: string | null
+          expiry_date: string | null
+          id: string | null
+          notes: string | null
+          tenant_id: string | null
+          uploaded_at: string | null
+          uploaded_by: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_employee_documents_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "hr_employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hr_onboarding_dashboard: {
+        Row: {
+          active_count: number | null
+          draft_count: number | null
+          new_joiners_30d: number | null
+          notice_period_count: number | null
+          on_leave_count: number | null
+          pending_approval_count: number | null
+          pending_hr_count: number | null
+          pending_it_count: number | null
+          resigned_count: number | null
+          tenant_id: string | null
+          upcoming_confirmations: number | null
+        }
+        Relationships: []
+      }
       hr_recruiter_performance: {
         Row: {
           candidates_sourced: number | null
