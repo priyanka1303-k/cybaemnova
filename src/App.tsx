@@ -137,6 +137,8 @@ const AppraisalCycleDetail = lazy(() => import("./pages/hr/AppraisalCycleDetail"
 const AppraisalDetail = lazy(() => import("./pages/hr/AppraisalDetail"));
 const MyAppraisals = lazy(() => import("./pages/MyAppraisals"));
 const TeamAppraisals = lazy(() => import("./pages/TeamAppraisals"));
+const AppraisalAnalytics = lazy(() => import("./pages/hr/AppraisalAnalytics"));
+const SuccessionPlanning = lazy(() => import("./pages/hr/SuccessionPlanning"));
 const DailyCallingTracker = lazy(() => import("./pages/DailyCallingTracker"));
 const LeadIntegrations = lazy(() => import("./pages/LeadIntegrations"));
 const ProspectList = lazy(() => import("./pages/ProspectList"));
@@ -571,6 +573,9 @@ const App = () => (
                     <Route path="/hr/appraisals/:id" element={<ProtectedRoute path="/hr/appraisals/:id"><AppraisalDetail /></ProtectedRoute>} />
                     <Route path="/my-appraisals" element={<ProtectedRoute path="/my-appraisals"><MyAppraisals /></ProtectedRoute>} />
                     <Route path="/team-appraisals" element={<ProtectedRoute path="/team-appraisals"><TeamAppraisals /></ProtectedRoute>} />
+                    <Route path="/hr/appraisals/analytics" element={<ProtectedRoute path="/hr/appraisals"><AppraisalAnalytics /></ProtectedRoute>} />
+                    <Route path="/hr/succession" element={<ProtectedRoute path="/hr/appraisals"><SuccessionPlanning /></ProtectedRoute>} />
+
 
                     <Route path="/itsm/cmdb" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbPage /></ProtectedRoute>} />
                     <Route path="/itsm/cmdb/:id" element={<ProtectedRoute path="/itsm/cmdb"><ItsmStubs.CmdbDetailPage /></ProtectedRoute>} />

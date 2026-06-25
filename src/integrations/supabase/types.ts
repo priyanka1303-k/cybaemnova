@@ -4654,6 +4654,65 @@ export type Database = {
           },
         ]
       }
+      appraisal_360_feedback: {
+        Row: {
+          appraisal_id: string
+          created_at: string
+          id: string
+          improvements: string | null
+          is_anonymous: boolean
+          overall_score: number | null
+          ratings: Json
+          reviewer_id: string
+          reviewer_relationship: string
+          status: string
+          strengths: string | null
+          submitted_at: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          appraisal_id: string
+          created_at?: string
+          id?: string
+          improvements?: string | null
+          is_anonymous?: boolean
+          overall_score?: number | null
+          ratings?: Json
+          reviewer_id: string
+          reviewer_relationship: string
+          status?: string
+          strengths?: string | null
+          submitted_at?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          appraisal_id?: string
+          created_at?: string
+          id?: string
+          improvements?: string | null
+          is_anonymous?: boolean
+          overall_score?: number | null
+          ratings?: Json
+          reviewer_id?: string
+          reviewer_relationship?: string
+          status?: string
+          strengths?: string | null
+          submitted_at?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appraisal_360_feedback_appraisal_id_fkey"
+            columns: ["appraisal_id"]
+            isOneToOne: false
+            referencedRelation: "appraisals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       appraisal_activity_log: {
         Row: {
           action: string
@@ -4691,6 +4750,62 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "appraisal_activity_log_appraisal_id_fkey"
+            columns: ["appraisal_id"]
+            isOneToOne: false
+            referencedRelation: "appraisals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      appraisal_ai_summaries: {
+        Row: {
+          appraisal_id: string
+          created_at: string
+          generated_by: string | null
+          id: string
+          improvement_areas: Json | null
+          model: string | null
+          promotion_readiness: string | null
+          risk_flags: Json | null
+          strengths: Json | null
+          summary: string | null
+          tenant_id: string
+          training_recommendations: Json | null
+          updated_at: string
+        }
+        Insert: {
+          appraisal_id: string
+          created_at?: string
+          generated_by?: string | null
+          id?: string
+          improvement_areas?: Json | null
+          model?: string | null
+          promotion_readiness?: string | null
+          risk_flags?: Json | null
+          strengths?: Json | null
+          summary?: string | null
+          tenant_id: string
+          training_recommendations?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          appraisal_id?: string
+          created_at?: string
+          generated_by?: string | null
+          id?: string
+          improvement_areas?: Json | null
+          model?: string | null
+          promotion_readiness?: string | null
+          risk_flags?: Json | null
+          strengths?: Json | null
+          summary?: string | null
+          tenant_id?: string
+          training_recommendations?: Json | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appraisal_ai_summaries_appraisal_id_fkey"
             columns: ["appraisal_id"]
             isOneToOne: false
             referencedRelation: "appraisals"
@@ -4898,6 +5013,57 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      appraisal_succession_plans: {
+        Row: {
+          created_at: string
+          development_actions: string | null
+          employee_id: string
+          id: string
+          notes: string | null
+          performance_score: number | null
+          position_title: string
+          potential_score: number | null
+          readiness_level: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          successor_for: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          development_actions?: string | null
+          employee_id: string
+          id?: string
+          notes?: string | null
+          performance_score?: number | null
+          position_title: string
+          potential_score?: number | null
+          readiness_level?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          successor_for?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          development_actions?: string | null
+          employee_id?: string
+          id?: string
+          notes?: string | null
+          performance_score?: number | null
+          position_title?: string
+          potential_score?: number | null
+          readiness_level?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          successor_for?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       appraisal_templates: {
         Row: {
