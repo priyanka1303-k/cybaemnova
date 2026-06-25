@@ -129,6 +129,7 @@ const HRModule: React.FC = () => {
   const [tab, setTab] = useState(initialTab);
   const [workspace, setWorkspace] = useState<WorkspaceKey>(tabToWorkspace[initialTab] || 'operations');
   const [exportOpen, setExportOpen] = useState(false);
+  const [addEmpOpen, setAddEmpOpen] = useState(false);
 
   useEffect(() => {
     const t = routeToTab[location.pathname];
