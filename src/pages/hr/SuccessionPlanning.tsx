@@ -22,7 +22,7 @@ const READINESS = [
 
 const SuccessionPlanning: React.FC = () => {
   const { data: plans = [] } = useSuccessionPlans();
-  const { data: users = [] } = useEnhancedUsers();
+  const { users = [] } = useEnhancedUsers();
   const upsert = useUpsertSuccessionPlan();
   const del = useDeleteSuccessionPlan();
   const [open, setOpen] = useState(false);
