@@ -18,6 +18,7 @@ import { useAccessControl } from '@/hooks/useAccessControl';
 import { getAddonForSidebarGroup, isCoreGroup } from '@/lib/addonDefinitions';
 import { cn } from '@/lib/utils';
 import ModeSwitcher from './ModeSwitcher';
+import { useAppraisalAccess, APPRAISAL_ROUTE_ACTIONS } from '@/lib/appraisal/permissions';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
