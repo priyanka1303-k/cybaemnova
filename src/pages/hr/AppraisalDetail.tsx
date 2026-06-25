@@ -301,15 +301,18 @@ const AppraisalDetail: React.FC = () => {
       buttons.push(<Button key="dh" onClick={() => askSignThenTransition('dept_head_reviewed', 'Department head review completed', 'dept_head')}><PenLine className="h-4 w-4 mr-1" /> Sign & Approve as Dept Head</Button>);
     if (role === 'hr' && (status === 'dept_head_reviewed' || status === 'manager_reviewed'))
       buttons.push(<Button key="hr" onClick={() => askSignThenTransition('hr_reviewed', 'HR review completed', 'hr')}><PenLine className="h-4 w-4 mr-1" /> Sign & Submit HR Review</Button>);
-    if (role === 'hr' && status === 'hr_reviewed')
+    // CEO approval — required when HR has recommended promotion or increment
+    if (role === 'ceo' && status === 'hr_reviewed' && (appraisal.promotion_recommended || (appraisal.increment_recommended_pct ?? 0) > 0))
+      buttons.push(<Button key="ceo" onClick={() => askSignThenTransition('final_approved', 'CEO approved promotion/increment', 'ceo' as any)}><CheckCircle2 className="h-4 w-4 mr-1" /> CEO Approve</Button>);
+    if (role === 'hr' && status === 'hr_reviewed' && !appraisal.promotion_recommended && !(appraisal.increment_recommended_pct ?? 0))
       buttons.push(<Button key="final" onClick={() => transition('final_approved', 'Final approval granted')}><CheckCircle2 className="h-4 w-4 mr-1" /> Final Approve</Button>);
     if (role === 'employee' && status === 'final_approved')
       buttons.push(<Button key="ack" onClick={() => askSignThenTransition('acknowledged', 'Employee acknowledged appraisal', 'employee')}><CheckCircle2 className="h-4 w-4 mr-1" /> Sign & Acknowledge</Button>);
     if (role === 'hr' && !['draft', 'final_approved', 'acknowledged'].includes(status))
       buttons.push(<Button key="rev" variant="outline" onClick={() => transition('revision_required', 'Sent back for revision')}>Send Back</Button>);
 
-    // PIP creation
-    if (role === 'hr' && appraisal.final_score != null && appraisal.final_score < 60 && ['hr_reviewed', 'final_approved', 'acknowledged'].includes(status))
+    // PIP creation — HR only
+    if (role === 'hr' && access.can('assign_pip') && appraisal.final_score != null && appraisal.final_score < 60 && ['hr_reviewed', 'final_approved', 'acknowledged'].includes(status))
       buttons.push(<Button key="pip" variant="destructive" onClick={() => createPip.mutate({
         employee_user_id: appraisal.employee_user_id,
         trigger_reason: `Appraisal score ${appraisal.final_score} (${finalRatingLabel(appraisal.final_score)})`,
@@ -317,13 +320,14 @@ const AppraisalDetail: React.FC = () => {
         duration_days: 60,
       })}><AlertTriangle className="h-4 w-4 mr-1" /> Create PIP</Button>);
 
-    // PDF always available
-    buttons.push(<Button key="pdf" variant="outline" onClick={downloadPdf}><FileDown className="h-4 w-4 mr-1" /> Download PDF</Button>);
+    // PDF — Auditor and other read-only roles may still export
+    if (access.can('export_reports') || role !== 'viewer')
+      buttons.push(<Button key="pdf" variant="outline" onClick={downloadPdf}><FileDown className="h-4 w-4 mr-1" /> Download PDF</Button>);
 
     return <>{buttons}</>;
   };
 
-  const canEditReviewer = (target: Role) => role === target;
+  const canEditReviewer = (target: Role) => !access.isReadOnly && role === target;
 
   return (
     <MainLayout>
