@@ -184,6 +184,7 @@ const AppraisalDetail: React.FC = () => {
   const { toast } = useToast();
   const { user, roles } = useAuth();
   const { tenantId } = useTenantFilter();
+  const access = useAppraisalAccess();
   const { data: appraisal, isLoading } = useAppraisal(id);
   const { data: responses = [] } = useAppraisalResponses(id);
   const { data: goals = [] } = useAppraisalGoals(id);
@@ -197,13 +198,15 @@ const AppraisalDetail: React.FC = () => {
 
   const role: Role = useMemo(() => {
     if (!appraisal || !user) return 'viewer';
-    const isHr = roles.some(r => ['admin','tenant_admin','founder','hr_executive'].includes(r as string));
+    if (access.isReadOnly) return 'auditor';
     if (appraisal.employee_user_id === user.id) return 'employee';
     if (appraisal.manager_user_id === user.id) return 'manager';
     if (appraisal.dept_head_user_id === user.id) return 'dept_head';
-    if (isHr) return 'hr';
+    if (access.hasRole('ceo')) return 'ceo';
+    if (access.hasRole('hr_admin')) return 'hr';
+    if (access.hasRole(['company_admin', 'super_admin'])) return 'hr';
     return 'viewer';
-  }, [appraisal, user, roles]);
+  }, [appraisal, user, access]);
 
   // recompute scores when responses change
   useEffect(() => {
