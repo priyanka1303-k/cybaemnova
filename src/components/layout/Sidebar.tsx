@@ -500,6 +500,7 @@ const Sidebar: React.FC = () => {
   };
 
   const isHRRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'hr_executive');
+  const appraisalAccess = useAppraisalAccess();
   const isPurchaseRole = hasAnyRole('purchase_manager', 'purchase_executive', 'admin', 'tenant_admin', 'founder');
   const isMarketingRole = hasAnyRole('digital_marketing', 'marketing_manager', 'admin', 'tenant_admin', 'founder');
   const isSalesRole = hasAnyRole('admin', 'tenant_admin', 'founder', 'sales_executive', 'sales_manager', 'branch_manager', 'lead_partner');
