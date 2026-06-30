@@ -199,10 +199,10 @@ const Projects = () => {
     <MainLayout>
       <div className="space-y-5">
         {/* Header */}
-        <div className="flex justify-between items-start">
+        <div className="flex justify-between items-start pb-4 border-b border-border">
           <div>
-            <h1 className="page-header">Projects</h1>
-            <p className="page-subtitle">Manage projects, delivery, and resource allocation</p>
+            <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Projects</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">Manage projects, delivery, and resource allocation</p>
           </div>
           <div className="flex items-center gap-2">
             <SeedDemoDataDialog />
