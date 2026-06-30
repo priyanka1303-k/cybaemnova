@@ -344,7 +344,7 @@ const ProspectDetail: React.FC = () => {
                   <InfoRow label="Created" value={format(new Date(prospect.created_at), 'MMM d, yyyy HH:mm')} icon={Calendar} />
                   <InfoRow label="Last Updated" value={format(new Date(prospect.updated_at), 'MMM d, yyyy HH:mm')} />
                   {prospect.converted_lead_id && (
-                    <InfoRow label="Converted to Lead" value={prospect.converted_at ? format(new Date(prospect.converted_at), 'MMM d, yyyy') : 'Yes'} />
+                    <InfoRow label="Converted to Prospect" value={prospect.converted_at ? format(new Date(prospect.converted_at), 'MMM d, yyyy') : 'Yes'} />
                   )}
                 </CardContent>
               </Card>

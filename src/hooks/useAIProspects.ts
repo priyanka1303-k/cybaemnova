@@ -292,10 +292,10 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
-      toast({ title: 'Prospect created successfully' });
+      toast({ title: 'Lead created successfully' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to create prospect', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to create lead', description: error.message, variant: 'destructive' });
     },
   });
 
@@ -333,10 +333,10 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
-      toast({ title: `${data.length} prospects imported successfully` });
+      toast({ title: `${data.length} leads imported successfully` });
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to import prospects', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to import leads', description: error.message, variant: 'destructive' });
     },
   });
 
@@ -364,10 +364,10 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
-      toast({ title: 'Prospect updated' });
+      toast({ title: 'Lead updated' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to update prospect', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to update lead', description: error.message, variant: 'destructive' });
     },
   });
 
@@ -383,10 +383,10 @@ export const useAIProspects = (filters?: AIProspectFilters) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ai-prospects'] });
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
-      toast({ title: 'Prospect deleted' });
+      toast({ title: 'Lead deleted' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to delete prospect', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to delete lead', description: error.message, variant: 'destructive' });
     },
   });
 

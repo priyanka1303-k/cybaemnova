@@ -204,7 +204,7 @@ export const useLeads = () => {
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
-      toast({ title: 'Lead created successfully' });
+      toast({ title: 'Prospect created successfully' });
 
       // Trigger email notification (fire-and-forget)
       supabase.functions.invoke('notify-new-lead', {
@@ -235,7 +235,7 @@ export const useLeads = () => {
       }
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to create lead', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to create prospect', description: error.message, variant: 'destructive' });
     },
   });
 
@@ -264,7 +264,7 @@ export const useLeads = () => {
           const hasElevatedRole = (userRoles || []).some((r: any) => elevated.includes(r.role));
 
           if (!hasElevatedRole) {
-            throw new Error('This lead is locked and cannot be edited');
+            throw new Error('This prospect is locked and cannot be edited');
           }
         }
       }
@@ -282,7 +282,7 @@ export const useLeads = () => {
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
-      toast({ title: 'Lead updated successfully' });
+      toast({ title: 'Prospect updated successfully' });
 
       // Notify assigned user, creator, and admin roles about lead update
       supabase.auth.getUser().then(({ data: ud }) => {
@@ -297,8 +297,8 @@ export const useLeads = () => {
             roles: ['admin', 'tenant_admin', 'sales_manager', 'branch_manager'],
             additionalUserIds: additionalIds,
             eventType: 'lead_updated',
-            title: '📝 Lead Updated',
-            message: `Lead "${data.business_name}" has been updated.`,
+            title: '📝 Prospect Updated',
+            message: `Prospect "${data.business_name}" has been updated.`,
             module: 'leads',
             entityId: data.id,
             entityType: 'lead',
@@ -348,10 +348,10 @@ export const useLeads = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
-      toast({ title: 'Lead archived successfully' });
+      toast({ title: 'Prospect archived successfully' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to archive lead', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to archive prospect', description: error.message, variant: 'destructive' });
     },
   });
 

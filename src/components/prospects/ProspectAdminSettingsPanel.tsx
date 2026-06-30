@@ -96,7 +96,7 @@ const ProspectAdminSettingsPanel: React.FC = () => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Settings className="w-5 h-5 text-primary" />
-          <h2 className="text-lg font-semibold">Prospect Admin Settings</h2>
+          <h2 className="text-lg font-semibold">Lead Admin Settings</h2>
         </div>
         <Button onClick={handleSave} disabled={isSaving} size="sm">
           {isSaving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
@@ -117,7 +117,7 @@ const ProspectAdminSettingsPanel: React.FC = () => {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm">Keyword → Service Type Mapping</CardTitle>
-              <p className="text-xs text-muted-foreground">Map keywords to auto-detect service types from prospect data.</p>
+              <p className="text-xs text-muted-foreground">Map keywords to auto-detect service types from lead data.</p>
             </CardHeader>
             <CardContent className="space-y-3">
               {Object.entries(keywordMappings).map(([keywords, serviceType]) => (
@@ -206,13 +206,13 @@ const ProspectAdminSettingsPanel: React.FC = () => {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm">Auto-Conversion Settings</CardTitle>
-              <p className="text-xs text-muted-foreground">Automatically convert high-scoring prospects into Leads.</p>
+              <p className="text-xs text-muted-foreground">Automatically convert high-scoring leads into Prospects.</p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
                 <div>
                   <p className="text-sm font-medium">Enable Auto-Conversion</p>
-                  <p className="text-xs text-muted-foreground">Prospects with a score at or above the threshold will be automatically converted to Leads.</p>
+                  <p className="text-xs text-muted-foreground">Leads with a score at or above the threshold will be automatically converted to Prospects.</p>
                 </div>
                 <Switch checked={autoConversionEnabled} onCheckedChange={setAutoConversionEnabled} />
               </div>

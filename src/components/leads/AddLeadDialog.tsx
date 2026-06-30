@@ -520,7 +520,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
               </Button>
               <Button type="submit" disabled={createLead.isPending}>
                 {createLead.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Save Lead
+                Save Prospect
               </Button>
             </div>
           </form>
@@ -529,7 +529,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       <DuplicateWarningDialog
         open={dupOpen}
         onOpenChange={setDupOpen}
-        entityLabel="lead"
+        entityLabel="prospect"
         matches={dupMatches.map(m => ({
           id: m.id,
           primary: m.business_name || m.email || m.mobile || 'Unknown',

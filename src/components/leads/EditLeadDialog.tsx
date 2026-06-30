@@ -497,7 +497,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                   <FormItem>
                     <FormLabel>Non-Relevant Reason *</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Why is this lead non-relevant?" {...field} />
+                      <Textarea placeholder="Why is this prospect non-relevant?" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -514,7 +514,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
               </Button>
               <Button type="submit" disabled={updateLead.isPending}>
                 {updateLead.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Update Lead
+                Update Prospect
               </Button>
             </div>
           </form>
@@ -523,7 +523,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       <DuplicateWarningDialog
         open={dupOpen}
         onOpenChange={setDupOpen}
-        entityLabel="lead"
+        entityLabel="prospect"
         matches={dupMatches.map(m => ({
           id: m.id,
           primary: m.business_name || m.email || m.mobile || 'Unknown',

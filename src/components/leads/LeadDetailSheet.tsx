@@ -332,7 +332,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             <TabsContent value="tasks" className="mt-4">
               <LeadTasksPanel
                 leadId={lead.id}
-                leadName={`Lead #${lead.lead_number}: ${lead.business_name}`}
+                leadName={`Prospect #${lead.lead_number}: ${lead.business_name}`}
               />
             </TabsContent>
 

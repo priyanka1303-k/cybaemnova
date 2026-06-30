@@ -106,7 +106,7 @@ const LeadTasksPanel: React.FC<LeadTasksPanelProps> = ({ leadId, leadName }) => 
     <div className="space-y-4">
       {/* Header with Add button */}
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">Lead Tasks & Activities</h3>
+        <h3 className="text-sm font-semibold text-foreground">Prospect Tasks & Activities</h3>
         <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
           <DialogTrigger asChild>
             <Button size="sm" variant="outline">

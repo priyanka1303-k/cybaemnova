@@ -143,7 +143,7 @@ export const SmartAssignmentEngine: React.FC<SmartAssignmentEngineProps> = ({
 
       if (error) throw error;
 
-      toast({ title: 'Lead assigned successfully' });
+      toast({ title: 'Prospect assigned successfully' });
       onAssigned?.();
     } catch (e: any) {
       toast({ title: 'Assignment failed', description: e.message, variant: 'destructive' });
