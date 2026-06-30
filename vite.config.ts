@@ -67,4 +67,31 @@ export default defineConfig(({ mode }) => ({
     },
     dedupe: ["react", "react-dom", "react/jsx-runtime", "@tiptap/core", "@tiptap/pm"],
   },
+  build: {
+    target: "es2020",
+    cssCodeSplit: true,
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        // Manual chunks: split heavy vendor libs out of the main bundle
+        // so route chunks stay small and cacheable across deploys.
+        manualChunks(id: string) {
+          if (!id.includes("node_modules")) return;
+          if (id.includes("react-router")) return "router";
+          if (id.includes("/react/") || id.includes("/react-dom/") || id.includes("scheduler")) return "react";
+          if (id.includes("@tanstack")) return "query";
+          if (id.includes("@supabase")) return "supabase";
+          if (id.includes("@tiptap") || id.includes("prosemirror")) return "tiptap";
+          if (id.includes("recharts") || id.includes("d3-")) return "charts";
+          if (id.includes("jspdf") || id.includes("html2canvas") || id.includes("xlsx")) return "docs";
+          if (id.includes("framer-motion") || id.includes("motion-dom") || id.includes("motion-utils")) return "motion";
+          if (id.includes("@radix-ui")) return "radix";
+          if (id.includes("lucide-react")) return "icons";
+          if (id.includes("date-fns")) return "datefns";
+          return "vendor";
+        },
+      },
+    },
+  },
 }));
+
