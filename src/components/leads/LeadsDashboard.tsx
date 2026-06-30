@@ -170,7 +170,7 @@ const LeadsDashboard: React.FC<LeadsDashboardProps> = ({ onFilterClick }) => {
     { title: 'New Prospects', value: stats.newLeads, icon: Flame, color: 'text-blue-500', tab: 'new_not_contacted' },
     { title: 'Follow-up', value: stats.followUp, icon: RefreshCw, color: 'text-amber-500', tab: 'connected_followup' },
     { title: 'Converted', value: stats.converted, icon: ArrowRightCircle, color: 'text-purple-500', tab: 'converted_to_deal' },
-    { title: 'From My Prospects', value: stats.myProspectLeads, icon: User, color: 'text-teal-500', tab: 'all' },
+    { title: 'From My Leads', value: stats.myProspectLeads, icon: User, color: 'text-teal-500', tab: 'all' },
   ];
 
   if (isLoading) {

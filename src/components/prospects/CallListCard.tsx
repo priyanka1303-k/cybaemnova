@@ -74,11 +74,11 @@ export const CallListCard: React.FC<CallListCardProps> = ({
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onAddProspect(); }}>
                     <UserPlus className="w-4 h-4 mr-2" />
-                    Add Prospect
+                    Add Lead
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onSelect(); }}>
                     <Eye className="w-4 h-4 mr-2" />
-                    View Prospects
+                    View Leads
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -92,7 +92,7 @@ export const CallListCard: React.FC<CallListCardProps> = ({
           <div className="p-2 rounded-lg bg-muted/50">
             <Users className="w-4 h-4 mx-auto text-muted-foreground mb-1" />
             <p className="text-lg font-semibold">{list.total_prospects}</p>
-            <p className="text-xs text-muted-foreground">Prospects</p>
+            <p className="text-xs text-muted-foreground">Leads</p>
           </div>
           <div className="p-2 rounded-lg bg-muted/50">
             <Phone className="w-4 h-4 mx-auto text-muted-foreground mb-1" />

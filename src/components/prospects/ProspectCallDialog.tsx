@@ -260,7 +260,7 @@ export const ProspectCallDialog: React.FC<ProspectCallDialogProps> = ({
                   onClick={handleConvertToLead}
                   disabled={isSaving}
                 >
-                  Convert to Lead
+                  Convert to Prospect
                 </Button>
               )}
               <Button 
