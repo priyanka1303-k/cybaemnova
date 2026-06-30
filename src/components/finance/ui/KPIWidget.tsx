@@ -121,7 +121,7 @@ export default function KPIWidget({
       </div>
 
       {sparkData.length > 1 && (
-        <div className="h-12 -mx-5 -mb-5 mt-3 opacity-90 group-hover:opacity-100 transition-opacity">
+        <div className="h-10 -mx-4 -mb-4 mt-3 opacity-90 group-hover:opacity-100 transition-opacity">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={sparkData}>
               <defs>
