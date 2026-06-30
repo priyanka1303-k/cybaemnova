@@ -117,10 +117,10 @@ const AppraisalCycleDetail: React.FC = () => {
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Button variant="ghost" size="sm" onClick={() => navigate('/hr/appraisals')}><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button>
         </div>
-        <div className="flex items-center justify-between">
+        <div className="flex items-end justify-between border-b border-border pb-4">
           <div>
-            <h1 className="text-2xl font-bold">{cycle?.name || 'Cycle'}</h1>
-            <p className="text-sm text-muted-foreground">{cycle?.period_start} → {cycle?.period_end} · <Badge variant="outline" className="capitalize">{cycle?.status}</Badge></p>
+            <h1 className="text-[22px] font-semibold tracking-tight">{cycle?.name || 'Cycle'}</h1>
+            <p className="text-[13px] text-muted-foreground mt-0.5">{cycle?.period_start} → {cycle?.period_end} · <Badge variant="outline" className="capitalize">{cycle?.status}</Badge></p>
           </div>
           <AssignDialog cycleId={cycleId} existing={existing} />
         </div>
