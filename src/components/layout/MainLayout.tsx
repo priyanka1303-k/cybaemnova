@@ -81,12 +81,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center animate-pulse">
-            <Search className="w-5 h-5 text-white" />
-          </div>
-          <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-        </div>
+        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -202,7 +197,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground"
                       onClick={handleRefresh}
                       disabled={refreshing}
                       aria-label="Refresh data"
@@ -219,7 +214,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                   <TooltipProvider delayDuration={300}>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground" onClick={() => setPlannerOpen(true)}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground" onClick={() => setPlannerOpen(true)}>
                           <Sparkles className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
@@ -232,7 +227,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                   <TooltipProvider delayDuration={300}>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground" onClick={() => setHelpModalOpen(true)}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground" onClick={() => setHelpModalOpen(true)}>
                           <Keyboard className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
@@ -251,7 +246,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground"
                       onClick={() => setDialerOpen(true)}
                       aria-label="Open dialer"
                     >
@@ -265,7 +260,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground"
                       onClick={() => setChatOpen(true)}
                       aria-label="Open team chat"
                     >
@@ -282,9 +277,9 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
               {/* Profile Menu */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="rounded-lg gap-2 px-2 hover:bg-muted/60">
+                  <Button variant="ghost" size="sm" className="rounded-md gap-2 px-2 hover:bg-muted/60">
                     <Avatar className="h-7 w-7">
-                      <AvatarFallback className="text-[10px] font-semibold bg-gradient-to-br from-primary to-accent text-white">
+                      <AvatarFallback className="text-[10px] font-semibold bg-primary text-primary-foreground">
                         {getInitials()}
                       </AvatarFallback>
                     </Avatar>
@@ -296,7 +291,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                     )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52 rounded-xl">
+                <DropdownMenuContent align="end" className="w-52 rounded-md">
                   <DropdownMenuLabel>
                     <div className="text-sm font-medium truncate">{user?.email}</div>
                     <div className="text-xs text-muted-foreground capitalize">{role?.replace('_', ' ')}</div>

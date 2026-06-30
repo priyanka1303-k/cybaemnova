@@ -308,16 +308,25 @@
      SIDEBAR
      ======================== */
   .sidebar-link {
-    @apply relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-all duration-150 text-[13px] font-medium;
+    @apply relative flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sidebar-foreground/65 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors duration-100 text-[13px] font-medium;
   }
 
   .sidebar-link-active {
-    @apply bg-sidebar-primary/15 text-sidebar-primary font-semibold;
-    box-shadow: inset 2px 0 0 0 var(--ws-current, hsl(var(--sidebar-primary)));
+    @apply bg-sidebar-accent/70 text-sidebar-foreground font-semibold;
+  }
+  .sidebar-link-active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--ws-current, hsl(var(--sidebar-primary)));
   }
 
   .sidebar-group-trigger {
-    @apply flex items-center justify-between w-full px-3 py-2 rounded-lg text-[11px] font-semibold uppercase tracking-[0.08em] transition-colors;
+    @apply flex items-center justify-between w-full px-3 py-1.5 rounded-md text-[10.5px] font-semibold uppercase tracking-[0.1em] transition-colors hover:text-sidebar-foreground/80;
   }
 
   /* ========================
