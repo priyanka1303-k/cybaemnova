@@ -89,27 +89,31 @@ const KPICard: React.FC<KPICardProps> = ({ label, value, icon: Icon, subtitle, v
   const vc = variantConfig[variant];
   return (
     <Card
-      className={cn('transition-all hover:shadow-md cursor-default', vc.card, onClick && 'cursor-pointer hover:scale-[1.02]')}
+      className={cn(
+        'rounded-xl shadow-[0_1px_2px_0_hsl(240_10%_4%/0.04)] transition-all hover:shadow-md cursor-default',
+        vc.card,
+        onClick && 'cursor-pointer hover:-translate-y-0.5'
+      )}
       onClick={onClick}
     >
-      <CardContent className="p-3.5">
+      <CardContent className="p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider truncate">{label}</p>
-            <div className="flex items-baseline gap-2 mt-1">
-              <p className="text-2xl font-bold tracking-tight leading-none">{value}</p>
+            <p className="text-[11px] font-medium text-muted-foreground truncate">{label}</p>
+            <div className="flex items-baseline gap-2 mt-1.5">
+              <p className="text-[22px] font-semibold tracking-tight leading-none">{value}</p>
               {trend !== undefined && <TrendIndicator value={trend} />}
             </div>
             {subtitle && <p className="text-[11px] text-muted-foreground mt-1.5 leading-tight">{subtitle}</p>}
             {progress !== undefined && (
-              <div className="mt-2">
+              <div className="mt-2.5">
                 <Progress value={progress} className="h-1.5" />
                 <p className="text-[10px] text-muted-foreground mt-0.5">{Math.round(progress)}%</p>
               </div>
             )}
           </div>
-          <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center shrink-0', vc.icon)}>
-            <Icon className="w-4 h-4" />
+          <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center shrink-0', vc.icon)}>
+            <Icon className="w-[18px] h-[18px]" />
           </div>
         </div>
       </CardContent>
