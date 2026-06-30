@@ -78,7 +78,7 @@ const QualificationRulesPanel: React.FC = () => {
                   </div>
                 </div>
                 <div>
-                  <Label className="text-xs">Score Threshold (prospect score ≥ this → auto-promote)</Label>
+                  <Label className="text-xs">Score Threshold (lead score ≥ this → auto-promote)</Label>
                   <Input type="number" value={form.score_threshold} onChange={e => setForm(f => ({ ...f, score_threshold: parseInt(e.target.value) || 0 }))} className="h-8 text-xs" />
                 </div>
                 <div>
