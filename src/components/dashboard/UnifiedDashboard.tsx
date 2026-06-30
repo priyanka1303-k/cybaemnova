@@ -54,12 +54,13 @@ const WidgetFallback = () => <CardSkeleton count={1} />;
 
 // ─── KPI Card ────────────────────────────────────────────────
 
+// NOVA pastel-chip palette: neutral white card surfaces, vibrant tinted icon chips.
 const variantConfig = {
-  default: { card: 'border-border/50', icon: 'bg-muted/80 text-muted-foreground' },
-  primary: { card: 'border-primary/15 bg-gradient-to-br from-primary/[0.04] to-transparent', icon: 'bg-primary/10 text-primary' },
-  success: { card: 'border-success/15 bg-gradient-to-br from-success/[0.04] to-transparent', icon: 'bg-success/10 text-success' },
-  warning: { card: 'border-warning/15 bg-gradient-to-br from-warning/[0.04] to-transparent', icon: 'bg-warning/10 text-warning' },
-  destructive: { card: 'border-destructive/15 bg-gradient-to-br from-destructive/[0.04] to-transparent', icon: 'bg-destructive/10 text-destructive' },
+  default: { card: 'border-border/60', icon: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' },
+  primary: { card: 'border-border/60', icon: 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400' },
+  success: { card: 'border-border/60', icon: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' },
+  warning: { card: 'border-border/60', icon: 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400' },
+  destructive: { card: 'border-border/60', icon: 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400' },
 };
 
 const TrendIndicator: React.FC<{ value: number }> = ({ value }) => {
