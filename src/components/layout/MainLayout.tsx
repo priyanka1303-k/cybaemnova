@@ -291,7 +291,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                     )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52 rounded-xl">
+                <DropdownMenuContent align="end" className="w-52 rounded-md">
                   <DropdownMenuLabel>
                     <div className="text-sm font-medium truncate">{user?.email}</div>
                     <div className="text-xs text-muted-foreground capitalize">{role?.replace('_', ' ')}</div>
