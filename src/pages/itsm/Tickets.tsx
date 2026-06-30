@@ -60,15 +60,12 @@ const Tickets: React.FC = () => {
   return (
     <MainLayout>
       <div className="space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-3">
-            <TicketIcon className="h-6 w-6 text-primary" />
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">Tickets</h1>
-              <p className="text-sm text-muted-foreground">ITSM ticket queue · list & kanban views</p>
-            </div>
+        <div className="flex items-end justify-between gap-4 border-b border-border pb-4 flex-wrap">
+          <div>
+            <h1 className="text-[22px] font-semibold tracking-tight">Tickets</h1>
+            <p className="text-[13px] text-muted-foreground">ITSM ticket queue · list & kanban views</p>
           </div>
-          <Button onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4 mr-2" />New Ticket</Button>
+          <Button size="sm" onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4 mr-2" />New Ticket</Button>
         </div>
 
         {/* Stats */}
