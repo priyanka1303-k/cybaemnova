@@ -87,14 +87,14 @@ const Cmdb: React.FC = () => {
     >
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: 'Total CIs', value: stats.total, tone: 'bg-primary/10 text-primary' },
-          { label: 'Critical', value: stats.critical, tone: 'bg-destructive/15 text-destructive' },
-          { label: 'Healthy', value: stats.healthy, tone: 'bg-emerald-500/15 text-emerald-600' },
-          { label: 'Down', value: stats.down, tone: 'bg-orange-500/15 text-orange-600' },
+          { label: 'Total CIs', value: stats.total },
+          { label: 'Critical', value: stats.critical },
+          { label: 'Healthy', value: stats.healthy },
+          { label: 'Down', value: stats.down },
         ].map(k => (
-          <Card key={k.label} className="p-4">
-            <div className="text-sm text-muted-foreground">{k.label}</div>
-            <div className={`text-2xl font-bold mt-1 inline-flex px-2 rounded ${k.tone}`}>{k.value}</div>
+          <Card key={k.label} className="p-4 rounded-md">
+            <div className="text-xs text-muted-foreground uppercase tracking-wide">{k.label}</div>
+            <div className="text-xl font-semibold mt-1 tabular-nums">{k.value}</div>
           </Card>
         ))}
       </div>
