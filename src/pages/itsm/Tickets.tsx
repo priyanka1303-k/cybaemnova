@@ -190,12 +190,12 @@ const Tickets: React.FC = () => {
 };
 
 const StatCard: React.FC<{ label: string; value: number; icon: React.ReactNode; className?: string }> = ({ label, value, icon, className = '' }) => (
-  <Card className={`p-3 ${className}`}>
+  <Card className={`p-4 rounded-md ${className}`}>
     <div className="flex items-center justify-between">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      {icon}
+      <span className="text-xs text-muted-foreground uppercase tracking-wide">{label}</span>
+      <span className="text-muted-foreground">{icon}</span>
     </div>
-    <div className="text-2xl font-bold mt-1">{value}</div>
+    <div className="text-xl font-semibold mt-1 tabular-nums">{value}</div>
   </Card>
 );
 
