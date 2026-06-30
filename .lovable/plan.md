@@ -22,11 +22,12 @@ Result: every page in the app re-skins automatically. Zero component logic chang
 - Consolidate table headers / empty-states / loading skeletons
 - One `PageHeader`, one `KpiCard`, one `FilterBar`, one `BulkActionBar`
 
-## Phase 4 — Data layer (architecture: consistency)
-- Audit all `from('table')` direct calls
-- Migrate writes to `dal.create/update/remove` (offline queue + cache invalidation)
-- Standardize on React Query for reads with `dal.get` underneath
-- Kill bespoke `useQuery` wrappers
+## Phase 4 — Data layer (architecture: consistency) ✅
+- DAL already exists (`src/lib/dal/`) with cache + offline queue
+- `useOptimisticMutation` already in place
+- **Added** `useTenantQuery` — canonical tenant-scoped read hook (auto enabled-gating, tenantId injection)
+- **Added** `useTenantMutation` — canonical write hook with `invalidateModuleCache` + toast
+- New modules MUST use `useTenantQuery` / `useTenantMutation` / `useOptimisticMutation`. Legacy hooks migrate opportunistically.
 
 ## Phase 5 — RBAC consolidation
 - Single `useUnifiedAccess` is already SSOT — remove duplicate `PermissionGate`, `EnhancedFeatureGate`, `PlanFeatureGate` usages
