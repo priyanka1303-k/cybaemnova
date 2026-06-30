@@ -277,7 +277,11 @@
      STAT CARDS
      ======================== */
   .stat-card {
-    @apply bg-card border border-border rounded-md p-4 transition-colors duration-150 hover:border-foreground/20;
+    @apply bg-card border border-border rounded-xl p-4 transition-shadow duration-150;
+    box-shadow: 0 1px 2px 0 hsl(240 10% 4% / 0.04);
+  }
+  .stat-card:hover {
+    box-shadow: 0 4px 12px -2px hsl(240 10% 4% / 0.08);
   }
 
   .stat-value {
@@ -308,21 +312,19 @@
      SIDEBAR
      ======================== */
   .sidebar-link {
-    @apply relative flex items-center gap-2.5 px-3 py-1.5 rounded-md text-sidebar-foreground/65 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 transition-colors duration-100 text-[13px] font-medium;
+    @apply relative flex items-center gap-2.5 px-3 py-2 rounded-lg text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors duration-100 text-[13px] font-medium;
   }
 
   .sidebar-link-active {
-    @apply bg-sidebar-accent/70 text-sidebar-foreground font-semibold;
+    @apply text-primary-foreground font-semibold shadow-sm;
+    background: hsl(var(--sidebar-primary));
   }
-  .sidebar-link-active::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 6px;
-    bottom: 6px;
-    width: 2px;
-    border-radius: 2px;
-    background: var(--ws-current, hsl(var(--sidebar-primary)));
+  .sidebar-link-active:hover {
+    background: hsl(var(--sidebar-primary));
+    @apply text-primary-foreground;
+  }
+  .sidebar-link-active svg {
+    color: hsl(var(--primary-foreground));
   }
 
   .sidebar-group-trigger {
