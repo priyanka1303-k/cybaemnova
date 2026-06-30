@@ -149,21 +149,21 @@ interface DetailWidgetProps {
 const DetailWidget: React.FC<DetailWidgetProps> = ({ title, icon: WIcon, children, span = 'half', path }) => {
   const navigate = useNavigate();
   return (
-    <Card className={cn('border-border/50', span === 'full' ? 'col-span-full' : 'col-span-1')}>
-      <CardHeader className="py-2.5 px-3.5 pb-0">
-        <CardTitle className="text-xs font-medium text-muted-foreground flex items-center justify-between">
-          <span className="flex items-center gap-1.5">
-            <WIcon className="h-3.5 w-3.5" />
+    <Card className={cn('rounded-xl border-border/60 shadow-[0_1px_2px_0_hsl(240_10%_4%/0.04)]', span === 'full' ? 'col-span-full' : 'col-span-1')}>
+      <CardHeader className="py-3 px-4 pb-0">
+        <CardTitle className="text-[13px] font-semibold tracking-tight flex items-center justify-between">
+          <span className="flex items-center gap-2 text-foreground">
+            <WIcon className="h-4 w-4 text-muted-foreground" />
             {title}
           </span>
           {path && (
-            <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => navigate(path)}>
-              <ExternalLink className="h-3 w-3" />
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => navigate(path)}>
+              <ExternalLink className="h-3.5 w-3.5" />
             </Button>
           )}
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-3.5 pb-3.5 pt-2">
+      <CardContent className="px-4 pb-4 pt-3">
         {children}
       </CardContent>
     </Card>
