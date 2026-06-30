@@ -277,9 +277,9 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
               {/* Profile Menu */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="rounded-lg gap-2 px-2 hover:bg-muted/60">
+                  <Button variant="ghost" size="sm" className="rounded-md gap-2 px-2 hover:bg-muted/60">
                     <Avatar className="h-7 w-7">
-                      <AvatarFallback className="text-[10px] font-semibold bg-gradient-to-br from-primary to-accent text-white">
+                      <AvatarFallback className="text-[10px] font-semibold bg-primary text-primary-foreground">
                         {getInitials()}
                       </AvatarFallback>
                     </Avatar>
