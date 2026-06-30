@@ -67,16 +67,16 @@ const AppraisalCycles: React.FC = () => {
   return (
     <MainLayout allowedRoles={['admin', 'tenant_admin', 'founder', 'super_admin', 'hr_executive', 'auditor']}>
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-end justify-between border-b border-border pb-4">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
+            <h1 className="text-[22px] font-semibold tracking-tight flex items-center gap-2">
               Performance Appraisals
-              {access.isReadOnly && <Badge variant="outline" className="gap-1"><Lock className="h-3 w-3" /> Read-only (Auditor)</Badge>}
+              {access.isReadOnly && <Badge variant="outline" className="gap-1"><Lock className="h-3 w-3" /> Read-only</Badge>}
             </h1>
-            <p className="text-sm text-muted-foreground">Run appraisal cycles, monitor progress and approve performance reviews.</p>
+            <p className="text-[13px] text-muted-foreground mt-0.5">Run appraisal cycles, monitor progress and approve performance reviews.</p>
           </div>
           {access.can('create_cycle') && (
-            <CycleDialog trigger={<Button><Plus className="h-4 w-4 mr-1" /> New Cycle</Button>} />
+            <CycleDialog trigger={<Button size="sm"><Plus className="h-4 w-4 mr-1" /> New Cycle</Button>} />
           )}
         </div>
 
