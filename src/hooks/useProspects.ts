@@ -120,7 +120,7 @@ export interface ProspectCallHistory {
 }
 
 export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
-  not_called: 'New Prospect',
+  not_called: 'New Lead',
   call_attempted: 'Contact Attempted',
   connected: 'Connected',
   contacted: 'Contacted',
@@ -128,7 +128,7 @@ export const PROSPECT_STATUS_LABELS: Record<ProspectStatus, string> = {
   interested: 'Interested',
   not_interested: 'Not Interested',
   callback_scheduled: 'Callback Scheduled',
-  converted_to_lead: 'Converted to Lead',
+  converted_to_lead: 'Converted to Prospect',
   do_not_call: 'Do Not Call',
   mail_sent: 'Mail Sent',
   follow_up_required: 'Follow-up Scheduled',
@@ -443,7 +443,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
           .maybeSingle();
 
         if (existing) {
-          throw new Error('Prospect with this mobile number already exists in this list');
+          throw new Error('Lead with this mobile number already exists in this list');
         }
       }
 
@@ -491,13 +491,13 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       queryClient.invalidateQueries({ queryKey: ['prospect-dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['prospect-hub-dashboard'] });
-      toast({ title: 'Prospect added successfully' });
+      toast({ title: 'Lead added successfully' });
 
       // Notify stakeholders
       notifyProspectStakeholders(
         'prospect_added',
-        'New Prospect Added',
-        `Prospect "${data.business_name}" has been added.`,
+        'New Lead Added',
+        `Lead "${data.business_name}" has been added.`,
         data.id,
         data.created_by_user_id,
         data.assigned_to,
@@ -515,7 +515,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       });
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to add prospect', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to add lead', description: error.message, variant: 'destructive' });
     },
   });
 
@@ -539,20 +539,20 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       queryClient.invalidateQueries({ queryKey: ['prospect-dashboard'] });
       queryClient.invalidateQueries({ queryKey: ['prospect-hub-dashboard'] });
-      toast({ title: 'Prospect updated successfully' });
+      toast({ title: 'Lead updated successfully' });
 
       // Notify stakeholders on update (status change, assign/unassign, etc.)
       notifyProspectStakeholders(
         'prospect_updated',
-        'Prospect Updated',
-        `Prospect "${data.business_name}" has been updated.`,
+        'Lead Updated',
+        `Lead "${data.business_name}" has been updated.`,
         data.id,
         data.created_by_user_id,
         data.assigned_to,
       );
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to update prospect', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to update lead', description: error.message, variant: 'destructive' });
     },
   });
 
@@ -585,10 +585,10 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
-      toast({ title: `${data.length} prospects imported successfully` });
+      toast({ title: `${data.length} leads imported successfully` });
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to import prospects', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to import leads', description: error.message, variant: 'destructive' });
     },
   });
 
@@ -609,7 +609,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
       queryClient.invalidateQueries({ queryKey: ['leads'] });
-      toast({ title: 'Prospect converted to lead successfully' });
+      toast({ title: 'Lead converted to prospect successfully' });
 
       // Find the prospect from cache to get details
       const cachedProspects = queryClient.getQueryData<Prospect[]>(['prospects']) || [];
@@ -617,8 +617,8 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       if (prospect) {
         notifyProspectStakeholders(
           'prospect_converted',
-          'Prospect Converted to Lead',
-          `Prospect "${prospect.business_name}" has been converted to a lead.`,
+          'Lead Converted to Prospect',
+          `Lead "${prospect.business_name}" has been converted to a prospect.`,
           prospectId,
           prospect.created_by_user_id,
           prospect.assigned_to,
@@ -626,7 +626,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       }
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to convert prospect', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to convert lead', description: error.message, variant: 'destructive' });
     },
   });
 

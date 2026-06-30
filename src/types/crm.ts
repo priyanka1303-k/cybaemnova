@@ -205,7 +205,7 @@ export const CLIENT_CATEGORY_LABELS: Record<ClientCategory, string> = {
 };
 
 export const CALL_STATUS_LABELS: Record<CallStatus, string> = {
-  new: 'New Lead',
+  new: 'New Prospect',
   not_connected: 'Not Connected',
   contacted: 'Contacted',
   interested: 'Interested',

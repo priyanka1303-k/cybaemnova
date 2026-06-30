@@ -49,8 +49,8 @@ const navGroups: NavGroup[] = [
     icon: Crosshair,
     section: 'sales',
     items: [
-      { path: '/prospect-intelligence', label: 'Prospects', icon: Crosshair, moduleKey: 'calling_tracker' },
-      { path: '/leads', label: 'Leads', icon: Users, moduleKey: 'leads' },
+      { path: '/prospect-intelligence', label: 'Leads', icon: Crosshair, moduleKey: 'calling_tracker' },
+      { path: '/leads', label: 'Prospects', icon: Users, moduleKey: 'leads' },
       { path: '/closures', label: 'Deals', icon: Handshake, moduleKey: 'deals' },
       { path: '/clients', label: 'Clients', icon: UserCircle, moduleKey: 'clients' },
       { path: '/contacts', label: 'Relationship Hub (contacts)', icon: Contact, moduleKey: 'clients' },
@@ -450,6 +450,7 @@ const Sidebar: React.FC = () => {
       'Intelligence': 'Intelligence',
       'Administration': 'Administration',
       'Prospects Hub': t('sidebar.prospectsHub'),
+      'Prospects': 'Prospects',
       'Calling Tracker': t('sidebar.callingTracker'),
       'Leads': t('sidebar.leads'),
       'Deals': t('sidebar.deals'),
