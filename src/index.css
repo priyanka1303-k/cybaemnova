@@ -277,7 +277,11 @@
      STAT CARDS
      ======================== */
   .stat-card {
-    @apply bg-card border border-border rounded-md p-4 transition-colors duration-150 hover:border-foreground/20;
+    @apply bg-card border border-border rounded-xl p-4 transition-shadow duration-150;
+    box-shadow: 0 1px 2px 0 hsl(240 10% 4% / 0.04);
+  }
+  .stat-card:hover {
+    box-shadow: 0 4px 12px -2px hsl(240 10% 4% / 0.08);
   }
 
   .stat-value {
