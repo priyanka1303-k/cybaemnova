@@ -576,7 +576,7 @@ const Leads: React.FC = () => {
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
       ) : (
-        <div className="bg-card border rounded-lg overflow-hidden">
+        <div className="bg-card border border-border rounded-md overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
