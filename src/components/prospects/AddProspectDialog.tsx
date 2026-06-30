@@ -106,7 +106,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Add Prospect</DialogTitle>
+          <DialogTitle>Add Lead</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -280,9 +280,9 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Prospect Description</FormLabel>
+                  <FormLabel>Lead Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Detailed description about the prospect, their needs, pain points..." rows={3} {...field} />
+                    <Textarea placeholder="Detailed description about the lead, their needs, pain points..." rows={3} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -308,7 +308,7 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
                 Cancel
               </Button>
               <Button type="submit" disabled={createProspect.isPending}>
-                {createProspect.isPending ? 'Adding...' : 'Add Prospect'}
+                {createProspect.isPending ? 'Adding...' : 'Add Lead'}
               </Button>
             </div>
           </form>

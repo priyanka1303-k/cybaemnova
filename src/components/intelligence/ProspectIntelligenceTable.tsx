@@ -196,7 +196,7 @@ const DeleteConfirmDialog: React.FC<DeleteConfirmDialogProps> = ({ prospect, onC
   <AlertDialog open={!!prospect} onOpenChange={open => !open && onCancel()}>
     <AlertDialogContent>
       <AlertDialogHeader>
-        <AlertDialogTitle>Delete Prospect Permanently?</AlertDialogTitle>
+        <AlertDialogTitle>Delete Lead Permanently?</AlertDialogTitle>
         <AlertDialogDescription>
           This will permanently delete <strong>{prospect?.company_name}</strong> and all associated signals.
           This action <strong>cannot be undone</strong>.
@@ -244,9 +244,9 @@ const ProspectIntelligenceTable: React.FC<ProspectIntelligenceTableProps> = ({ f
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-16">
           <Building2 className="w-12 h-12 text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold mb-2">No Prospects Found</h3>
+          <h3 className="text-lg font-semibold mb-2">No Leads Found</h3>
           <p className="text-muted-foreground text-sm text-center max-w-md">
-            Run Auto Discovery to populate the intelligence engine with real, signal-based B2B prospects.
+            Run Auto Discovery to populate the intelligence engine with real, signal-based B2B leads.
           </p>
         </CardContent>
       </Card>

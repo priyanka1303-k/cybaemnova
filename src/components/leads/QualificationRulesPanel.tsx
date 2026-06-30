@@ -78,7 +78,7 @@ const QualificationRulesPanel: React.FC = () => {
                   </div>
                 </div>
                 <div>
-                  <Label className="text-xs">Score Threshold (lead score ≥ this → auto-promote)</Label>
+                  <Label className="text-xs">Score Threshold (prospect score ≥ this → auto-promote)</Label>
                   <Input type="number" value={form.score_threshold} onChange={e => setForm(f => ({ ...f, score_threshold: parseInt(e.target.value) || 0 }))} className="h-8 text-xs" />
                 </div>
                 <div>
@@ -108,7 +108,7 @@ const QualificationRulesPanel: React.FC = () => {
         {rulesLoading ? (
           <p className="text-xs text-muted-foreground text-center py-4">Loading rules...</p>
         ) : rules.length === 0 ? (
-          <p className="text-xs text-muted-foreground text-center py-4">No qualification rules configured. Add one to auto-promote leads based on score.</p>
+          <p className="text-xs text-muted-foreground text-center py-4">No qualification rules configured. Add one to auto-promote prospects based on score.</p>
         ) : (
           rules.map(rule => (
             <div key={rule.id} className="flex items-center gap-3 p-2.5 rounded-md border border-border/60 bg-card">

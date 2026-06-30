@@ -101,9 +101,9 @@ const ProspectList: React.FC = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Prospect List</h1>
+            <h1 className="text-2xl font-bold text-foreground">Lead List</h1>
             <p className="text-sm text-muted-foreground">
-              {!isManagerRole ? 'Your assigned prospects' : 'Manage and track all prospects'}
+              {!isManagerRole ? 'Your assigned leads' : 'Manage and track all leads'}
               {total > 0 && <span className="ml-1">· {total.toLocaleString()} total</span>}
             </p>
           </div>
@@ -123,7 +123,7 @@ const ProspectList: React.FC = () => {
               className="gap-1.5"
             >
               <Linkedin className="w-4 h-4" />
-              {viewMode === 'linkedin' ? 'Prospect List' : 'LinkedIn Intel'}
+              {viewMode === 'linkedin' ? 'Lead List' : 'LinkedIn Intel'}
             </Button>
             {viewMode === 'prospects' && (isAdmin || isLeadGenerator) && (
               <>
@@ -135,7 +135,7 @@ const ProspectList: React.FC = () => {
                 )}
                 <Button onClick={() => setShowAddProspect(true)}>
                   <Plus className="w-4 h-4 mr-2" />
-                  Add Prospect
+                  Add Lead
                 </Button>
               </>
             )}
@@ -155,7 +155,7 @@ const ProspectList: React.FC = () => {
                   <Users className="w-5 h-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Total Prospects</p>
+                  <p className="text-sm text-muted-foreground">Total Leads</p>
                   <p className="text-2xl font-bold">{total.toLocaleString()}</p>
                 </div>
               </div>
@@ -181,7 +181,7 @@ const ProspectList: React.FC = () => {
                   <CheckCircle className="w-5 h-5 text-green-500" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Converted to Leads</p>
+                  <p className="text-sm text-muted-foreground">Converted to Prospects</p>
                   <p className="text-2xl font-bold">—</p>
                 </div>
               </div>
@@ -194,7 +194,7 @@ const ProspectList: React.FC = () => {
           options={[
             { value: 'active', label: 'Active' },
             { value: 'all', label: 'All' },
-            { value: 'not_called', label: 'New Prospect' },
+            { value: 'not_called', label: 'New Lead' },
             { value: 'call_attempted', label: 'Contact Attempted' },
             { value: 'mail_sent', label: 'Mail Sent' },
             { value: 'follow_up', label: 'Follow-up Scheduled' },
@@ -204,7 +204,7 @@ const ProspectList: React.FC = () => {
             { value: 'nurturing', label: 'Nurturing' },
             { value: 'proposal_sent', label: 'Proposal Sent' },
             { value: 'not_interested', label: 'Not Interested' },
-            { value: 'converted_to_lead', label: 'Converted to Lead' },
+            { value: 'converted_to_lead', label: 'Converted to Prospect' },
           ]}
           value={filters.statusTab}
           onChange={(v) => updateFilter('statusTab', v)}
@@ -314,14 +314,14 @@ const ProspectList: React.FC = () => {
               <div className="flex items-center gap-2 flex-wrap">
                 <Filter className="w-3.5 h-3.5 text-muted-foreground" />
                 <span className="text-xs text-muted-foreground">
-                  Showing {total.toLocaleString()} matching prospects
+                  Showing {total.toLocaleString()} matching leads
                 </span>
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Prospects Table */}
+        {/* Leads Table */}
         <ProspectTable 
           prospects={prospects} 
           isLoading={isLoading}

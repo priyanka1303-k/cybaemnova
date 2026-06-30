@@ -18,7 +18,7 @@ const LeadFunnelPage: React.FC = () => {
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-lg font-bold text-foreground">Lead Funnel</h1>
+            <h1 className="text-lg font-bold text-foreground">Prospect Funnel</h1>
             <p className="text-xs text-muted-foreground">Unified view across Marketing &amp; Sales pipelines</p>
           </div>
         </div>

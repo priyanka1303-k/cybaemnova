@@ -217,7 +217,7 @@ export default function ConvertToLeadDialog({
         
         toast({
           title: 'Conversion Successful',
-          description: 'Prospect has been converted to a lead',
+          description: 'Lead has been converted to a prospect',
         });
         
         if (onSuccess && result.lead_id) {
@@ -268,7 +268,7 @@ export default function ConvertToLeadDialog({
             <div>
               <p className="text-lg font-medium">{formData.business_name}</p>
               <p className="text-sm text-muted-foreground">
-                has been converted to a Lead
+                has been converted to a Prospect
               </p>
             </div>
             <div className="flex items-center justify-center gap-2 text-sm">
@@ -285,7 +285,7 @@ export default function ConvertToLeadDialog({
               navigate('/leads');
             }}>
               <ArrowRight className="h-4 w-4 mr-2" />
-              Go to Leads
+              Go to Prospects
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -299,10 +299,10 @@ export default function ConvertToLeadDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ArrowRight className="h-5 w-5" />
-            Convert Prospect to Lead
+            Convert Lead to Prospect
           </DialogTitle>
           <DialogDescription>
-            Review and edit the information before converting this AI Prospect into a Lead.
+            Review and edit the information before converting this AI Lead into a Prospect.
           </DialogDescription>
         </DialogHeader>
 
@@ -311,7 +311,7 @@ export default function ConvertToLeadDialog({
             {/* Prospect Summary Card */}
             <div className="rounded-lg border bg-muted/50 p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Source Prospect</span>
+                <span className="text-sm font-medium">Source Lead</span>
                 <div className="flex gap-2">
                   <Badge variant={prospect.lead_classification === 'hot' ? 'destructive' : 'secondary'}>
                     {prospect.lead_classification?.toUpperCase() || 'UNKNOWN'}

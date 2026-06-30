@@ -184,7 +184,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Lead #{lead?.lead_number}</DialogTitle>
+          <DialogTitle>Edit Prospect #{lead?.lead_number}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -278,7 +278,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                 name="lead_source"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Lead Source *</FormLabel>
+                    <FormLabel>Prospect Source *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -327,7 +327,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                 name="call_status"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Lead Status *</FormLabel>
+                    <FormLabel>Prospect Status *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>

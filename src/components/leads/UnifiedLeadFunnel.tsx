@@ -78,7 +78,7 @@ const UnifiedLeadFunnel: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
         <Card className="border-border/60">
           <CardContent className="p-3">
-            <p className="text-[10px] font-medium text-muted-foreground uppercase">Total Leads</p>
+            <p className="text-[10px] font-medium text-muted-foreground uppercase">Total Prospects</p>
             <p className="text-xl font-bold">{funnelMetrics.total}</p>
           </CardContent>
         </Card>
@@ -117,7 +117,7 @@ const UnifiedLeadFunnel: React.FC = () => {
       <Tabs defaultValue="funnel" className="space-y-3">
         <TabsList>
           <TabsTrigger value="funnel" className="text-xs"><TrendingUp className="h-3 w-3 mr-1" />Funnel</TabsTrigger>
-          <TabsTrigger value="list" className="text-xs"><Users className="h-3 w-3 mr-1" />All Leads</TabsTrigger>
+          <TabsTrigger value="list" className="text-xs"><Users className="h-3 w-3 mr-1" />All Prospects</TabsTrigger>
           <TabsTrigger value="sources" className="text-xs"><Target className="h-3 w-3 mr-1" />Sources</TabsTrigger>
         </TabsList>
 
@@ -125,7 +125,7 @@ const UnifiedLeadFunnel: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Funnel visualization */}
             <Card className="border-border/60">
-              <CardHeader className="pb-2"><CardTitle className="text-sm">Lead Conversion Funnel</CardTitle></CardHeader>
+              <CardHeader className="pb-2"><CardTitle className="text-sm">Prospect Conversion Funnel</CardTitle></CardHeader>
               <CardContent>
                 <div className="space-y-2">
                   {funnelData.map((stage, i) => {
@@ -181,7 +181,7 @@ const UnifiedLeadFunnel: React.FC = () => {
           <div className="flex flex-wrap gap-2 mb-3">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-              <Input placeholder="Search leads..." value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-8 text-xs" />
+              <Input placeholder="Search prospects..." value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-8 text-xs" />
             </div>
             <Select value={stageFilter} onValueChange={setStageFilter}>
               <SelectTrigger className="w-[130px] h-8 text-xs"><SelectValue placeholder="Stage" /></SelectTrigger>
@@ -216,7 +216,7 @@ const UnifiedLeadFunnel: React.FC = () => {
                 </TableHeader>
                 <TableBody>
                   {filtered.length === 0 ? (
-                    <TableRow><TableCell colSpan={7} className="text-center text-xs text-muted-foreground py-8">No leads found</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={7} className="text-center text-xs text-muted-foreground py-8">No prospects found</TableCell></TableRow>
                   ) : filtered.slice(0, 100).map(lead => (
                     <TableRow key={lead.id}>
                       <TableCell className="text-xs font-medium">{lead.name}</TableCell>
@@ -246,7 +246,7 @@ const UnifiedLeadFunnel: React.FC = () => {
             </div>
             {filtered.length > 100 && (
               <div className="p-2 text-center text-xs text-muted-foreground border-t">
-                Showing 100 of {filtered.length} leads
+                Showing 100 of {filtered.length} prospects
               </div>
             )}
           </Card>
@@ -254,7 +254,7 @@ const UnifiedLeadFunnel: React.FC = () => {
 
         <TabsContent value="sources">
           <Card className="border-border/60">
-            <CardHeader className="pb-2"><CardTitle className="text-sm">Leads by Source</CardTitle></CardHeader>
+            <CardHeader className="pb-2"><CardTitle className="text-sm">Prospects by Source</CardTitle></CardHeader>
             <CardContent>
               {sourceData.length > 0 ? (
                 <ResponsiveContainer width="100%" height={300}>

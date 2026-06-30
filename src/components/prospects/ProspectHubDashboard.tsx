@@ -224,7 +224,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
     const convertedCount = prospects.filter(isConverted).length;
 
     const stages = [
-      { key: 'total',      label: 'All Prospects', count: total,             bucket: 'new' as LeadBucket,        color: 'hsl(220, 9%, 60%)' },
+      { key: 'total',      label: 'All Leads', count: total,             bucket: 'new' as LeadBucket,        color: 'hsl(220, 9%, 60%)' },
       { key: 'contacted',  label: 'Contacted',     count: reachedContacted,  bucket: 'contacted' as LeadBucket,  color: 'hsl(217, 91%, 60%)' },
       { key: 'interested', label: 'Interested',    count: reachedInterested, bucket: 'interested' as LeadBucket, color: 'hsl(38, 92%, 55%)' },
       { key: 'qualified',  label: 'Qualified',     count: reachedQualified,  bucket: 'qualified' as LeadBucket,  color: 'hsl(142, 71%, 45%)' },
@@ -346,7 +346,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
 
   // KPI cards
   const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string; sparkKey: string; isTotal?: boolean }[] = [
-    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥', sparkKey: 'total', isTotal: true },
+    { bucket: 'new', label: 'Total Leads', value: total, prev: prevTotal, icon: '👥', sparkKey: 'total', isTotal: true },
     { bucket: 'new', label: 'New', value: counts.new, prev: prevCounts.new, icon: '🆕', sparkKey: 'new' },
     { bucket: 'contacted', label: 'Contacted', value: counts.contacted, prev: prevCounts.contacted, icon: '📞', sparkKey: 'contacted' },
     { bucket: 'qualified', label: 'Qualified', value: counts.qualified, prev: prevCounts.qualified, icon: '✅', sparkKey: 'qualified' },
@@ -488,7 +488,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
             <SelectTrigger className="w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="my">My Prospects</SelectItem>
-              <SelectItem value="all">All Prospects</SelectItem>
+              <SelectItem value="all">All Leads</SelectItem>
             </SelectContent>
           </Select>
         )}
