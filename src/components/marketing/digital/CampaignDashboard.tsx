@@ -23,64 +23,32 @@ const CampaignDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-foreground">Marketing Dashboard</h2>
+        <h2 className="text-[22px] font-semibold text-foreground tracking-tight">Marketing Dashboard</h2>
         <p className="text-sm text-muted-foreground">Overview of your digital marketing performance</p>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-md bg-green-100 dark:bg-green-900/30">
-                <CheckCircle className="w-5 h-5 text-green-600" />
+        {[
+          { label: 'Posts Published', value: publishedPosts.length, Icon: CheckCircle, tint: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-300' },
+          { label: 'Scheduled', value: scheduledPosts.length, Icon: Clock, tint: 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-300' },
+          { label: 'Drafts', value: draftPosts.length, Icon: FileText, tint: 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-300' },
+          { label: 'Active Campaigns', value: activeCampaigns.length, Icon: BarChart3, tint: 'bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-300' },
+        ].map(({ label, value, Icon, tint }) => (
+          <Card key={label} className="border-border/60 rounded-xl shadow-[0_1px_2px_0_hsl(240_10%_4%/0.04)]">
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+                  <p className="text-[22px] font-semibold tabular-nums mt-1 tracking-tight">{value}</p>
+                </div>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${tint}`}>
+                  <Icon className="h-[18px] w-[18px]" />
+                </div>
               </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">{publishedPosts.length}</p>
-                <p className="text-xs text-muted-foreground">Posts Published</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-md bg-blue-100 dark:bg-blue-900/30">
-                <Clock className="w-5 h-5 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">{scheduledPosts.length}</p>
-                <p className="text-xs text-muted-foreground">Scheduled</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-md bg-amber-100 dark:bg-amber-900/30">
-                <FileText className="w-5 h-5 text-amber-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">{draftPosts.length}</p>
-                <p className="text-xs text-muted-foreground">Drafts</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-md bg-purple-100 dark:bg-purple-900/30">
-                <BarChart3 className="w-5 h-5 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">{activeCampaigns.length}</p>
-                <p className="text-xs text-muted-foreground">Active Campaigns</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {/* Platform Breakdown */}
