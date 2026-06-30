@@ -12,11 +12,12 @@ import {
   DEFAULT_NAV_BY_ROLE as defaultNavByRole,
 } from '@/lib/rbac/routeAccess';
 
-
+interface ProtectedRouteProps {
   children: React.ReactNode;
   path: string;
   requiredRoles?: string[];
 }
+
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, requiredRoles }) => {
   const { user, role, roles: authRoles, loading } = useAuth();
