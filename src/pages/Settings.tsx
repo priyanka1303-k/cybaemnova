@@ -185,7 +185,7 @@ const Settings = () => {
     <MainLayout allowedRoles={['admin']}>
       <div className="flex flex-col h-[calc(100vh-4rem)]">
         {/* Header */}
-        <div className="px-6 py-4 border-b bg-card/50 shrink-0">
+        <div className="px-6 py-4 border-b bg-background shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
@@ -198,7 +198,7 @@ const Settings = () => {
                   </React.Fragment>
                 ))}
               </div>
-              <h1 className="text-2xl font-bold text-foreground">Settings</h1>
+              <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Settings</h1>
               <p className="text-sm text-muted-foreground">
                 Centralized administration and configuration hub
               </p>
