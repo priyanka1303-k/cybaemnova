@@ -5,4 +5,4 @@
 export { default as PageHeader } from './PageHeader';
 export { default as StatCard } from '@/components/common/StatCard';
 export { EmptyState } from '@/components/common/EmptyState';
-export { StatusBadge } from '@/components/common/StatusBadge';
+export { default as StatusBadge } from '@/components/common/StatusBadge';
