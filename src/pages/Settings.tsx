@@ -41,7 +41,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Organization',
     description: 'Company profile, branches & branding',
     icon: Building2,
-    color: 'text-blue-500',
+    color: 'text-muted-foreground',
     component: OrganizationSection,
     keywords: ['company', 'profile', 'branch', 'location', 'gst', 'tax', 'branding', 'logo', 'theme'],
   },
@@ -50,7 +50,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Users & Access',
     description: 'Users, roles, departments & teams',
     icon: Users,
-    color: 'text-violet-500',
+    color: 'text-muted-foreground',
     component: UsersAccessSection,
     keywords: ['users', 'roles', 'permissions', 'rbac', 'departments', 'teams', 'access'],
   },
@@ -59,7 +59,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'System Configuration',
     description: 'Theme, custom fields & formats',
     icon: Settings2,
-    color: 'text-orange-500',
+    color: 'text-muted-foreground',
     component: SystemConfigSection,
     keywords: ['appearance', 'theme', 'custom fields', 'numbering', 'date', 'time', 'format'],
   },
@@ -68,7 +68,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Integrations',
     description: 'Email, telephony, LinkedIn & APIs',
     icon: Plug,
-    color: 'text-green-500',
+    color: 'text-muted-foreground',
     component: IntegrationsSection,
     keywords: ['email', 'oauth', 'gmail', 'outlook', 'telephony', 'calling', 'linkedin', 'chrome', 'extension', 'api', 'webhook'],
   },
@@ -77,7 +77,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Email & Notifications',
     description: 'Templates, signatures & notification rules',
     icon: Mail,
-    color: 'text-pink-500',
+    color: 'text-muted-foreground',
     component: EmailNotificationsSection,
     keywords: ['email', 'template', 'signature', 'branding', 'notification', 'smtp', 'welcome'],
   },
@@ -86,7 +86,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Automation & AI',
     description: 'Workflows, AI config & lead scoring',
     icon: Brain,
-    color: 'text-purple-500',
+    color: 'text-muted-foreground',
     component: AutomationAISection,
     keywords: ['automation', 'workflow', 'ai', 'suggestions', 'lead scoring', 'discovery', 'credits'],
   },
@@ -95,7 +95,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Business Modules',
     description: 'Sales, HR, Procurement & IT Ops config',
     icon: Briefcase,
-    color: 'text-amber-500',
+    color: 'text-muted-foreground',
     component: BusinessModulesSection,
     keywords: ['sales', 'pipeline', 'hr', 'recruitment', 'procurement', 'purchase', 'it', 'operations', 'services', 'industries', 'quotations', 'incentives'],
   },
@@ -104,7 +104,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Data & Analytics',
     description: 'Import, export, backup & reports',
     icon: BarChart3,
-    color: 'text-cyan-500',
+    color: 'text-muted-foreground',
     component: DataAnalyticsSection,
     keywords: ['data', 'import', 'export', 'backup', 'analytics', 'reports', 'search', 'deleted', 'recovery'],
   },
@@ -113,7 +113,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Security',
     description: 'Sessions, IP control & compliance',
     icon: Shield,
-    color: 'text-red-500',
+    color: 'text-muted-foreground',
     component: SecuritySection,
     keywords: ['security', 'password', '2fa', 'session', 'ip', 'compliance', 'audit'],
   },
@@ -122,7 +122,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Audit & Logs',
     description: 'Activity logs & system events',
     icon: ScrollText,
-    color: 'text-slate-500',
+    color: 'text-muted-foreground',
     component: AuditLogsSection,
     keywords: ['audit', 'logs', 'activity', 'actions', 'system', 'events'],
   },
@@ -131,7 +131,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Billing & Subscription',
     description: 'Plans, usage, add-ons & payments',
     icon: CreditCard,
-    color: 'text-emerald-500',
+    color: 'text-muted-foreground',
     component: BillingSection,
     keywords: ['billing', 'subscription', 'plan', 'usage', 'addon', 'payment', 'invoice'],
   },
@@ -140,7 +140,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Support',
     description: 'Help, tickets & system status',
     icon: HelpCircle,
-    color: 'text-sky-500',
+    color: 'text-muted-foreground',
     component: SupportSection,
     keywords: ['support', 'help', 'tickets', 'status', 'helpdesk'],
   },
@@ -149,7 +149,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     label: 'Maintenance',
     description: 'Rebuild, cache & system health',
     icon: Wrench,
-    color: 'text-teal-500',
+    color: 'text-muted-foreground',
     component: MaintenanceSection,
     keywords: ['maintenance', 'rebuild', 'cache', 'deploy', 'pull', 'health', 'system'],
   },
@@ -185,7 +185,7 @@ const Settings = () => {
     <MainLayout allowedRoles={['admin']}>
       <div className="flex flex-col h-[calc(100vh-4rem)]">
         {/* Header */}
-        <div className="px-6 py-4 border-b bg-card/50 shrink-0">
+        <div className="px-6 py-4 border-b bg-background shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
@@ -198,7 +198,7 @@ const Settings = () => {
                   </React.Fragment>
                 ))}
               </div>
-              <h1 className="text-2xl font-bold text-foreground">Settings</h1>
+              <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Settings</h1>
               <p className="text-sm text-muted-foreground">
                 Centralized administration and configuration hub
               </p>
