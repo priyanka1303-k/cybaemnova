@@ -277,15 +277,15 @@
      STAT CARDS
      ======================== */
   .stat-card {
-    @apply bg-card border border-border/50 rounded-xl p-4 shadow-[var(--shadow-xs)] hover:shadow-[var(--shadow-sm)] transition-all duration-200 ease-out;
+    @apply bg-card border border-border rounded-md p-4 transition-colors duration-150 hover:border-foreground/20;
   }
 
   .stat-value {
-    @apply text-2xl font-bold text-foreground tracking-tight;
+    @apply text-[22px] font-semibold text-foreground tracking-tight tabular-nums;
   }
 
   .stat-label {
-    @apply text-xs font-medium text-muted-foreground uppercase tracking-wider;
+    @apply text-[11px] font-medium text-muted-foreground tracking-wide;
   }
 
   .dashboard-compact .stat-card {
