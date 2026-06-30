@@ -20,11 +20,10 @@ Deno.serve(async (req) => {
       { global: { headers: { Authorization: auth } } },
     );
 
-    const token = auth.replace("Bearer ", "");
-    const { data: claimsRes, error: userErr } = await supabase.auth.getClaims(token);
-    if (userErr || !claimsRes?.claims?.sub) return json({ error: "unauthorized" }, 401);
+    const { data: userData, error: userErr } = await supabase.auth.getUser();
+    if (userErr || !userData?.user?.id) return json({ error: "unauthorized" }, 401);
 
-    const userId = claimsRes.claims.sub;
+    const userId = userData.user.id;
 
     // Use service role to bypass RLS for joined lookup (still scoped by user_id)
     const admin = createClient(
