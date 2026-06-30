@@ -189,20 +189,20 @@ const Projects = () => {
   };
 
   const statCards = [
-    { label: 'Total Projects', value: projectStats.total, icon: FolderKanban, color: 'text-foreground', bg: 'bg-muted/50' },
-    { label: 'Active', value: projectStats.active, icon: TrendingUp, color: 'text-primary', bg: 'bg-primary/5' },
-    { label: 'On Hold', value: projectStats.onHold, icon: Pause, color: 'text-yellow-600 dark:text-yellow-400', bg: 'bg-yellow-500/5' },
-    { label: 'Completed', value: projectStats.completed, icon: CheckCircle2, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-500/5' },
+    { label: 'Total Projects', value: projectStats.total, icon: FolderKanban },
+    { label: 'Active', value: projectStats.active, icon: TrendingUp },
+    { label: 'On Hold', value: projectStats.onHold, icon: Pause },
+    { label: 'Completed', value: projectStats.completed, icon: CheckCircle2 },
   ];
 
   return (
     <MainLayout>
       <div className="space-y-5">
         {/* Header */}
-        <div className="flex justify-between items-start">
+        <div className="flex justify-between items-start pb-4 border-b border-border">
           <div>
-            <h1 className="page-header">Projects</h1>
-            <p className="page-subtitle">Manage projects, delivery, and resource allocation</p>
+            <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Projects</h1>
+            <p className="text-sm text-muted-foreground mt-0.5">Manage projects, delivery, and resource allocation</p>
           </div>
           <div className="flex items-center gap-2">
             <SeedDemoDataDialog />
@@ -307,13 +307,13 @@ const Projects = () => {
               {statCards.map(s => {
                 const Icon = s.icon;
                 return (
-                  <div key={s.label} className={cn('flex items-center gap-3 p-3 rounded-lg border', s.bg)}>
-                    <div className="p-2 rounded-md bg-background/60">
-                      <Icon className={cn('h-4 w-4', s.color)} />
+                  <div key={s.label} className="flex items-center gap-3 p-3 rounded-md border border-border bg-card">
+                    <div className="h-8 w-8 rounded-md bg-muted border border-border flex items-center justify-center">
+                      <Icon className="h-4 w-4 text-muted-foreground" />
                     </div>
                     <div>
-                      <p className={cn('text-xl font-bold tabular-nums leading-none', s.color)}>{s.value}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{s.label}</p>
+                      <p className="text-[22px] font-semibold tabular-nums leading-none text-foreground">{s.value}</p>
+                      <p className="text-[11px] text-muted-foreground mt-1">{s.label}</p>
                     </div>
                   </div>
                 );
