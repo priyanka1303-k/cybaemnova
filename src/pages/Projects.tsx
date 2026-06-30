@@ -307,13 +307,13 @@ const Projects = () => {
               {statCards.map(s => {
                 const Icon = s.icon;
                 return (
-                  <div key={s.label} className={cn('flex items-center gap-3 p-3 rounded-lg border', s.bg)}>
-                    <div className="p-2 rounded-md bg-background/60">
-                      <Icon className={cn('h-4 w-4', s.color)} />
+                  <div key={s.label} className="flex items-center gap-3 p-3 rounded-md border border-border bg-card">
+                    <div className="h-8 w-8 rounded-md bg-muted border border-border flex items-center justify-center">
+                      <Icon className="h-4 w-4 text-muted-foreground" />
                     </div>
                     <div>
-                      <p className={cn('text-xl font-bold tabular-nums leading-none', s.color)}>{s.value}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{s.label}</p>
+                      <p className="text-[22px] font-semibold tabular-nums leading-none text-foreground">{s.value}</p>
+                      <p className="text-[11px] text-muted-foreground mt-1">{s.label}</p>
                     </div>
                   </div>
                 );
