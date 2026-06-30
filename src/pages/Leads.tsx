@@ -469,33 +469,34 @@ const Leads: React.FC = () => {
 
   const getAIScoreBadge = (score: number | null) => {
     if (!score) return null;
-    if (score >= 70) return <Badge className="bg-red-500/90 text-white text-[10px] px-1.5 py-0">{score} HOT</Badge>;
-    if (score >= 40) return <Badge className="bg-amber-500/90 text-white text-[10px] px-1.5 py-0">{score} WARM</Badge>;
-    return <Badge variant="secondary" className="text-[10px] px-1.5 py-0">{score} COLD</Badge>;
+    if (score >= 70) return <Badge className="badge-destructive text-[10px] px-1.5 py-0 font-medium">{score} HOT</Badge>;
+    if (score >= 40) return <Badge className="badge-warning text-[10px] px-1.5 py-0 font-medium">{score} WARM</Badge>;
+    return <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-medium">{score} COLD</Badge>;
   };
 
   const getEnrichmentBadge = (status: string | null) => {
-    if (!status || status === 'pending') return <Badge variant="outline" className="text-[10px] px-1 py-0 border-muted-foreground/30">Pending</Badge>;
+    if (!status || status === 'pending') return <Badge variant="outline" className="text-[10px] px-1 py-0 border-muted-foreground/30 text-muted-foreground">Pending</Badge>;
     if (status === 'in_progress') return <Badge variant="outline" className="text-[10px] px-1 py-0 border-primary/30 text-primary animate-pulse">Enriching...</Badge>;
-    if (status === 'completed') return <Badge variant="secondary" className="text-[10px] px-1 py-0 text-green-700 bg-green-100">Enriched</Badge>;
+    if (status === 'completed') return <Badge className="badge-success text-[10px] px-1 py-0">Enriched</Badge>;
     if (status === 'failed') return <Badge variant="destructive" className="text-[10px] px-1 py-0">Failed</Badge>;
     return null;
   };
 
+
   return (
     <MainLayout allowedRoles={['admin', 'sales_executive', 'branch_manager', 'lead_partner']}>
-      <div className="flex justify-between items-center mb-2">
-        <div>
-          <h1 className="text-xl font-bold text-foreground tracking-tight flex items-center gap-2">
+      <div className="flex justify-between items-end gap-4 pb-4 mb-4 border-b border-border">
+        <div className="space-y-0.5">
+          <h1 className="text-[22px] font-semibold text-foreground tracking-tight flex items-center gap-2">
             {getLeadsPageTitle()}
             {!canViewAllData && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             {canViewAllData ? 'Manage all sales leads' : 'Leads assigned to you'}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center border rounded-md overflow-hidden">
+          <div className="flex items-center border rounded-md overflow-hidden bg-card">
             <Button variant={activeView === 'list' ? 'default' : 'ghost'} size="sm" onClick={() => setActiveView('list')} className="rounded-none h-8 px-3 text-xs">
               <List className="h-3.5 w-3.5 mr-1" /> List
             </Button>
@@ -518,6 +519,7 @@ const Leads: React.FC = () => {
           {!isPartner && <AddLeadDialog />}
         </div>
       </div>
+
 
       {activeView === 'dashboard' ? (
         <Suspense fallback={<div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>}>
@@ -574,7 +576,7 @@ const Leads: React.FC = () => {
       {isLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>
       ) : (
-        <div className="bg-card border rounded-lg overflow-hidden">
+        <div className="bg-card border border-border rounded-md overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
