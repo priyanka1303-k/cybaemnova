@@ -189,10 +189,10 @@ const Projects = () => {
   };
 
   const statCards = [
-    { label: 'Total Projects', value: projectStats.total, icon: FolderKanban, color: 'text-foreground', bg: 'bg-muted/50' },
-    { label: 'Active', value: projectStats.active, icon: TrendingUp, color: 'text-primary', bg: 'bg-primary/5' },
-    { label: 'On Hold', value: projectStats.onHold, icon: Pause, color: 'text-yellow-600 dark:text-yellow-400', bg: 'bg-yellow-500/5' },
-    { label: 'Completed', value: projectStats.completed, icon: CheckCircle2, color: 'text-green-600 dark:text-green-400', bg: 'bg-green-500/5' },
+    { label: 'Total Projects', value: projectStats.total, icon: FolderKanban },
+    { label: 'Active', value: projectStats.active, icon: TrendingUp },
+    { label: 'On Hold', value: projectStats.onHold, icon: Pause },
+    { label: 'Completed', value: projectStats.completed, icon: CheckCircle2 },
   ];
 
   return (
