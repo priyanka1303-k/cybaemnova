@@ -10,7 +10,11 @@ interface StatCardProps {
     value: number;
     isPositive: boolean;
   };
-  variant?: 'default' | 'primary' | 'success' | 'warning' | 'destructive';
+  /**
+   * Pastel chip color. Each variant maps to a soft tinted icon background
+   * (matching the NOVA reference dashboard).
+   */
+  variant?: 'default' | 'primary' | 'success' | 'warning' | 'destructive' | 'info' | 'purple' | 'amber';
   className?: string;
 }
 
@@ -22,39 +26,39 @@ const StatCard: React.FC<StatCardProps> = ({
   variant = 'default',
   className,
 }) => {
-  const variantStyles = {
-    default: 'bg-card',
-    primary: 'bg-primary/5 border-primary/20',
-    success: 'bg-success/5 border-success/20',
-    warning: 'bg-warning/5 border-warning/20',
-    destructive: 'bg-destructive/5 border-destructive/20',
-  };
-
-  const iconStyles = {
-    default: 'bg-muted text-muted-foreground',
-    primary: 'bg-primary/10 text-primary',
-    success: 'bg-success/10 text-success',
-    warning: 'bg-warning/10 text-warning',
-    destructive: 'bg-destructive/10 text-destructive',
+  // Pastel icon-chip palette — soft tinted background with saturated icon.
+  const iconStyles: Record<string, string> = {
+    default:     'bg-muted text-muted-foreground',
+    primary:     'bg-blue-50 text-blue-600',
+    info:        'bg-sky-50 text-sky-600',
+    success:     'bg-emerald-50 text-emerald-600',
+    warning:     'bg-amber-50 text-amber-600',
+    amber:       'bg-amber-50 text-amber-600',
+    destructive: 'bg-rose-50 text-rose-600',
+    purple:      'bg-violet-50 text-violet-600',
   };
 
   return (
-    <div className={cn('stat-card', variantStyles[variant], className)}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
+    <div className={cn('stat-card', className)}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
           <p className="stat-label">{label}</p>
-          <p className="stat-value mt-0.5">{value}</p>
+          <p className="stat-value mt-1">{value}</p>
           {trend && (
             <p className={cn(
-              'text-[10px] mt-1 font-medium',
-              trend.isPositive ? 'text-success' : 'text-destructive'
+              'text-[11px] mt-1.5 font-medium flex items-center gap-1',
+              trend.isPositive ? 'text-emerald-600' : 'text-rose-600'
             )}>
-              {trend.isPositive ? '↑' : '↓'} {Math.abs(trend.value)}%
+              <span>{trend.isPositive ? '▲' : '▼'} {Math.abs(trend.value)}%</span>
+              <span className="text-muted-foreground font-normal">vs last month</span>
             </p>
           )}
         </div>
-        <div className={cn('w-8 h-8 rounded-md flex items-center justify-center shrink-0', iconStyles[variant])}>
-          <Icon className="w-4 h-4" />
+        <div className={cn(
+          'w-9 h-9 rounded-lg flex items-center justify-center shrink-0',
+          iconStyles[variant] ?? iconStyles.default
+        )}>
+          <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
         </div>
       </div>
     </div>
