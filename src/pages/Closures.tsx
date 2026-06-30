@@ -201,26 +201,27 @@ const Closures: React.FC = () => {
 
   return (
     <MainLayout allowedRoles={['admin', 'founder', 'tenant_admin', 'sales_executive', 'sales_manager', 'branch_manager']}>
-      <div className="flex justify-between items-center mb-2">
-        <div>
-          <h1 className="text-xl font-bold text-foreground tracking-tight">Closures</h1>
-          <p className="text-sm text-muted-foreground">Track your closed deals</p>
+      <div className="flex justify-between items-end gap-4 pb-4 mb-4 border-b border-border">
+        <div className="space-y-0.5">
+          <h1 className="text-[22px] font-semibold text-foreground tracking-tight">Closures</h1>
+          <p className="text-[13px] text-muted-foreground">Track your closed deals</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center border rounded-md overflow-hidden">
-            <Button variant={viewMode === 'table' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('table')} className="rounded-none h-8 px-3">
-              <List className="h-4 w-4 mr-1" /> Table
+          <div className="flex items-center border rounded-md overflow-hidden bg-card">
+            <Button variant={viewMode === 'table' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('table')} className="rounded-none h-8 px-3 text-xs">
+              <List className="h-3.5 w-3.5 mr-1" /> Table
             </Button>
-            <Button variant={viewMode === 'pipeline' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('pipeline')} className="rounded-none h-8 px-3">
-              <LayoutGrid className="h-4 w-4 mr-1" /> Pipeline
+            <Button variant={viewMode === 'pipeline' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('pipeline')} className="rounded-none h-8 px-3 text-xs">
+              <LayoutGrid className="h-3.5 w-3.5 mr-1" /> Pipeline
             </Button>
-            <Button variant={viewMode === 'dashboard' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('dashboard')} className="rounded-none h-8 px-3">
-              <BarChart3 className="h-4 w-4 mr-1" /> Dashboard
+            <Button variant={viewMode === 'dashboard' ? 'default' : 'ghost'} size="sm" onClick={() => setViewMode('dashboard')} className="rounded-none h-8 px-3 text-xs">
+              <BarChart3 className="h-3.5 w-3.5 mr-1" /> Dashboard
             </Button>
           </div>
           {!isDeliveryRole && <AddClosureDialog />}
         </div>
       </div>
+
 
       <div className="mb-2">
         <SmartFilterBar filters={smartFilters} />
@@ -254,7 +255,7 @@ const Closures: React.FC = () => {
       ) : viewMode === 'pipeline' ? (
         <DealPipelineKanban onDealClick={(dealId) => setSelectedClosureId(dealId)} />
       ) : (
-        <div className="bg-card border rounded-lg overflow-hidden">
+        <div className="bg-card border border-border rounded-md overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
