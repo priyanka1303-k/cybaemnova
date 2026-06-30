@@ -146,87 +146,43 @@ const DigitalMarketingDashboard: React.FC = () => {
     <MainLayout>
       <div className="space-y-6">
         {/* Header */}
-        <div>
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <Megaphone className="w-6 h-6 text-primary" />
-            Digital Marketing Dashboard
-          </h1>
-          <p className="text-muted-foreground">Lead generation performance & campaign analytics</p>
+        <div className="flex items-start justify-between pb-4 border-b border-border">
+          <div>
+            <h1 className="text-[22px] font-semibold tracking-tight text-foreground flex items-center gap-2">
+              <Megaphone className="w-5 h-5 text-muted-foreground" />
+              Digital Marketing Dashboard
+            </h1>
+            <p className="text-sm text-muted-foreground mt-0.5">Lead generation performance & campaign analytics</p>
+          </div>
         </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground font-medium">Leads Generated</p>
-                  <p className="text-2xl font-bold text-foreground">{statusBreakdown.total}</p>
-                </div>
-                <div className="p-2 rounded-lg bg-primary/10">
-                  <Users className="w-5 h-5 text-primary" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground font-medium">Qualified (MQL)</p>
-                  <p className="text-2xl font-bold text-foreground">{statusBreakdown.qualified}</p>
-                </div>
-                <div className="p-2 rounded-lg bg-accent/10">
-                  <Zap className="w-5 h-5 text-accent-foreground" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {[
+            { label: 'Leads Generated', value: statusBreakdown.total, icon: Users, sub: '' },
+            { label: 'Qualified (MQL)', value: statusBreakdown.qualified, icon: Zap, sub: `${statusBreakdown.qualificationRate}% qualification rate` },
+            { label: 'Converted to Deal', value: statusBreakdown.converted, icon: ArrowUpRight, sub: `${statusBreakdown.conversionRate}% conversion rate` },
+            { label: 'Top Source', value: sourceBreakdown[0]?.label || '—', icon: BarChart3, sub: `${sourceBreakdown[0]?.count || 0} leads`, isText: true },
+            { label: 'Active Sources', value: sourceBreakdown.length, icon: TrendingUp, sub: '' },
+          ].map((k) => {
+            const Icon = k.icon;
+            return (
+              <div key={k.label} className="rounded-md border border-border bg-card p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">{k.label}</p>
+                    <p className={`mt-1 font-semibold text-foreground tabular-nums tracking-tight ${k.isText ? 'text-base truncate' : 'text-[22px]'}`}>{k.value}</p>
+                    {k.sub && <p className="text-[11px] text-muted-foreground mt-1">{k.sub}</p>}
+                  </div>
+                  <div className="h-8 w-8 rounded-md bg-muted border border-border flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4 text-muted-foreground" />
+                  </div>
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">{statusBreakdown.qualificationRate}% qualification rate</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground font-medium">Converted to Deal</p>
-                  <p className="text-2xl font-bold text-foreground">{statusBreakdown.converted}</p>
-                </div>
-                <div className="p-2 rounded-lg bg-green-500/10">
-                  <ArrowUpRight className="w-5 h-5 text-green-600" />
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">{statusBreakdown.conversionRate}% conversion rate</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground font-medium">Top Source</p>
-                  <p className="text-lg font-bold text-foreground truncate">
-                    {sourceBreakdown[0]?.label || '—'}
-                  </p>
-                </div>
-                <div className="p-2 rounded-lg bg-secondary">
-                  <BarChart3 className="w-5 h-5 text-secondary-foreground" />
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">{sourceBreakdown[0]?.count || 0} leads</p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground font-medium">Active Sources</p>
-                  <p className="text-2xl font-bold text-foreground">{sourceBreakdown.length}</p>
-                </div>
-                <div className="p-2 rounded-lg bg-muted">
-                  <TrendingUp className="w-5 h-5 text-muted-foreground" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+            );
+          })}
         </div>
+
 
         <Tabs defaultValue="overview" className="space-y-4">
           <TabsList>
