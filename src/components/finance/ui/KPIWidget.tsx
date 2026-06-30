@@ -79,28 +79,28 @@ export default function KPIWidget({
     <FinanceCard
       hover={!!onClick}
       onClick={onClick}
-      className={cn('p-5 overflow-hidden group', className)}
+      className={cn('p-4 overflow-hidden group rounded-md', className)}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
             {label}
           </p>
           <motion.p
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="text-2xl md:text-3xl font-bold mt-1.5 tabular-nums tracking-tight"
+            transition={{ duration: 0.25 }}
+            className="text-[22px] font-semibold mt-1 tabular-nums tracking-tight text-foreground"
           >
             {format(Math.round(animated))}
           </motion.p>
           {(subtitle || delta !== undefined) && (
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-2 mt-1.5">
               {delta !== undefined && (
                 <span
                   className={cn(
-                    'inline-flex items-center gap-0.5 text-[11px] font-semibold px-1.5 py-0.5 rounded-md',
-                    isUp ? 'bg-success/10 text-success' : 'bg-destructive/10 text-destructive'
+                    'inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums',
+                    isUp ? 'text-success' : 'text-destructive'
                   )}
                 >
                   {isUp ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
@@ -108,23 +108,20 @@ export default function KPIWidget({
                 </span>
               )}
               {subtitle && (
-                <span className="text-xs text-muted-foreground">{subtitle}</span>
+                <span className="text-[11px] text-muted-foreground">{subtitle}</span>
               )}
             </div>
           )}
         </div>
         {Icon && (
-          <div
-            className="h-10 w-10 rounded-lg flex items-center justify-center shrink-0 shadow-sm"
-            style={{ background: accentCfg.gradient }}
-          >
-            <Icon className="h-5 w-5 text-white" />
+          <div className="h-8 w-8 rounded-md flex items-center justify-center shrink-0 bg-muted border border-border">
+            <Icon className="h-4 w-4 text-muted-foreground" />
           </div>
         )}
       </div>
 
       {sparkData.length > 1 && (
-        <div className="h-12 -mx-5 -mb-5 mt-3 opacity-90 group-hover:opacity-100 transition-opacity">
+        <div className="h-10 -mx-4 -mb-4 mt-3 opacity-90 group-hover:opacity-100 transition-opacity">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={sparkData}>
               <defs>
