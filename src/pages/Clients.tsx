@@ -496,20 +496,19 @@ const Clients: React.FC = () => {
     <MainLayout>
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-border pb-4">
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Users className="w-6 h-6" />
-              Client Intelligence
+            <h1 className="text-[22px] font-semibold tracking-tight flex items-center gap-2">
+              Clients
             </h1>
-            <p className="text-muted-foreground">Manage clients, track lifetime value, and discover opportunities</p>
+            <p className="text-sm text-muted-foreground mt-0.5">Manage clients, track lifetime value, and discover opportunities</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Button variant="outline" size="sm" onClick={() => setImportOpen(true)}>
               <Upload className="w-4 h-4 mr-2" />
-              Import CSV
+              Import
             </Button>
-            <Button onClick={() => setAddOpen(true)}>
+            <Button size="sm" onClick={() => setAddOpen(true)}>
               <Plus className="w-4 h-4 mr-2" />
               Add Client
             </Button>
@@ -517,31 +516,25 @@ const Clients: React.FC = () => {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid gap-4 md:grid-cols-4">
-          <Card><CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-primary/10"><Users className="w-5 h-5 text-primary" /></div>
-              <div><p className="text-sm text-muted-foreground">Total Clients</p><p className="text-2xl font-bold">{clients?.length || 0}</p></div>
-            </div>
-          </CardContent></Card>
-          <Card><CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-green-500/10"><DollarSign className="w-5 h-5 text-green-500" /></div>
-              <div><p className="text-sm text-muted-foreground">Total CLV</p><p className="text-2xl font-bold">{formatCurrency(clvStats.totalCLV)}</p></div>
-            </div>
-          </CardContent></Card>
-          <Card><CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-blue-500/10"><BarChart3 className="w-5 h-5 text-blue-500" /></div>
-              <div><p className="text-sm text-muted-foreground">Avg CLV</p><p className="text-2xl font-bold">{formatCurrency(clvStats.avgCLV)}</p></div>
-            </div>
-          </CardContent></Card>
-          <Card><CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-yellow-500/10"><TrendingUp className="w-5 h-5 text-yellow-500" /></div>
-              <div><p className="text-sm text-muted-foreground">Trending Up</p><p className="text-2xl font-bold">{clvStats.trendingUp}</p></div>
-            </div>
-          </CardContent></Card>
+        <div className="grid gap-3 md:grid-cols-4">
+          {[
+            { label: 'Total Clients', value: clients?.length || 0, icon: Users },
+            { label: 'Total CLV', value: formatCurrency(clvStats.totalCLV), icon: DollarSign },
+            { label: 'Avg CLV', value: formatCurrency(clvStats.avgCLV), icon: BarChart3 },
+            { label: 'Trending Up', value: clvStats.trendingUp, icon: TrendingUp },
+          ].map((s) => (
+            <Card key={s.label} className="rounded-md">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wide">{s.label}</p>
+                    <p className="text-xl font-semibold mt-1 tabular-nums">{s.value}</p>
+                  </div>
+                  <s.icon className="w-4 h-4 text-muted-foreground" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
 
         {/* Duplicates Alert */}
