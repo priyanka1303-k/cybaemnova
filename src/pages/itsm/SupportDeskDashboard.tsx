@@ -17,12 +17,12 @@ interface Kpi {
 
 const KpiCard: React.FC<{ k: Kpi }> = ({ k }) => {
   const inner = (
-    <Card className="p-4 hover:shadow-md transition cursor-pointer">
+    <Card className="p-4 rounded-md hover:border-foreground/20 transition cursor-pointer">
       <div className="flex items-center justify-between">
-        <div className="text-sm text-muted-foreground">{k.label}</div>
-        <div className={`h-9 w-9 rounded-lg flex items-center justify-center ${k.tone}`}>{k.icon}</div>
+        <div className="text-xs text-muted-foreground uppercase tracking-wide">{k.label}</div>
+        <span className="text-muted-foreground">{k.icon}</span>
       </div>
-      <div className="text-2xl font-bold mt-2">{k.value}</div>
+      <div className="text-xl font-semibold mt-1 tabular-nums">{k.value}</div>
     </Card>
   );
   return k.href ? <Link to={k.href}>{inner}</Link> : inner;
