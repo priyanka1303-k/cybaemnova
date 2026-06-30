@@ -19,21 +19,36 @@ const MaintenanceSection: React.FC = () => {
   const [lastRebuild, setLastRebuild] = useState<string>('Never');
   const [serverStatus, setServerStatus] = useState<any>(null);
 
+  const formatAgo = (ts: number) => {
+    const diff = Date.now() - ts;
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    return `${Math.floor(hrs / 24)}d ago`;
+  };
+
   useEffect(() => {
+    // Read last rebuild from localStorage as the source of truth
+    const stored = localStorage.getItem(LAST_REBUILD_KEY);
+    if (stored) {
+      const ts = Number(stored);
+      if (!Number.isNaN(ts)) setLastRebuild(formatAgo(ts));
+    }
+
     const fetchStatus = async () => {
       try {
-        const response = await fetch('/update-status.json');
+        const response = await fetch(`/update-status.json?_=${Date.now()}`, { cache: 'no-store' });
         if (response.ok) {
           const data = await response.json();
           setServerStatus(data);
           if (data.lastUpdate) {
-            const diff = Date.now() - new Date(data.lastUpdate).getTime();
-            const mins = Math.floor(diff / 60000);
-            setLastRebuild(mins < 1 ? 'Just now' : mins < 60 ? `${mins}m ago` : `${Math.floor(mins / 60)}h ago`);
+            setLastRebuild(formatAgo(new Date(data.lastUpdate).getTime()));
           }
         }
-      } catch (e) {
-        console.error('Failed to fetch server status:', e);
+      } catch {
+        // Endpoint is optional on hosted; ignore.
       }
     };
 
