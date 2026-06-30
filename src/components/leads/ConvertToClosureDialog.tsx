@@ -132,10 +132,10 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <ArrowRightCircle className="w-5 h-5 text-green-500" />
-            Convert Lead to Deal
+            Convert Prospect to Deal
           </DialogTitle>
           <DialogDescription>
-            Converting lead #{lead?.lead_number} - {lead?.business_name}
+            Converting prospect #{lead?.lead_number} - {lead?.business_name}
             {lead?.expected_amount && (
               <span className="ml-2 text-primary font-medium">
                 (Expected: {CURRENCY_OPTIONS.find(c => c.value === lead.expected_currency)?.symbol || '₹'}{lead.expected_amount.toLocaleString()})
@@ -238,7 +238,7 @@ const ConvertToClosureDialog: React.FC<ConvertToClosureDialogProps> = ({
               name="selected_services"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Service Types (auto-filled from lead)</FormLabel>
+                  <FormLabel>Service Types (auto-filled from prospect)</FormLabel>
                   <FormControl>
                     <MultiSelect
                       options={serviceOptions}

@@ -224,7 +224,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
     const convertedCount = prospects.filter(isConverted).length;
 
     const stages = [
-      { key: 'total',      label: 'All Prospects', count: total,             bucket: 'new' as LeadBucket,        color: 'hsl(220, 9%, 60%)' },
+      { key: 'total',      label: 'All Leads', count: total,             bucket: 'new' as LeadBucket,        color: 'hsl(220, 9%, 60%)' },
       { key: 'contacted',  label: 'Contacted',     count: reachedContacted,  bucket: 'contacted' as LeadBucket,  color: 'hsl(217, 91%, 60%)' },
       { key: 'interested', label: 'Interested',    count: reachedInterested, bucket: 'interested' as LeadBucket, color: 'hsl(38, 92%, 55%)' },
       { key: 'qualified',  label: 'Qualified',     count: reachedQualified,  bucket: 'qualified' as LeadBucket,  color: 'hsl(142, 71%, 45%)' },
@@ -346,7 +346,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
 
   // KPI cards
   const kpiCards: { bucket: LeadBucket; label: string; value: number; prev: number; icon: string; sparkKey: string; isTotal?: boolean }[] = [
-    { bucket: 'new', label: 'Total Prospects', value: total, prev: prevTotal, icon: '👥', sparkKey: 'total', isTotal: true },
+    { bucket: 'new', label: 'Total Leads', value: total, prev: prevTotal, icon: '👥', sparkKey: 'total', isTotal: true },
     { bucket: 'new', label: 'New', value: counts.new, prev: prevCounts.new, icon: '🆕', sparkKey: 'new' },
     { bucket: 'contacted', label: 'Contacted', value: counts.contacted, prev: prevCounts.contacted, icon: '📞', sparkKey: 'contacted' },
     { bucket: 'qualified', label: 'Qualified', value: counts.qualified, prev: prevCounts.qualified, icon: '✅', sparkKey: 'qualified' },
@@ -388,7 +388,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1.5">
               <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-primary bg-primary/10 px-2 py-0.5 rounded-full">
-                <Sparkles className="h-3 w-3" /> Prospect Hub
+                <Sparkles className="h-3 w-3" /> Lead Hub
               </span>
               <span className="inline-flex items-center gap-1.5 text-[10.5px] text-muted-foreground">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -396,10 +396,10 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
               </span>
             </div>
             <h1 className="font-display text-[24px] font-semibold tracking-tight text-foreground leading-tight">
-              Prospect Intelligence
+              Lead Intelligence
             </h1>
             <p className="text-[13px] text-muted-foreground mt-1 max-w-xl">
-              Pipeline health, conversion velocity and stage drop-off across your prospect base.
+              Pipeline health, conversion velocity and stage drop-off across your lead base.
             </p>
           </div>
 
@@ -407,7 +407,7 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
             {[
               { label: 'Overall Conversion', value: `${overallConversion}%`, sub: `${counts.converted.toLocaleString()} converted`, accent: 'text-emerald-600' },
               { label: 'Qualified Rate', value: `${qualifiedRate}%`, sub: `${counts.qualified.toLocaleString()} qualified`, accent: 'text-primary' },
-              { label: 'Hot Prospects', value: spotlight.hot.toLocaleString(), sub: 'interested + qualified', accent: 'text-amber-600' },
+              { label: 'Hot Leads', value: spotlight.hot.toLocaleString(), sub: 'interested + qualified', accent: 'text-amber-600' },
               { label: 'Avg AI Score', value: spotlight.avgScore.toString(), sub: spotlight.stalled > 0 ? `${spotlight.stalled} stalled >14d` : 'all moving', accent: 'text-foreground' },
             ].map(tile => (
               <div key={tile.label} className="rounded-xl border border-border/60 bg-card/80 backdrop-blur px-3 py-2.5 min-w-[120px]">
@@ -487,8 +487,8 @@ const ProspectHubDashboard: React.FC<ProspectHubDashboardProps> = () => {
           <Select value={scopeFilter} onValueChange={v => setScopeFilter(v as 'my' | 'all')}>
             <SelectTrigger className="w-[150px] h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="my">My Prospects</SelectItem>
-              <SelectItem value="all">All Prospects</SelectItem>
+              <SelectItem value="my">My Leads</SelectItem>
+              <SelectItem value="all">All Leads</SelectItem>
             </SelectContent>
           </Select>
         )}

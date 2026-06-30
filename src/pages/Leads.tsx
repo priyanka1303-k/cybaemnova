@@ -102,7 +102,7 @@ const Leads: React.FC = () => {
     if (error) throw error;
   };
 
-  // Fetch AI prospect data for leads that have prospect_id
+  // Fetch AI lead data for prospects that have prospect_id
   const prospectIds = useMemo(() => {
     return (leads || []).map((l: any) => l.prospect_id).filter(Boolean);
   }, [leads]);
@@ -434,7 +434,7 @@ const Leads: React.FC = () => {
     if (!movingToProspect) return;
     setIsMoving(true);
     try {
-      // Create a prospect record from the lead data
+      // Create a lead record from the prospect data
       const { error } = await supabase.from('prospects').insert({
         business_name: movingToProspect.business_name,
         contact_person: movingToProspect.contact_person,
@@ -447,7 +447,7 @@ const Leads: React.FC = () => {
         tenant_id: movingToProspect.tenant_id,
       });
       if (error) throw error;
-      toast({ title: 'Lead moved to Prospect', description: `${movingToProspect.business_name} has been added to the Prospects list.` });
+      toast({ title: 'Prospect moved to Lead', description: `${movingToProspect.business_name} has been added to the Leads list.` });
       setMovingToProspect(null);
     } catch (e: any) {
       toast({ title: 'Move failed', description: e.message, variant: 'destructive' });
@@ -459,7 +459,7 @@ const Leads: React.FC = () => {
   const bulkActions = useMemo(() => [
     {
       key: 'status',
-      label: 'Change Lead Status',
+      label: 'Change Prospect Status',
       icon: ArrowRightCircle,
       field: 'call_status',
       type: 'select' as const,
@@ -492,7 +492,7 @@ const Leads: React.FC = () => {
             {!canViewAllData && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
           </h1>
           <p className="text-[13px] text-muted-foreground">
-            {canViewAllData ? 'Manage all sales leads' : 'Leads assigned to you'}
+            {canViewAllData ? 'Manage all sales prospects' : 'Prospects assigned to you'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -533,7 +533,7 @@ const Leads: React.FC = () => {
         <StatusFilterBar
           options={[
             { value: 'all', label: 'Active', count: leads?.filter((l: any) => !['won', 'lost', 'not_interested'].includes(l.call_status)).length || 0 },
-            { value: 'new_not_contacted', label: 'New Lead', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
+            { value: 'new_not_contacted', label: 'New Prospect', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
             { value: 'connected_followup', label: 'Contacted - Follow-up', count: leads?.filter((l: any) => l.call_status === 'contacted' || l.call_status === 'follow_up').length || 0 },
             { value: 'requirement_discussion', label: 'Requirement Discussion', count: leads?.filter((l: any) => l.call_status === 'requirement_discussion' || l.call_status === 'interested').length || 0 },
             { value: 'meeting_scheduled', label: 'Meeting Scheduled', count: leads?.filter((l: any) => l.call_status === 'meeting_scheduled' || l.call_status === 'qualified').length || 0 },
@@ -563,7 +563,7 @@ const Leads: React.FC = () => {
           showSavedViews
           actions={
             <DataImportExportMenu
-              entityName="Leads"
+              entityName="Prospects"
               data={leads || []}
               columns={leadExportColumns}
               onImport={handleLeadImport}
@@ -627,7 +627,7 @@ const Leads: React.FC = () => {
                       <span className="truncate max-w-[180px]">{lead.business_name}</span>
                       {isUnassigned(lead.id) && (
                         <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-primary/40 text-primary bg-primary/10 shrink-0">
-                          New Lead
+                          New Prospect
                         </Badge>
                       )}
                       {lead.is_duplicate && (
@@ -742,14 +742,14 @@ const Leads: React.FC = () => {
                         />
                       )}
                       {!isPartner && (
-                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingLead(lead)} title="Edit Lead">
+                        <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setEditingLead(lead)} title="Edit Prospect">
                           <Pencil className="w-3.5 h-3.5" />
                         </Button>
                       )}
                       {canMoveToProspect && !lead.is_converted && (
                         <Button 
                           size="icon" variant="ghost" className="h-7 w-7"
-                          onClick={() => setMovingToProspect(lead)} title="Move to Prospect"
+                          onClick={() => setMovingToProspect(lead)} title="Move to Lead"
                         >
                           <UserPlus className="w-3.5 h-3.5" />
                         </Button>
@@ -765,7 +765,7 @@ const Leads: React.FC = () => {
                       {role === 'admin' && (
                         <Button
                           size="icon" variant="ghost" className="h-7 w-7 text-destructive hover:text-destructive"
-                          onClick={() => setDeletingLead(lead)} title="Delete Lead"
+                          onClick={() => setDeletingLead(lead)} title="Delete Prospect"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </Button>
@@ -778,8 +778,8 @@ const Leads: React.FC = () => {
                 <TableRow>
                   <TableCell colSpan={canViewAllData ? 17 : 15} className="text-center py-8 text-muted-foreground">
                     {filters.hasActiveFilters || smartFilterType
-                      ? 'No matching leads found. Try adjusting your filters.'
-                      : 'No leads yet. Add your first lead!'}
+                      ? 'No matching prospects found. Try adjusting your filters.'
+                      : 'No prospects yet. Add your first prospect!'}
                   </TableCell>
                 </TableRow>
               )}
@@ -836,9 +836,9 @@ const Leads: React.FC = () => {
       <AlertDialog open={!!deletingLead} onOpenChange={v => { if (!v) setDeletingLead(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Lead</AlertDialogTitle>
+            <AlertDialogTitle>Delete Prospect</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete <strong>{deletingLead?.business_name}</strong>? This lead will be archived and removed from the list.
+              Are you sure you want to delete <strong>{deletingLead?.business_name}</strong>? This prospect will be archived and removed from the list.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -854,19 +854,19 @@ const Leads: React.FC = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Move to Prospect Confirmation */}
+      {/* Move to Lead Confirmation */}
       <AlertDialog open={!!movingToProspect} onOpenChange={v => { if (!v) setMovingToProspect(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Move to Prospect</AlertDialogTitle>
+            <AlertDialogTitle>Move to Lead</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to move <strong>{movingToProspect?.business_name}</strong> to the Prospects list? A new prospect record will be created with this lead's details.
+              Are you sure you want to move <strong>{movingToProspect?.business_name}</strong> to the Leads list? A new lead record will be created with this prospect's details.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isMoving}>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleMoveToProspect} disabled={isMoving}>
-              {isMoving ? 'Moving...' : 'Move to Prospect'}
+              {isMoving ? 'Moving...' : 'Move to Lead'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

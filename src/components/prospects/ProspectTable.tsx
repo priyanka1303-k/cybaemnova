@@ -319,9 +319,9 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-12">
           <SearchIcon className="w-12 h-12 text-muted-foreground mb-4" />
-          <h3 className="text-lg font-medium mb-2">No Prospects Found</h3>
+          <h3 className="text-lg font-medium mb-2">No Leads Found</h3>
           <p className="text-muted-foreground text-center max-w-md">
-            No prospects match your current filters. Try adjusting your search, or add prospects manually, import from Excel, or enable AI Auto Discovery in Settings.
+            No leads match your current filters. Try adjusting your search, or add leads manually, import from Excel, or enable AI Auto Discovery in Settings.
           </p>
         </CardContent>
       </Card>
@@ -541,7 +541,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                               {!prospect.is_locked && !isLeadGenerator && (isAdmin || isManager || canPerformAction('calling_tracker', 'edit')) && (
                                 <DropdownMenuItem onClick={() => handleEditProspect(prospect)}>
                                   <Pencil className="w-4 h-4 mr-2" />
-                                  Edit Prospect
+                                  Edit Lead
                                 </DropdownMenuItem>
                               )}
 
@@ -549,7 +549,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                               {prospect.status === 'interested' && !prospect.is_locked && !isLeadGenerator && (isAdmin || isManager || canPerformAction('calling_tracker', 'create')) && (
                                 <DropdownMenuItem onClick={() => handleConvertToLead(prospect)}>
                                   <UserPlus className="w-4 h-4 mr-2" />
-                                  Convert to Lead
+                                  Convert to Prospect
                                 </DropdownMenuItem>
                               )}
                               {prospect.next_callback_date && (
@@ -575,7 +575,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                                   onClick={() => handleDeleteProspect(prospect)}
                                 >
                                   <Trash2 className="w-4 h-4 mr-2" />
-                                  Delete Prospect
+                                  Delete Lead
                                 </DropdownMenuItem>
                               )}
                             </DropdownMenuContent>
@@ -623,7 +623,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit Prospect</DialogTitle>
+            <DialogTitle>Edit Lead</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
@@ -684,9 +684,9 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Prospect</AlertDialogTitle>
+            <AlertDialogTitle>Delete Lead</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{selectedProspect?.business_name}"? This action will soft-delete the prospect.
+              Are you sure you want to delete "{selectedProspect?.business_name}"? This action will soft-delete the lead.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

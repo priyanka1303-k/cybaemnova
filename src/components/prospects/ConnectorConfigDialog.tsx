@@ -174,7 +174,7 @@ const ConnectorConfigDialog: React.FC<Props> = ({ connector, open, onOpenChange 
 
           {/* Max per fetch */}
           <div className="space-y-2">
-            <Label className="text-sm font-medium">Max Prospects Per Fetch</Label>
+            <Label className="text-sm font-medium">Max Leads Per Fetch</Label>
             <Select value={maxPerFetch} onValueChange={setMaxPerFetch}>
               <SelectTrigger>
                 <SelectValue />

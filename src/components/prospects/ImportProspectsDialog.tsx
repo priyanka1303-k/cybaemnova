@@ -149,7 +149,7 @@ export const ImportProspectsDialog: React.FC<ImportProspectsDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[700px] max-h-[80vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Import Prospects from Excel/CSV</DialogTitle>
+          <DialogTitle>Import Leads from Excel/CSV</DialogTitle>
           <DialogDescription>
             Upload a CSV file with columns: Business Name, Contact Person, Mobile, Email, City
           </DialogDescription>
@@ -267,7 +267,7 @@ export const ImportProspectsDialog: React.FC<ImportProspectsDialogProps> = ({
               onClick={handleImport} 
               disabled={isImporting || validCount === 0 || !selectedListId}
             >
-              {isImporting ? 'Importing...' : `Import ${validCount} Prospects`}
+              {isImporting ? 'Importing...' : `Import ${validCount} Leads`}
             </Button>
           </div>
         </div>

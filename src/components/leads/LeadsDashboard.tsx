@@ -165,12 +165,12 @@ const LeadsDashboard: React.FC<LeadsDashboardProps> = ({ onFilterClick }) => {
   }, [leads, profileMap]);
 
   const cards = [
-    { title: 'Total Leads', value: stats.total, icon: Users, color: 'text-primary', tab: 'all' },
+    { title: 'Total Prospects', value: stats.total, icon: Users, color: 'text-primary', tab: 'all' },
     { title: 'Qualified', value: stats.qualified, icon: CheckCircle, color: 'text-green-600', tab: 'requirement_discussion' },
-    { title: 'New Leads', value: stats.newLeads, icon: Flame, color: 'text-blue-500', tab: 'new_not_contacted' },
+    { title: 'New Prospects', value: stats.newLeads, icon: Flame, color: 'text-blue-500', tab: 'new_not_contacted' },
     { title: 'Follow-up', value: stats.followUp, icon: RefreshCw, color: 'text-amber-500', tab: 'connected_followup' },
     { title: 'Converted', value: stats.converted, icon: ArrowRightCircle, color: 'text-purple-500', tab: 'converted_to_deal' },
-    { title: 'From My Prospects', value: stats.myProspectLeads, icon: User, color: 'text-teal-500', tab: 'all' },
+    { title: 'From My Leads', value: stats.myProspectLeads, icon: User, color: 'text-teal-500', tab: 'all' },
   ];
 
   if (isLoading) {
@@ -199,8 +199,8 @@ const LeadsDashboard: React.FC<LeadsDashboardProps> = ({ onFilterClick }) => {
           <Select value={scope} onValueChange={(v) => setScope(v as 'my' | 'all')}>
             <SelectTrigger className="w-[140px] h-8 text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="my" className="text-xs">My Leads</SelectItem>
-              <SelectItem value="all" className="text-xs">All Leads</SelectItem>
+              <SelectItem value="my" className="text-xs">My Prospects</SelectItem>
+              <SelectItem value="all" className="text-xs">All Prospects</SelectItem>
             </SelectContent>
           </Select>
         )}
@@ -233,7 +233,7 @@ const LeadsDashboard: React.FC<LeadsDashboardProps> = ({ onFilterClick }) => {
         {/* Status Distribution */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Lead Status Distribution</CardTitle>
+            <CardTitle className="text-sm">Prospect Status Distribution</CardTitle>
           </CardHeader>
           <CardContent>
             {statusDistribution.length > 0 ? (
@@ -256,7 +256,7 @@ const LeadsDashboard: React.FC<LeadsDashboardProps> = ({ onFilterClick }) => {
         {/* Monthly Trend */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Lead Trend</CardTitle>
+            <CardTitle className="text-sm">Prospect Trend</CardTitle>
           </CardHeader>
           <CardContent>
             {monthlyTrend.length > 0 ? (

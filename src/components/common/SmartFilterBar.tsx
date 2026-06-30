@@ -82,7 +82,7 @@ export const getLeadSmartFilters = (
 ): SmartFilter[] => [
   {
     id: 'hot',
-    label: 'Hot Leads',
+    label: 'Hot Prospects',
     icon: Flame,
     color: 'text-destructive',
     count: counts.hot,
@@ -204,7 +204,7 @@ export const getProspectSmartFilters = (
 ): SmartFilter[] => [
   {
     id: 'hot',
-    label: 'Hot Prospects',
+    label: 'Hot Leads',
     icon: Flame,
     color: 'text-destructive',
     count: counts.hot,

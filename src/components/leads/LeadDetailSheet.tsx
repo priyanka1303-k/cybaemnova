@@ -104,7 +104,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
           <div className="flex items-center justify-between">
             <SheetTitle className="flex items-center gap-2">
               <Building2 className="w-5 h-5" />
-              Lead #{lead.lead_number}
+              Prospect #{lead.lead_number}
             </SheetTitle>
             <div className="flex items-center gap-2">
               <StatusBadge 
@@ -188,7 +188,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               <EntityTimeTracker
                 entityType="lead"
                 entityId={lead.id}
-                entityName={`Lead #${lead.lead_number} - ${lead.business_name}`}
+                entityName={`Prospect #${lead.lead_number} - ${lead.business_name}`}
               />
             </TabsContent>
 
@@ -237,10 +237,10 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
                 </CardContent>
               </Card>
 
-              {/* Lead Details */}
+              {/* Prospect Details */}
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-medium">Lead Details</CardTitle>
+                  <CardTitle className="text-sm font-medium">Prospect Details</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="grid grid-cols-2 gap-4 text-sm">
@@ -332,7 +332,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             <TabsContent value="tasks" className="mt-4">
               <LeadTasksPanel
                 leadId={lead.id}
-                leadName={`Lead #${lead.lead_number}: ${lead.business_name}`}
+                leadName={`Prospect #${lead.lead_number}: ${lead.business_name}`}
               />
             </TabsContent>
 

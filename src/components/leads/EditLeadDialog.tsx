@@ -184,7 +184,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Edit Lead #{lead?.lead_number}</DialogTitle>
+          <DialogTitle>Edit Prospect #{lead?.lead_number}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -278,7 +278,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                 name="lead_source"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Lead Source *</FormLabel>
+                    <FormLabel>Prospect Source *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -327,7 +327,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                 name="call_status"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Lead Status *</FormLabel>
+                    <FormLabel>Prospect Status *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -497,7 +497,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
                   <FormItem>
                     <FormLabel>Non-Relevant Reason *</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Why is this lead non-relevant?" {...field} />
+                      <Textarea placeholder="Why is this prospect non-relevant?" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -514,7 +514,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
               </Button>
               <Button type="submit" disabled={updateLead.isPending}>
                 {updateLead.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Update Lead
+                Update Prospect
               </Button>
             </div>
           </form>
@@ -523,7 +523,7 @@ const EditLeadDialog: React.FC<EditLeadDialogProps> = ({ lead, open, onOpenChang
       <DuplicateWarningDialog
         open={dupOpen}
         onOpenChange={setDupOpen}
-        entityLabel="lead"
+        entityLabel="prospect"
         matches={dupMatches.map(m => ({
           id: m.id,
           primary: m.business_name || m.email || m.mobile || 'Unknown',

@@ -43,7 +43,7 @@ export const LeadDiscoverySettings: React.FC = () => {
           Discovery Settings
         </CardTitle>
         <CardDescription>
-          Control how high-quality discovered leads flow into your Prospect Hub.
+          Control how high-quality discovered leads flow into your Lead Hub.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -54,7 +54,7 @@ export const LeadDiscoverySettings: React.FC = () => {
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
                 <Label className="text-sm">Auto-import on search</Label>
-                <p className="text-xs text-muted-foreground">When on, unique leads scoring above the threshold are pushed straight into Prospect Hub.</p>
+                <p className="text-xs text-muted-foreground">When on, unique leads scoring above the threshold are pushed straight into Lead Hub.</p>
               </div>
               <Switch checked={autoImport} onCheckedChange={setAutoImport} />
             </div>

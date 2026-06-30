@@ -17,7 +17,7 @@ const LeadDiscovery: React.FC = () => {
               <Radar className="h-5 w-5 text-primary" />
               Lead Discovery
             </h1>
-            <p className="text-xs text-muted-foreground">Discover, score, and import prospects from AI, web, maps & CSV — directly into your Prospect Hub.</p>
+            <p className="text-xs text-muted-foreground">Discover, score, and import leads from AI, web, maps & CSV — directly into your Lead Hub.</p>
           </div>
         </header>
 

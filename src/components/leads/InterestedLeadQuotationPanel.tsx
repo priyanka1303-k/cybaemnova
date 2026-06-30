@@ -119,7 +119,7 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
         <CardContent className="py-8 text-center text-muted-foreground">
           <FileText className="w-12 h-12 mx-auto mb-2 opacity-50" />
           <p className="font-medium">Quotation Workflow Not Available</p>
-          <p className="text-sm mt-1">Available when lead status is Interested, Won, or in Proposal/Negotiation stages.</p>
+          <p className="text-sm mt-1">Available when prospect status is Interested, Won, or in Proposal/Negotiation stages.</p>
         </CardContent>
       </Card>
     );
@@ -173,7 +173,7 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
         action_type: 'workflow_status_change',
         action_by: userData.user.id,
         new_values: { status: newStatus, note: statusNote } as unknown as Json,
-        notes: `Quotation workflow status changed to ${newStatus} for lead ${lead.business_name}`,
+        notes: `Quotation workflow status changed to ${newStatus} for prospect ${lead.business_name}`,
       });
 
       // Auto-create sales task
@@ -202,7 +202,7 @@ const InterestedLeadQuotationPanel: React.FC<InterestedLeadQuotationPanelProps> 
             user_id: taskOwnerId,
             notification_type: 'task_assigned' as any,
             title: `Quotation Task: ${taskConfig.title}`,
-            message: `New task for lead ${lead.business_name}: ${taskConfig.title}`,
+            message: `New task for prospect ${lead.business_name}: ${taskConfig.title}`,
             module_source: 'sales',
             related_entity_type: 'lead',
             related_entity_id: lead.id,

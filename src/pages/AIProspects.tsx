@@ -218,10 +218,10 @@ const AIProspects: React.FC = () => {
           <div>
             <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
               <Brain className="w-7 h-7 text-primary" />
-              AI Prospect Intelligence
+              AI Lead Intelligence
             </h1>
             <p className="text-muted-foreground">
-              Discover, enrich, and score B2B prospects with AI-powered insights
+              Discover, enrich, and score B2B leads with AI-powered insights
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -239,7 +239,7 @@ const AIProspects: React.FC = () => {
             </Button>
             <Button onClick={() => setShowAddDialog(true)}>
               <Plus className="w-4 h-4 mr-2" />
-              Add Prospect
+              Add Lead
             </Button>
           </div>
         </div>
@@ -257,7 +257,7 @@ const AIProspects: React.FC = () => {
           <TabsList className="grid w-full grid-cols-6 lg:w-auto lg:inline-grid">
             <TabsTrigger value="prospects" className="flex items-center gap-2">
               <Users className="w-4 h-4" />
-              <span className="hidden sm:inline">Prospects</span>
+              <span className="hidden sm:inline">Leads</span>
             </TabsTrigger>
             <TabsTrigger value="import" className="flex items-center gap-2">
               <Linkedin className="w-4 h-4" />
@@ -334,7 +334,7 @@ const AIProspects: React.FC = () => {
             </div>
           </TabsContent>
 
-          {/* Tab: Prospects Directory */}
+          {/* Tab: Leads Directory */}
           <TabsContent value="prospects" className="space-y-6">
             {/* AI Search Bar */}
             <AISearchBar 
@@ -352,7 +352,7 @@ const AIProspects: React.FC = () => {
                     <Users className="w-5 h-5 text-primary" />
                     <span className="text-2xl font-bold">{stats?.total || 0}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">Total Prospects</p>
+                  <p className="text-xs text-muted-foreground mt-1">Total Leads</p>
                 </CardContent>
               </Card>
               <Card className="bg-gradient-to-br from-red-500/10 to-orange-500/10 border-red-200">

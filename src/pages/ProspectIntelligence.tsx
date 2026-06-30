@@ -60,7 +60,7 @@ const ProspectIntelligence: React.FC = () => {
   const clearFilters = () => setFilters({});
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
-  // ── Prospect List state
+  // ── Lead List state
   const defaultScope = isAdmin ? 'all' : isManager ? 'team' : 'my';
   const [prospectFilters, setProspectFilters] = useState<ProspectFilterState>({ ...DEFAULT_FILTERS, scope: defaultScope as 'my' | 'team' | 'all' });
   const [showAddProspect, setShowAddProspect] = useState(false);
@@ -121,10 +121,10 @@ const ProspectIntelligence: React.FC = () => {
           <div>
             <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
               <Brain className="w-6 h-6 text-primary" />
-              Prospects Hub
+              Leads Hub
             </h1>
             <p className="text-muted-foreground text-sm mt-0.5">
-              Prospect Lists · Intelligence Engine · AI Auto Discovery
+              Lead Lists · Intelligence Engine · AI Auto Discovery
             </p>
           </div>
           <div className="flex items-center gap-4">
@@ -144,7 +144,7 @@ const ProspectIntelligence: React.FC = () => {
                   onClick={() => setShowImportCRM(true)}
                 >
                   <ArrowDownToLine className="w-4 h-4 mr-2" />
-                  Import from Lead / Client
+                  Import from Prospect / Client
                 </Button>
                 <Button
                   variant="outline"
@@ -166,7 +166,7 @@ const ProspectIntelligence: React.FC = () => {
             {activeTab === 'calling' && (
               <>
                 <DataImportExportMenu
-                  entityName="Prospects"
+                  entityName="Leads"
                   data={classicProspects || []}
                   columns={prospectExportColumns}
                   onImport={handleProspectImport}
@@ -183,7 +183,7 @@ const ProspectIntelligence: React.FC = () => {
                 {(isAdmin || isManager || isLeadGenerator || role === 'sales_executive' || role === 'digital_marketing') && (
                   <Button size="sm" onClick={() => setShowAddProspect(true)}>
                     <Plus className="w-4 h-4 mr-2" />
-                    Add Prospect
+                    Add Lead
                   </Button>
                 )}
               </>
@@ -220,11 +220,11 @@ const ProspectIntelligence: React.FC = () => {
           </div>
         )}
 
-        {/* Stats Row — Calling */}
+        {/* Stats Row — Lead Lists */}
         {activeTab === 'calling' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              { label: 'Total Prospects', value: classicStats.totalProspects, icon: Users, color: 'text-primary', bg: 'bg-primary/10' },
+              { label: 'Total Leads', value: classicStats.totalProspects, icon: Users, color: 'text-primary', bg: 'bg-primary/10' },
               { label: 'Converted', value: classicStats.totalConverted, icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/10' },
             ].map(item => (
               <Card key={item.label}>
@@ -253,7 +253,7 @@ const ProspectIntelligence: React.FC = () => {
             </TabsTrigger>
             <TabsTrigger value="calling">
               <PhoneCall className="w-4 h-4 mr-2" />
-              Prospect Lists
+              Lead Lists
               {classicStats.totalProspects > 0 && (
                 <Badge variant="secondary" className="ml-2 text-xs">{classicStats.totalProspects}</Badge>
               )}
@@ -303,7 +303,7 @@ const ProspectIntelligence: React.FC = () => {
             />
           </TabsContent>
 
-          {/* ── Prospect Lists ──────────────────────────────────── */}
+          {/* ── Lead Lists ──────────────────────────────────── */}
           <TabsContent value="calling" className="space-y-4">
             <ProspectListFilters
               filters={prospectFilters}

@@ -281,7 +281,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
 
                 <TabsContent value="details" className="space-y-3 mt-0">
                   <Card>
-                    <CardHeader className="pb-2"><CardTitle className="text-sm">Prospect Information</CardTitle></CardHeader>
+                    <CardHeader className="pb-2"><CardTitle className="text-sm">Lead Information</CardTitle></CardHeader>
                     <CardContent className="space-y-2">
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
@@ -399,7 +399,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                       <CardContent className="p-3">
                         <div className="flex items-center gap-2 text-green-700 dark:text-green-400">
                           <FileText className="h-4 w-4" />
-                          <span className="font-medium text-xs">Converted to Lead</span>
+                          <span className="font-medium text-xs">Converted to Prospect</span>
                         </div>
                         {prospect.converted_at && (
                           <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -447,7 +447,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                               <Calendar className="h-3 w-3 text-muted-foreground" />
                             </div>
                             <div className="flex-1 pt-0.5">
-                              <p className="text-xs">Prospect created</p>
+                              <p className="text-xs">Lead created</p>
                               <p className="text-[10px] text-muted-foreground">
                                 {formatDistanceToNow(new Date(prospect.created_at), { addSuffix: true })}
                               </p>
@@ -472,7 +472,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                                 <FileText className="h-3 w-3 text-green-500" />
                               </div>
                               <div className="flex-1 pt-0.5">
-                                <p className="text-xs">Converted to Lead</p>
+                                <p className="text-xs">Converted to Prospect</p>
                                 <p className="text-[10px] text-muted-foreground">
                                   {formatDistanceToNow(new Date(prospect.converted_at), { addSuffix: true })}
                                 </p>
@@ -505,7 +505,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit Prospect</DialogTitle>
+            <DialogTitle>Edit Lead</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto">
             <div>

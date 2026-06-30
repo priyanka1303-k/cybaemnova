@@ -112,7 +112,7 @@ export function useImportDiscovery() {
       qc.invalidateQueries({ queryKey: ["lead_discovery_stats"] });
       qc.invalidateQueries({ queryKey: ["prospects"] });
       toast({
-        title: "✅ Imported to Prospect Hub",
+        title: "✅ Imported to Lead Hub",
         description: `${data.imported} added · ${data.skipped} skipped${data.errors?.length ? ` · ${data.errors.length} errors` : ""}`,
       });
     },

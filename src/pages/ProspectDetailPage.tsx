@@ -377,7 +377,7 @@ const ProspectDetailPage: React.FC = () => {
                   <CardContent className="p-4">
                     <div className="flex items-center gap-2 text-green-700">
                       <FileText className="h-4 w-4" />
-                      <span className="font-medium text-sm">Converted to Lead</span>
+                      <span className="font-medium text-sm">Converted to Prospect</span>
                     </div>
                     {prospect.converted_at && (
                       <p className="text-xs text-muted-foreground mt-1">
@@ -427,7 +427,7 @@ const ProspectDetailPage: React.FC = () => {
                           <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
                         </div>
                         <div className="flex-1 pt-1">
-                          <p className="text-sm">Prospect created</p>
+                          <p className="text-sm">Lead created</p>
                           <p className="text-xs text-muted-foreground">
                             {formatDistanceToNow(new Date(prospect.created_at), { addSuffix: true })}
                           </p>
@@ -452,7 +452,7 @@ const ProspectDetailPage: React.FC = () => {
                             <FileText className="h-3.5 w-3.5 text-green-500" />
                           </div>
                           <div className="flex-1 pt-1">
-                            <p className="text-sm">Converted to Lead</p>
+                            <p className="text-sm">Converted to Prospect</p>
                             <p className="text-xs text-muted-foreground">
                               {formatDistanceToNow(new Date(prospect.converted_at), { addSuffix: true })}
                             </p>
@@ -483,7 +483,7 @@ const ProspectDetailPage: React.FC = () => {
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Edit Prospect</DialogTitle>
+            <DialogTitle>Edit Lead</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto">
             <div>
