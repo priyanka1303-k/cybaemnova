@@ -197,7 +197,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground"
                       onClick={handleRefresh}
                       disabled={refreshing}
                       aria-label="Refresh data"
@@ -214,7 +214,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                   <TooltipProvider delayDuration={300}>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground" onClick={() => setPlannerOpen(true)}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground" onClick={() => setPlannerOpen(true)}>
                           <Sparkles className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
@@ -227,7 +227,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                   <TooltipProvider delayDuration={300}>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground" onClick={() => setHelpModalOpen(true)}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground" onClick={() => setHelpModalOpen(true)}>
                           <Keyboard className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
@@ -246,7 +246,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground"
                       onClick={() => setDialerOpen(true)}
                       aria-label="Open dialer"
                     >
@@ -260,7 +260,7 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-9 w-9 rounded-lg text-muted-foreground hover:text-foreground"
+                      className="h-8 w-8 rounded-md text-muted-foreground hover:text-foreground"
                       onClick={() => setChatOpen(true)}
                       aria-label="Open team chat"
                     >
