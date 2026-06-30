@@ -14,44 +14,10 @@ export default {
   	},
   	extend: {
   		fontFamily: {
-			sans: [
-				'DM Sans',
-				'ui-sans-serif',
-				'system-ui',
-				'-apple-system',
-				'BlinkMacSystemFont',
-				'Segoe UI',
-				'Roboto',
-				'Helvetica Neue',
-				'Arial',
-				'sans-serif'
-			],
-			display: [
-				'Space Grotesk',
-				'DM Sans',
-				'ui-sans-serif',
-				'system-ui',
-				'sans-serif'
-			],
-			serif: [
-				'ui-serif',
-				'Georgia',
-				'Cambria',
-				'Times New Roman',
-				'Times',
-				'serif'
-			],
-			mono: [
-				'JetBrains Mono',
-				'ui-monospace',
-				'SFMono-Regular',
-				'Menlo',
-				'Monaco',
-				'Consolas',
-				'Liberation Mono',
-				'Courier New',
-				'monospace'
-			]
+			sans: ['Geist Sans', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+			display: ['Geist Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+			serif: ['ui-serif', 'Georgia', 'Cambria', 'Times New Roman', 'Times', 'serif'],
+			mono: ['Geist Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', 'monospace'],
   		},
   		colors: {
   			border: 'hsl(var(--border))',
