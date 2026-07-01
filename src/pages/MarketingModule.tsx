@@ -50,6 +50,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/social-accounts': <React.Suspense fallback={<Loading />}><SocialAccountsManager /></React.Suspense>,
   '/marketing/lead-forms': <React.Suspense fallback={<Loading />}><LeadFormBuilder /></React.Suspense>,
   '/marketing/dm-dashboard': <React.Suspense fallback={<Loading />}><CampaignDashboard /></React.Suspense>,
+  '/marketing/google-ads': <React.Suspense fallback={<Loading />}><GoogleAdsIntegrationPanel /></React.Suspense>,
   '/marketing/studio': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/library': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/brand-kits': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
