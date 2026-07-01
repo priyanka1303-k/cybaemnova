@@ -60,10 +60,27 @@ const LeadFormBuilder: React.FC = () => {
     enabled: !!tenantId,
   });
 
-  const createForm = useMutation({
+  const resetForm = () => {
+    setEditingId(null);
+    setFormName('');
+    setDescription('');
+    setFields(defaultFields);
+  };
+
+  const saveForm = useMutation({
     mutationFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
+      if (editingId) {
+        const { data, error } = await supabase
+          .from('dm_lead_forms')
+          .update({ form_name: formName, description, fields_config: fields as any })
+          .eq('id', editingId)
+          .select()
+          .single();
+        if (error) throw error;
+        return data;
+      }
       const { data, error } = await supabase
         .from('dm_lead_forms')
         .insert({
@@ -81,14 +98,56 @@ const LeadFormBuilder: React.FC = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dm_lead_forms'] });
-      toast.success('Lead form created!');
+      toast.success(editingId ? 'Lead form updated!' : 'Lead form created!');
       setOpen(false);
-      setFormName('');
-      setDescription('');
-      setFields(defaultFields);
+      resetForm();
     },
     onError: (err: any) => toast.error(err.message),
   });
+
+  const toggleActive = useMutation({
+    mutationFn: async (form: any) => {
+      const { error } = await supabase
+        .from('dm_lead_forms')
+        .update({ is_active: !form.is_active })
+        .eq('id', form.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dm_lead_forms'] });
+      toast.success('Status updated');
+    },
+    onError: (err: any) => toast.error(err.message),
+  });
+
+  const deleteForm = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('dm_lead_forms').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dm_lead_forms'] });
+      toast.success('Lead form deleted');
+      setDeleteId(null);
+    },
+    onError: (err: any) => toast.error(err.message),
+  });
+
+  const startEdit = (form: any) => {
+    setEditingId(form.id);
+    setFormName(form.form_name);
+    setDescription(form.description || '');
+    setFields((form.fields_config as FormField[]) || defaultFields);
+    setOpen(true);
+  };
+
+  const getHostedUrl = (formId: string) => `${window.location.origin}/forms/${formId}`;
+
+  const copyHostedLink = (form: any) => {
+    navigator.clipboard.writeText(getHostedUrl(form.id));
+    toast.success('Public form link copied!');
+  };
+
 
   const addField = () => {
     setFields([...fields, { id: Date.now().toString(), label: '', type: 'text', required: false, placeholder: '' }]);
