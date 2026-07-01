@@ -493,6 +493,7 @@ const App = () => (
                     <Route path="/marketing/lead-forms" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/dm-dashboard" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/google-ads" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/marketing/ads-integrations" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/studio" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/studio/library" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/studio/brand-kits" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
