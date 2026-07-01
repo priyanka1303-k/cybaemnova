@@ -20,7 +20,7 @@ const PostPublisher = React.lazy(() => import('@/components/marketing/digital/Po
 const SocialAccountsManager = React.lazy(() => import('@/components/marketing/digital/SocialAccountsManager'));
 const LeadFormBuilder = React.lazy(() => import('@/components/marketing/digital/LeadFormBuilder'));
 const CampaignDashboard = React.lazy(() => import('@/components/marketing/digital/CampaignDashboard'));
-const GoogleAdsIntegrationPanel = React.lazy(() => import('@/components/marketing/digital/GoogleAdsIntegrationPanel'));
+const GoogleAdsIntegrationPanel = React.lazy(() => import('@/components/marketing/digital/GoogleAdsWorkspace'));
 const StudioShell = React.lazy(() => import('@/components/marketing/studio/StudioShell'));
 const AdsIntegrations = React.lazy(() => import('@/components/marketing/ads/AdsIntegrations'));
 const ComingSoonPanel = React.lazy(() => import('@/components/marketing/ComingSoonPanel'));
