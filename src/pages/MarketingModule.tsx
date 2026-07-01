@@ -20,6 +20,7 @@ const PostPublisher = React.lazy(() => import('@/components/marketing/digital/Po
 const SocialAccountsManager = React.lazy(() => import('@/components/marketing/digital/SocialAccountsManager'));
 const LeadFormBuilder = React.lazy(() => import('@/components/marketing/digital/LeadFormBuilder'));
 const CampaignDashboard = React.lazy(() => import('@/components/marketing/digital/CampaignDashboard'));
+const GoogleAdsIntegrationPanel = React.lazy(() => import('@/components/marketing/digital/GoogleAdsIntegrationPanel'));
 const StudioShell = React.lazy(() => import('@/components/marketing/studio/StudioShell'));
 
 const Loading = () => (
@@ -49,6 +50,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/social-accounts': <React.Suspense fallback={<Loading />}><SocialAccountsManager /></React.Suspense>,
   '/marketing/lead-forms': <React.Suspense fallback={<Loading />}><LeadFormBuilder /></React.Suspense>,
   '/marketing/dm-dashboard': <React.Suspense fallback={<Loading />}><CampaignDashboard /></React.Suspense>,
+  '/marketing/google-ads': <React.Suspense fallback={<Loading />}><GoogleAdsIntegrationPanel /></React.Suspense>,
   '/marketing/studio': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/library': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/brand-kits': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,

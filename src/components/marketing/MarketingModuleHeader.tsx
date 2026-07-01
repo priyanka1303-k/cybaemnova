@@ -21,6 +21,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/marketing/social-accounts': 'Social Accounts',
   '/marketing/lead-forms': 'Lead Forms',
   '/marketing/dm-dashboard': 'Digital Marketing Dashboard',
+  '/marketing/google-ads': 'Google Ads Integration',
   '/marketing/studio': 'AI Marketing Studio',
   '/marketing/studio/library': 'Studio Library',
   '/marketing/studio/brand-kits': 'Brand Kits',
