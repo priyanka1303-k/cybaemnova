@@ -497,7 +497,18 @@ const App = () => (
                     <Route path="/marketing/studio" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/studio/library" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/studio/brand-kits" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
-                    <Route path="/marketing/studio/approvals" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/studio/approvals" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/meta-ads" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/linkedin-ads" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/microsoft-ads" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/whatsapp-campaigns" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/landing-pages" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/audiences" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/conversion-tracking" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/budget-spend" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/keywords" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/ad-creatives" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                   <Route path="/marketing/ai-campaign-generator" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                    <Route path="/hr/me" element={<ProtectedRoute path="/hr"><HRSelfServicePortal /></ProtectedRoute>} />
                    <Route path="/employee-portal" element={<ProtectedRoute path="/hr"><EmployeePortal /></ProtectedRoute>} />
                    <Route path="/employee-portal/:section" element={<ProtectedRoute path="/hr"><EmployeePortal /></ProtectedRoute>} />
