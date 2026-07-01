@@ -79,6 +79,7 @@ const LinkedInAdsIntegrationPanel: React.FC = () => {
     const payload = {
       tenant_id: tenantId,
       integration_name: 'linkedin',
+      display_name: 'LinkedIn Ads',
       webhook_secret: nextSecret,
       is_enabled: nextEnabled,
     };
