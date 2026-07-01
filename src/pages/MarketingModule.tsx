@@ -75,15 +75,15 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/studio/approvals': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/meta-ads': <React.Suspense fallback={<Loading />}><MetaAdsIntegrationPanel /></React.Suspense>,
   '/marketing/linkedin-ads': <React.Suspense fallback={<Loading />}><LinkedInAdsIntegrationPanel /></React.Suspense>,
-  '/marketing/microsoft-ads': soon('Microsoft Ads'),
-  '/marketing/whatsapp-campaigns': soon('WhatsApp Campaigns'),
+  '/marketing/microsoft-ads': <React.Suspense fallback={<Loading />}><MicrosoftAdsPanel /></React.Suspense>,
+  '/marketing/whatsapp-campaigns': <React.Suspense fallback={<Loading />}><WhatsAppCampaignsPanel /></React.Suspense>,
   '/marketing/landing-pages': <React.Suspense fallback={<Loading />}><LandingPagesPanel /></React.Suspense>,
-  '/marketing/audiences': soon('Audiences'),
-  '/marketing/conversion-tracking': soon('Conversion Tracking'),
+  '/marketing/audiences': <React.Suspense fallback={<Loading />}><AudiencesPanel /></React.Suspense>,
+  '/marketing/conversion-tracking': <React.Suspense fallback={<Loading />}><ConversionTrackingPanel /></React.Suspense>,
   '/marketing/budget-spend': <React.Suspense fallback={<Loading />}><BudgetSpendPanel /></React.Suspense>,
-  '/marketing/keywords': soon('Keywords'),
-  '/marketing/ad-creatives': soon('Ad Creatives'),
-  '/marketing/ai-campaign-generator': soon('AI Campaign Generator'),
+  '/marketing/keywords': <React.Suspense fallback={<Loading />}><KeywordsPanel /></React.Suspense>,
+  '/marketing/ad-creatives': <React.Suspense fallback={<Loading />}><AdCreativesPanel /></React.Suspense>,
+  '/marketing/ai-campaign-generator': <React.Suspense fallback={<Loading />}><AiCampaignGeneratorPanel /></React.Suspense>,
 };
 
 
