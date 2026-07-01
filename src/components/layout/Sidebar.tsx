@@ -151,7 +151,7 @@ const navGroups: NavGroup[] = [
       { path: '/marketing/trends', label: 'Trends & SEO', icon: TrendingUp, moduleKey: 'marketing' },
       { path: '/marketing/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'marketing' },
       { path: '/marketing/time-tracking', label: 'Time Tracking', icon: Clock, moduleKey: 'marketing' },
-      { path: '/marketing/lead-sources', '/marketing/google-ads', label: 'Lead Sources', icon: Globe, moduleKey: 'marketing' },
+      { path: '/marketing/lead-sources', label: 'Lead Sources', icon: Globe, moduleKey: 'marketing' },
       { path: '/marketing/google-ads', label: 'Google Ads', icon: Zap, moduleKey: 'marketing' },
       { path: '/marketing/social-accounts', label: 'Social Accounts', icon: Link2, moduleKey: 'marketing' },
     ],
