@@ -8,7 +8,11 @@ const corsHeaders = {
 interface GoogleAdsLead {
   lead_id: string;
   campaign_id?: string;
+  ad_group_id?: string;
   form_id?: string;
+  google_key?: string;
+  gclid?: string;
+  api_version?: string;
   user_column_data: Array<{
     column_id: string;
     string_value?: string;
@@ -24,15 +28,13 @@ Deno.serve(async (req) => {
   try {
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
 
     // Resolve tenant from webhook secret
     const webhookSecret = req.headers.get('x-webhook-secret');
     if (!webhookSecret) {
-      return new Response(JSON.stringify({ error: 'Unauthorized - Missing x-webhook-secret' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return json({ error: 'Unauthorized - Missing x-webhook-secret' }, 401);
     }
 
     const { data: settings } = await supabase
@@ -42,104 +44,148 @@ Deno.serve(async (req) => {
       .eq('webhook_secret', webhookSecret)
       .maybeSingle();
 
-    if (!settings) {
-      return new Response(JSON.stringify({ error: 'Unauthorized - Invalid webhook secret' }), {
-        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    if (!settings.is_enabled) {
-      return new Response(JSON.stringify({ error: 'Integration disabled' }), {
-        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    if (!settings) return json({ error: 'Unauthorized - Invalid webhook secret' }, 401);
+    if (!settings.is_enabled) return json({ error: 'Integration disabled' }, 403);
 
     const tenantId: string = settings.tenant_id;
-    if (!tenantId) {
-      return new Response(JSON.stringify({ error: 'Integration not tenant-scoped' }), {
-        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    if (!tenantId) return json({ error: 'Integration not tenant-scoped' }, 500);
 
     const payload: GoogleAdsLead = await req.json();
-    console.log('Received Google Ads lead for tenant', tenantId);
+    console.log('Google Ads lead received', { tenantId, leadId: payload.lead_id });
 
     const getFieldValue = (columnName: string): string => {
       const field = payload.user_column_data?.find(
-        (col) => col.column_name?.toLowerCase().includes(columnName.toLowerCase()) ||
-                 col.column_id?.toLowerCase().includes(columnName.toLowerCase())
+        (col) =>
+          col.column_name?.toLowerCase().includes(columnName.toLowerCase()) ||
+          col.column_id?.toLowerCase().includes(columnName.toLowerCase()),
       );
       return field?.string_value || '';
     };
 
+    // ─────────── Field extraction ───────────
     const mobile = getFieldValue('phone') || getFieldValue('mobile');
+    const email = getFieldValue('email');
     const businessName = getFieldValue('company') || getFieldValue('business') || 'Unknown Business';
     const contactPerson = getFieldValue('name') || getFieldValue('full_name') || 'Unknown';
     const city = getFieldValue('city') || 'Unknown';
     const clientCategory = getFieldValue('category') || 'local_service';
+    const device = getFieldValue('device') || null;
+    const location = getFieldValue('location') || getFieldValue('region') || city || null;
+    const keyword = getFieldValue('keyword') || null;
+    const externalCampaignId = payload.campaign_id || null;
+    const externalAdGroupId = payload.ad_group_id || null;
+    const gclid = payload.gclid || getFieldValue('gclid') || null;
+    const externalLeadId = payload.lead_id || null;
 
-    if (!mobile) {
-      return new Response(JSON.stringify({ error: 'Mobile number required' }), {
-        status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (!mobile && !email) {
+      return json({ error: 'Either mobile or email is required' }, 400);
     }
 
-    const { data: duplicateId } = await supabase.rpc('check_duplicate_lead_tenant', {
-      p_mobile: mobile, p_tenant_id: tenantId,
-    });
+    // ─────────── Duplicate detection ───────────
+    // 1. Exact external Google Ads Lead ID match — hard block
+    if (externalLeadId) {
+      const { data: existing } = await supabase
+        .from('marketing_leads')
+        .select('id, converted_to_lead_id')
+        .eq('tenant_id', tenantId)
+        .eq('lead_source', 'google_ads')
+        .eq('external_lead_id', externalLeadId)
+        .maybeSingle();
+      if (existing) {
+        console.log('Skip duplicate external_lead_id', externalLeadId);
+        return json({ success: true, deduplicated: true, marketingLeadId: existing.id, leadId: existing.converted_to_lead_id });
+      }
+    }
 
+    // 2. Fuzzy match by mobile (via existing rpc) → link as duplicate but still record marketing lead
+    let duplicateId: string | null = null;
+    if (mobile) {
+      const { data } = await supabase.rpc('check_duplicate_lead_tenant', {
+        p_mobile: mobile,
+        p_tenant_id: tenantId,
+      });
+      duplicateId = (data as string) || null;
+    }
+
+    // ─────────── Attribution: resolve internal ad_campaign_id ───────────
+    let internalCampaignId: string | null = null;
+    let campaignName: string | null = null;
+    if (externalCampaignId) {
+      const { data: adCampaign } = await supabase
+        .from('ad_campaigns')
+        .select('id, name')
+        .eq('tenant_id', tenantId)
+        .eq('platform', 'google_ads')
+        .eq('external_campaign_id', externalCampaignId)
+        .maybeSingle();
+      if (adCampaign) {
+        internalCampaignId = adCampaign.id;
+        campaignName = adCampaign.name;
+      }
+    }
+
+    // ─────────── Assignment ───────────
     const { data: salesExecId } = await supabase.rpc('get_next_sales_executive_for_tenant', {
       p_tenant_id: tenantId,
     });
+    if (!salesExecId) return json({ error: 'No sales executives available' }, 500);
 
-    if (!salesExecId) {
-      return new Response(JSON.stringify({ error: 'No sales executives available' }), {
-        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const email = getFieldValue('email');
-
+    // ─────────── CRM Lead ───────────
     const { data: lead, error: leadError } = await supabase
       .from('leads')
       .insert({
         tenant_id: tenantId,
         business_name: businessName,
         contact_person: contactPerson,
-        mobile,
+        mobile: mobile || null,
+        email: email || null,
         city,
         client_category: clientCategory as any,
         lead_source: 'google_ads',
         assigned_to: salesExecId,
         is_duplicate: duplicateId != null,
         duplicate_of: duplicateId,
-        remarks: `Google Ads Lead ID: ${payload.lead_id}`,
+        external_lead_id: externalLeadId,
+        campaign_name: campaignName || externalCampaignId,
+        ad_name: keyword || externalAdGroupId,
+        source_channel_detail: [device, location].filter(Boolean).join(' · ') || null,
+        raw_source_payload: payload as any,
+        remarks: `Google Ads Lead ID: ${externalLeadId} · Campaign: ${campaignName || externalCampaignId || '—'}`,
       })
       .select()
       .single();
 
     if (leadError) throw leadError;
 
-    // Mirror into marketing_leads so Marketing Dashboard, Lead Sources,
-    // and Marketing Leads list stay in sync with the same source.
+    // ─────────── Marketing Lead (attribution mirror) ───────────
     const { data: mLead, error: mErr } = await supabase
       .from('marketing_leads')
       .insert({
         tenant_id: tenantId,
         lead_name: contactPerson,
         email: email || null,
-        phone: mobile,
+        phone: mobile || null,
         company_name: businessName,
         lead_source: 'google_ads',
         utm_source: 'google',
         utm_medium: 'cpc',
-        utm_campaign: payload.campaign_id || null,
+        utm_campaign: campaignName || externalCampaignId || null,
+        utm_term: keyword,
+        utm_content: externalAdGroupId,
+        device,
+        location,
+        gclid,
+        keyword,
+        ad_group_external_id: externalAdGroupId,
+        campaign_external_id: externalCampaignId,
+        ad_campaign_id: internalCampaignId,
+        external_lead_id: externalLeadId,
         status: 'new',
         lead_score: 20,
-        score_breakdown: { source: 'google_ads', base: 20 },
+        score_breakdown: { source: 'google_ads', base: 20, has_keyword: !!keyword, has_gclid: !!gclid },
         assigned_to: salesExecId,
         converted_to_lead_id: lead.id,
-        notes: `Google Ads Lead ID: ${payload.lead_id}${payload.form_id ? ` | Form: ${payload.form_id}` : ''}`,
+        notes: `Google Ads Lead ID: ${externalLeadId}${payload.form_id ? ` | Form: ${payload.form_id}` : ''}`,
       })
       .select('id')
       .maybeSingle();
@@ -152,7 +198,16 @@ Deno.serve(async (req) => {
         marketing_lead_id: mLead.id,
         event_type: 'lead_captured',
         score_impact: 20,
-        metadata: { source: 'google_ads', campaign_id: payload.campaign_id, form_id: payload.form_id },
+        metadata: {
+          source: 'google_ads',
+          campaign_external_id: externalCampaignId,
+          ad_group_external_id: externalAdGroupId,
+          form_id: payload.form_id,
+          keyword,
+          device,
+          location,
+          gclid,
+        },
       });
     }
 
@@ -161,21 +216,36 @@ Deno.serve(async (req) => {
         tenant_id: tenantId,
         user_id: salesExecId,
         notification_type: 'deal_closed' as any,
-        title: '⚠️ Duplicate Lead Detected',
-        message: `Lead "${businessName}" (${mobile}) already exists in the system.`,
+        title: '⚠️ Duplicate Google Ads Lead',
+        message: `Lead "${businessName}" (${mobile || email}) already exists.`,
         related_id: lead.id,
       });
     }
 
-    return new Response(
-      JSON.stringify({ success: true, leadId: lead.id, isDuplicate: duplicateId != null }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
+    return json({
+      success: true,
+      leadId: lead.id,
+      marketingLeadId: mLead?.id,
+      isDuplicate: duplicateId != null,
+      attribution: {
+        campaign_external_id: externalCampaignId,
+        ad_group_external_id: externalAdGroupId,
+        internal_campaign_id: internalCampaignId,
+        keyword,
+        device,
+        location,
+      },
+    });
   } catch (error: unknown) {
     console.error('Error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return json({ error: message }, 500);
   }
 });
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+}
