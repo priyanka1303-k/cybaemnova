@@ -1,20 +1,27 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Search, Pencil, Trash2, Eye } from 'lucide-react';
+import {
+  Plus, Search, Pencil, Trash2, Eye, MoreHorizontal,
+  Play, Pause, Copy, Archive, CalendarClock, CheckCircle2, Loader2,
+} from 'lucide-react';
 import { useMarketingCampaigns, CAMPAIGN_CHANNELS, CAMPAIGN_STATUS_OPTIONS, MarketingCampaign } from '@/hooks/useMarketingCampaigns';
 import { format } from 'date-fns';
 import CampaignFormDialog from './CampaignFormDialog';
 import CampaignDetailDialog from './CampaignDetailDialog';
+import ScheduleCampaignDialog from './ScheduleCampaignDialog';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Loader2 } from 'lucide-react';
+
 
 const statusColors: Record<string, string> = {
   draft: 'bg-muted text-muted-foreground',
@@ -25,13 +32,19 @@ const statusColors: Record<string, string> = {
 };
 
 const CampaignList: React.FC = () => {
-  const { campaigns, isLoading, deleteCampaign } = useMarketingCampaigns();
+  const {
+    campaigns, isLoading, deleteCampaign,
+    setCampaignStatus, duplicateCampaign,
+  } = useMarketingCampaigns();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [channelFilter, setChannelFilter] = useState<string>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const [editCampaign, setEditCampaign] = useState<MarketingCampaign | null>(null);
   const [viewCampaign, setViewCampaign] = useState<MarketingCampaign | null>(null);
+  const [scheduleCampaign, setScheduleCampaign] = useState<MarketingCampaign | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<MarketingCampaign | null>(null);
+
 
   const filtered = campaigns.filter(c => {
     if (search && !c.campaign_name.toLowerCase().includes(search.toLowerCase())) return false;
