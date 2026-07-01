@@ -155,27 +155,35 @@ const HRModule: React.FC = () => {
 
   const activeWs = WORKSPACES[workspace];
 
+  const ActiveIcon = activeWs.icon;
+
   return (
     <MainLayout>
-      <div className="space-y-5">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <h1 className="page-header">{activeWs.title}</h1>
-            <p className="text-sm text-muted-foreground">{activeWs.subtitle}</p>
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="hidden sm:flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-muted/40 shrink-0">
+              <ActiveIcon className="w-5 h-5 text-foreground/80" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-[22px] font-semibold tracking-tight text-foreground leading-tight">{activeWs.title}</h1>
+              <p className="text-[13px] text-muted-foreground mt-0.5">{activeWs.subtitle}</p>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
+            <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
+              <Download className="w-3.5 h-3.5 mr-1.5" />Export
+            </Button>
             <Button size="sm" onClick={() => setAddEmpOpen(true)}>
               <Plus className="w-3.5 h-3.5 mr-1.5" />Add Employee
-            </Button>
-            <Button size="sm" variant="outline" onClick={() => setExportOpen(true)}>
-              <Download className="w-3.5 h-3.5 mr-1.5" />Export Report
             </Button>
           </div>
         </div>
         <EmployeeOnboardingWizard open={addEmpOpen} onClose={() => setAddEmpOpen(false)} />
 
-        {/* Workspace switcher */}
-        <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-border/60 bg-muted/40">
+        {/* Workspace switcher — segmented pill row */}
+        <div className="flex flex-wrap items-center gap-2">
           {(Object.keys(WORKSPACES) as WorkspaceKey[]).map(key => {
             const w = WORKSPACES[key];
             const Icon = w.icon;
@@ -185,44 +193,57 @@ const HRModule: React.FC = () => {
                 key={key}
                 onClick={() => handleWorkspaceChange(key)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors',
+                  'group inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-[13px] font-medium transition-all border',
                   active
-                    ? 'bg-background text-foreground shadow-sm border border-border/60'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-background/50',
+                    ? 'bg-foreground text-background border-foreground shadow-sm'
+                    : 'bg-background text-muted-foreground border-border hover:text-foreground hover:border-foreground/30',
                 )}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-4 h-4" />
                 {w.label}
               </button>
             );
           })}
         </div>
 
-        <Tabs value={tab} onValueChange={handleTabChange}>
-          <div className="overflow-x-auto -mx-1 px-1">
-            <TabsList className="inline-flex h-9 w-max gap-0.5 p-1">
-              {activeWs.tabs.map(t => (
-                <TabsTrigger key={t.value} value={t.value} className="text-xs px-3">{t.label}</TabsTrigger>
-              ))}
-            </TabsList>
+        <Tabs value={tab} onValueChange={handleTabChange} className="space-y-5">
+          <div className="border-b border-border">
+            <div className="overflow-x-auto">
+              <TabsList className="inline-flex h-auto w-max gap-0 p-0 bg-transparent rounded-none">
+                {activeWs.tabs.map(t => (
+                  <TabsTrigger
+                    key={t.value}
+                    value={t.value}
+                    className={cn(
+                      'relative rounded-none border-0 bg-transparent px-4 py-2.5 text-[13px] font-medium text-muted-foreground',
+                      'hover:text-foreground',
+                      'data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none',
+                      'data-[state=active]:after:absolute data-[state=active]:after:left-2 data-[state=active]:after:right-2 data-[state=active]:after:-bottom-px data-[state=active]:after:h-0.5 data-[state=active]:after:bg-foreground data-[state=active]:after:rounded-full',
+                    )}
+                  >
+                    {t.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
           </div>
-          <TabsContent value="dashboard"><WorkforceCommandCenter onNavigate={handleTabChange} /></TabsContent>
-          <TabsContent value="openings"><JobOpeningsTabWrapper /></TabsContent>
-          <TabsContent value="candidates"><CandidatesTable /></TabsContent>
-          <TabsContent value="applications"><HRApplicationsTab /></TabsContent>
-          <TabsContent value="submissions"><HRClientSubmissionsTab /></TabsContent>
-          <TabsContent value="interviews"><InterviewsTab /></TabsContent>
-          <TabsContent value="offers"><OfferLetterManager /></TabsContent>
-          <TabsContent value="onboarding"><EnhancedOnboardingModule /></TabsContent>
-          <TabsContent value="employees"><EmployeeDirectory /></TabsContent>
-          <TabsContent value="activities"><HRActivitiesTab /></TabsContent>
-          <TabsContent value="pipeline"><PipelineTab /></TabsContent>
-          <TabsContent value="reports"><HRReportingTab /></TabsContent>
-          <TabsContent value="archive"><JobOpeningsTabWrapper mode="archive" /></TabsContent>
-          <TabsContent value="workforce"><WorkforceHub /></TabsContent>
-          <TabsContent value="org"><OrgStructureHub /></TabsContent>
-          <TabsContent value="analytics"><HRAnalyticsHub /></TabsContent>
-          <TabsContent value="zoho"><ZohoIntegrationHub /></TabsContent>
+          <TabsContent value="dashboard" className="mt-0"><WorkforceCommandCenter onNavigate={handleTabChange} /></TabsContent>
+          <TabsContent value="openings" className="mt-0"><JobOpeningsTabWrapper /></TabsContent>
+          <TabsContent value="candidates" className="mt-0"><CandidatesTable /></TabsContent>
+          <TabsContent value="applications" className="mt-0"><HRApplicationsTab /></TabsContent>
+          <TabsContent value="submissions" className="mt-0"><HRClientSubmissionsTab /></TabsContent>
+          <TabsContent value="interviews" className="mt-0"><InterviewsTab /></TabsContent>
+          <TabsContent value="offers" className="mt-0"><OfferLetterManager /></TabsContent>
+          <TabsContent value="onboarding" className="mt-0"><EnhancedOnboardingModule /></TabsContent>
+          <TabsContent value="employees" className="mt-0"><EmployeeDirectory /></TabsContent>
+          <TabsContent value="activities" className="mt-0"><HRActivitiesTab /></TabsContent>
+          <TabsContent value="pipeline" className="mt-0"><PipelineTab /></TabsContent>
+          <TabsContent value="reports" className="mt-0"><HRReportingTab /></TabsContent>
+          <TabsContent value="archive" className="mt-0"><JobOpeningsTabWrapper mode="archive" /></TabsContent>
+          <TabsContent value="workforce" className="mt-0"><WorkforceHub /></TabsContent>
+          <TabsContent value="org" className="mt-0"><OrgStructureHub /></TabsContent>
+          <TabsContent value="analytics" className="mt-0"><HRAnalyticsHub /></TabsContent>
+          <TabsContent value="zoho" className="mt-0"><ZohoIntegrationHub /></TabsContent>
         </Tabs>
         <HRReportExportDialog open={exportOpen} onOpenChange={setExportOpen} />
       </div>
