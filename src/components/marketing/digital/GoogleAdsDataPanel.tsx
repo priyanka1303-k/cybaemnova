@@ -157,6 +157,22 @@ const GoogleAdsDataPanel: React.FC = () => {
     return m;
   }, [creatives]);
 
+  const totals = useMemo(() => {
+    let impressions = 0, clicks = 0, cost = 0, conversions = 0;
+    for (const c of campaigns) {
+      const m = c.platform_config || {};
+      impressions += m.impressions || 0;
+      clicks += m.clicks || 0;
+      cost += m.cost || 0;
+      conversions += m.conversions || 0;
+    }
+    const ctr = impressions ? (clicks / impressions) * 100 : 0;
+    const cpc = clicks ? cost / clicks : 0;
+    const cpa = conversions ? cost / conversions : 0;
+    const activeCount = campaigns.filter((c) => c.status === 'active').length;
+    return { impressions, clicks, cost, conversions, ctr, cpc, cpa, activeCount };
+  }, [campaigns]);
+
   if (!accounts.length) {
     const hasConnection = connections.length > 0;
     return (
