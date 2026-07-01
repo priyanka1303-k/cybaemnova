@@ -23,6 +23,7 @@ const CampaignDashboard = React.lazy(() => import('@/components/marketing/digita
 const GoogleAdsIntegrationPanel = React.lazy(() => import('@/components/marketing/digital/GoogleAdsIntegrationPanel'));
 const StudioShell = React.lazy(() => import('@/components/marketing/studio/StudioShell'));
 const AdsIntegrations = React.lazy(() => import('@/components/marketing/ads/AdsIntegrations'));
+const ComingSoonPanel = React.lazy(() => import('@/components/marketing/ComingSoonPanel'));
 
 const Loading = () => (
   <div className="flex items-center justify-center py-16">
@@ -31,6 +32,10 @@ const Loading = () => (
       <span className="text-sm text-muted-foreground">Loading...</span>
     </div>
   </div>
+);
+
+const soon = (title: string) => (
+  <React.Suspense fallback={<Loading />}><ComingSoonPanel title={title} /></React.Suspense>
 );
 
 const contentMap: Record<string, React.ReactNode> = {
@@ -57,7 +62,19 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/studio/library': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/brand-kits': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/approvals': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
+  '/marketing/meta-ads': soon('Meta Ads'),
+  '/marketing/linkedin-ads': soon('LinkedIn Ads'),
+  '/marketing/microsoft-ads': soon('Microsoft Ads'),
+  '/marketing/whatsapp-campaigns': soon('WhatsApp Campaigns'),
+  '/marketing/landing-pages': soon('Landing Pages'),
+  '/marketing/audiences': soon('Audiences'),
+  '/marketing/conversion-tracking': soon('Conversion Tracking'),
+  '/marketing/budget-spend': soon('Budget & Spend'),
+  '/marketing/keywords': soon('Keywords'),
+  '/marketing/ad-creatives': soon('Ad Creatives'),
+  '/marketing/ai-campaign-generator': soon('AI Campaign Generator'),
 };
+
 
 const MarketingModule: React.FC = () => {
   const location = useLocation();
