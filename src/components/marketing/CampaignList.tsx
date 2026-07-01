@@ -133,32 +133,54 @@ const CampaignList: React.FC = () => {
                     </TableCell>
                     <TableCell className="text-sm">{(c as any).owner?.full_name || '—'}</TableCell>
                     <TableCell className="text-right" onClick={e => e.stopPropagation()}>
-                      <div className="flex gap-1 justify-end">
+                      <div className="flex gap-1 justify-end items-center">
                         <Button variant="ghost" size="icon" onClick={() => setViewCampaign(c)}>
                           <Eye className="w-4 h-4" />
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => setEditCampaign(c)}>
                           <Pencil className="w-4 h-4" />
                         </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-destructive">
-                              <Trash2 className="w-4 h-4" />
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="w-4 h-4" />
                             </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Delete campaign?</AlertDialogTitle>
-                              <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => deleteCampaign.mutate(c.id)}>Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            {c.status !== 'active' && (
+                              <DropdownMenuItem onClick={() => setCampaignStatus.mutate({ id: c.id, status: 'active' })}>
+                                <Play className="w-4 h-4 mr-2" /> {c.status === 'paused' ? 'Resume' : 'Activate'}
+                              </DropdownMenuItem>
+                            )}
+                            {c.status === 'active' && (
+                              <DropdownMenuItem onClick={() => setCampaignStatus.mutate({ id: c.id, status: 'paused' })}>
+                                <Pause className="w-4 h-4 mr-2" /> Pause
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem onClick={() => setScheduleCampaign(c)}>
+                              <CalendarClock className="w-4 h-4 mr-2" /> Schedule
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => duplicateCampaign.mutate(c)}>
+                              <Copy className="w-4 h-4 mr-2" /> Duplicate / Clone
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setCampaignStatus.mutate({ id: c.id, status: 'completed' })}>
+                              <CheckCircle2 className="w-4 h-4 mr-2" /> Mark Completed
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setCampaignStatus.mutate({ id: c.id, status: 'cancelled' })}>
+                              <Archive className="w-4 h-4 mr-2" /> Archive
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onClick={() => setDeleteTarget(c)}
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" /> Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </TableCell>
+
                   </TableRow>
                 ))
               )}
@@ -175,8 +197,37 @@ const CampaignList: React.FC = () => {
       {viewCampaign && (
         <CampaignDetailDialog open={!!viewCampaign} onOpenChange={() => setViewCampaign(null)} campaign={viewCampaign} />
       )}
+      {scheduleCampaign && (
+        <ScheduleCampaignDialog
+          open={!!scheduleCampaign}
+          onOpenChange={() => setScheduleCampaign(null)}
+          campaign={scheduleCampaign}
+        />
+      )}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete campaign?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete "{deleteTarget?.campaign_name}". This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (deleteTarget) deleteCampaign.mutate(deleteTarget.id);
+                setDeleteTarget(null);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
 
 export default CampaignList;
+
