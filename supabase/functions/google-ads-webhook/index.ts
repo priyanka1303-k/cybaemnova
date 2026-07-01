@@ -98,6 +98,8 @@ Deno.serve(async (req) => {
       });
     }
 
+    const email = getFieldValue('email');
+
     const { data: lead, error: leadError } = await supabase
       .from('leads')
       .insert({
@@ -117,6 +119,42 @@ Deno.serve(async (req) => {
       .single();
 
     if (leadError) throw leadError;
+
+    // Mirror into marketing_leads so Marketing Dashboard, Lead Sources,
+    // and Marketing Leads list stay in sync with the same source.
+    const { data: mLead, error: mErr } = await supabase
+      .from('marketing_leads')
+      .insert({
+        tenant_id: tenantId,
+        lead_name: contactPerson,
+        email: email || null,
+        phone: mobile,
+        company_name: businessName,
+        lead_source: 'google_ads',
+        utm_source: 'google',
+        utm_medium: 'cpc',
+        utm_campaign: payload.campaign_id || null,
+        status: 'new',
+        lead_score: 20,
+        score_breakdown: { source: 'google_ads', base: 20 },
+        assigned_to: salesExecId,
+        converted_to_lead_id: lead.id,
+        notes: `Google Ads Lead ID: ${payload.lead_id}${payload.form_id ? ` | Form: ${payload.form_id}` : ''}`,
+      })
+      .select('id')
+      .maybeSingle();
+
+    if (mErr) {
+      console.error('marketing_leads insert failed:', mErr.message);
+    } else if (mLead) {
+      await supabase.from('marketing_lead_events').insert({
+        tenant_id: tenantId,
+        marketing_lead_id: mLead.id,
+        event_type: 'lead_captured',
+        score_impact: 20,
+        metadata: { source: 'google_ads', campaign_id: payload.campaign_id, form_id: payload.form_id },
+      });
+    }
 
     if (duplicateId) {
       await supabase.from('notifications').insert({
