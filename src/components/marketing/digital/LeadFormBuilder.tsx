@@ -199,13 +199,13 @@ async function submitLeadForm(e) {
           <h2 className="text-xl font-semibold text-foreground">Lead Forms</h2>
           <p className="text-sm text-muted-foreground">Create lead capture forms that auto-create prospects in CRM</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
           <DialogTrigger asChild>
-            <Button><Plus className="w-4 h-4 mr-2" /> Create Form</Button>
+            <Button onClick={resetForm}><Plus className="w-4 h-4 mr-2" /> Create Form</Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Create Lead Capture Form</DialogTitle>
+              <DialogTitle>{editingId ? 'Edit Lead Form' : 'Create Lead Capture Form'}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 pt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
