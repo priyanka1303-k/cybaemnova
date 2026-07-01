@@ -29,25 +29,38 @@ const statusColor: Record<string, string> = {
   draft: 'bg-blue-100 text-blue-700 border-blue-200',
 };
 
+interface Connection { id: string; display_name: string; status: string; }
+
 const GoogleAdsDataPanel: React.FC = () => {
   const { tenant } = useTenant();
   const tenantId = tenant?.id;
+  const [connections, setConnections] = useState<Connection[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [accountId, setAccountId] = useState<string>('');
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [creatives, setCreatives] = useState<Creative[]>([]);
   const [loading, setLoading] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [discovering, setDiscovering] = useState(false);
 
   const loadAccounts = async () => {
     if (!tenantId) return;
-    const { data } = await supabase
-      .from('ad_accounts')
-      .select('id, account_name, external_account_id, currency_code')
-      .eq('tenant_id', tenantId)
-      .eq('platform', 'google_ads')
-      .eq('is_manager', false)
-      .order('account_name');
+    const [{ data: conns }, { data }] = await Promise.all([
+      supabase
+        .from('ad_platform_connections')
+        .select('id, display_name, status')
+        .eq('tenant_id', tenantId)
+        .eq('platform', 'google_ads'),
+      supabase
+        .from('ad_accounts')
+        .select('id, account_name, external_account_id, currency_code')
+        .eq('tenant_id', tenantId)
+        .eq('platform', 'google_ads')
+        .eq('is_manager', false)
+        .order('account_name'),
+    ]);
+    setConnections((conns as any[]) || []);
     setAccounts(data || []);
     if (data?.length && !accountId) setAccountId(data[0].id);
   };
@@ -67,6 +80,53 @@ const GoogleAdsDataPanel: React.FC = () => {
 
   useEffect(() => { loadAccounts(); /* eslint-disable-next-line */ }, [tenantId]);
   useEffect(() => { loadData(); /* eslint-disable-next-line */ }, [accountId]);
+
+  // Listen for OAuth popup completion
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.type === 'google-ads-oauth' && e.data?.success) {
+        toast.success('Google account connected. Discovering ad accounts…');
+        setTimeout(() => discoverAccounts(), 500);
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+    // eslint-disable-next-line
+  }, [tenantId]);
+
+  const connect = async () => {
+    setConnecting(true);
+    const { data, error } = await supabase.functions.invoke('google-ads-oauth-init', { body: {} });
+    setConnecting(false);
+    if (error || (data as any)?.error) {
+      toast.error('Failed to start OAuth: ' + (error?.message || (data as any)?.error));
+      return;
+    }
+    window.open((data as any).auth_url, 'google-ads-oauth', 'width=520,height=680');
+  };
+
+  const discoverAccounts = async () => {
+    await loadAccounts();
+    const conns = await supabase
+      .from('ad_platform_connections')
+      .select('id')
+      .eq('tenant_id', tenantId!)
+      .eq('platform', 'google_ads')
+      .limit(1);
+    const connId = conns.data?.[0]?.id;
+    if (!connId) { toast.error('No Google connection found. Click Connect first.'); return; }
+    setDiscovering(true);
+    const { data, error } = await supabase.functions.invoke('google-ads-accounts', {
+      body: { connection_id: connId, action: 'link' },
+    });
+    setDiscovering(false);
+    if (error || (data as any)?.error) {
+      toast.error('Discover failed: ' + (error?.message || (data as any)?.error));
+      return;
+    }
+    toast.success(`Linked ${(data as any).count} account(s)`);
+    await loadAccounts();
+  };
 
   const sync = async () => {
     if (!accountId) { toast.error('Select an account first'); return; }
@@ -98,10 +158,33 @@ const GoogleAdsDataPanel: React.FC = () => {
   }, [creatives]);
 
   if (!accounts.length) {
+    const hasConnection = connections.length > 0;
     return (
-      <div className="p-8 text-center">
-        <p className="text-muted-foreground mb-4">No Google Ads accounts linked yet.</p>
-        <p className="text-sm text-muted-foreground">Complete the OAuth connection in the Google Ads Integration panel first.</p>
+      <div className="p-8 text-center max-w-lg mx-auto space-y-4">
+        <div>
+          <h3 className="text-lg font-semibold mb-1">Connect Google Ads API</h3>
+          <p className="text-sm text-muted-foreground">
+            {hasConnection
+              ? 'Your Google account is connected but no ad accounts are linked yet. Discover them below.'
+              : 'The webhook only receives Lead Form leads. To view live campaigns, ads, budgets and metrics, connect the Google Ads API via OAuth.'}
+          </p>
+        </div>
+        <div className="flex items-center justify-center gap-2">
+          {!hasConnection && (
+            <Button onClick={connect} disabled={connecting}>
+              {connecting ? 'Starting…' : 'Connect Google Ads'}
+            </Button>
+          )}
+          {hasConnection && (
+            <Button onClick={discoverAccounts} disabled={discovering}>
+              <RefreshCw className={`h-4 w-4 mr-1.5 ${discovering ? 'animate-spin' : ''}`} />
+              {discovering ? 'Discovering…' : 'Discover accounts'}
+            </Button>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Requires a Google Ads <b>Developer Token</b> configured on the server.
+        </p>
       </div>
     );
   }
