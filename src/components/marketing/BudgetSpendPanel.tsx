@@ -20,7 +20,7 @@ const fmt = (n: number) =>
 const CHANNEL_COLORS = ['#2563eb', '#7c3aed', '#0891b2', '#f59e0b', '#10b981', '#ef4444', '#ec4899', '#6366f1', '#14b8a6', '#f97316', '#64748b'];
 
 const BudgetSpendPanel: React.FC = () => {
-  const { data: campaigns = [], isLoading } = useMarketingCampaigns();
+  const { campaigns = [], isLoading } = useMarketingCampaigns();
   const [channelFilter, setChannelFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
