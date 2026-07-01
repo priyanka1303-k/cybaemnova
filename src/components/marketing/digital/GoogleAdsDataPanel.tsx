@@ -228,6 +228,27 @@ const GoogleAdsDataPanel: React.FC = () => {
         </div>
       </div>
 
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+        {[
+          { label: 'Active', value: num.format(totals.activeCount), sub: `${campaigns.length} total` },
+          { label: 'Impressions', value: num.format(totals.impressions) },
+          { label: 'Clicks', value: num.format(totals.clicks) },
+          { label: 'CTR', value: `${totals.ctr.toFixed(2)}%` },
+          { label: 'Spend', value: fmt.format(totals.cost) },
+          { label: 'Avg CPC', value: fmt.format(Math.round(totals.cpc)) },
+          { label: 'Conversions', value: num.format(Math.round(totals.conversions)) },
+          { label: 'CPA', value: totals.cpa ? fmt.format(Math.round(totals.cpa)) : '—' },
+        ].map((k) => (
+          <Card key={k.label} className="rounded-xl">
+            <CardContent className="p-3">
+              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{k.label}</div>
+              <div className="text-[22px] font-semibold text-foreground leading-tight mt-0.5">{k.value}</div>
+              {k.sub && <div className="text-[11px] text-muted-foreground">{k.sub}</div>}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
       <Tabs defaultValue="campaigns">
         <TabsList>
           <TabsTrigger value="campaigns">Campaigns ({campaigns.length})</TabsTrigger>
