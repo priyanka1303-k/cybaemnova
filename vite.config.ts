@@ -78,16 +78,24 @@ export default defineConfig(({ mode }) => ({
         // so route chunks stay small and cacheable across deploys.
         manualChunks(id: string) {
           if (!id.includes("node_modules")) return;
+          // Check specific libraries whose paths contain "react" BEFORE the
+          // generic react rule, so they land in their own chunks.
           if (id.includes("react-router")) return "router";
-          if (id.includes("/react/") || id.includes("/react-dom/") || id.includes("scheduler")) return "react";
-          if (id.includes("@tanstack")) return "query";
-          if (id.includes("@supabase")) return "supabase";
+          if (id.includes("lucide-react")) return "icons";
           if (id.includes("@tiptap") || id.includes("prosemirror")) return "tiptap";
+          if (id.includes("@radix-ui")) return "radix";
+          if (id.includes("@tanstack")) return "query";
+          // Core React: use exact package-boundary match to avoid catching
+          // @floating-ui/react-dom, react-day-picker, etc.
+          if (
+            /[/\\]node_modules[/\\]react[/\\]/.test(id) ||
+            /[/\\]node_modules[/\\]react-dom[/\\]/.test(id) ||
+            id.includes("scheduler")
+          ) return "react";
+          if (id.includes("@supabase")) return "supabase";
           if (id.includes("recharts") || id.includes("d3-")) return "charts";
           if (id.includes("jspdf") || id.includes("html2canvas") || id.includes("xlsx")) return "docs";
           if (id.includes("framer-motion") || id.includes("motion-dom") || id.includes("motion-utils")) return "motion";
-          if (id.includes("@radix-ui")) return "radix";
-          if (id.includes("lucide-react")) return "icons";
           if (id.includes("date-fns")) return "datefns";
           return "vendor";
         },
