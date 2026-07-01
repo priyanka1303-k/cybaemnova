@@ -154,7 +154,7 @@ const navGroups: NavGroup[] = [
       { path: '/marketing/lead-sources', label: 'Lead Sources', icon: Globe, moduleKey: 'marketing' },
       { path: '/marketing/ads', label: 'Ads Management', icon: Zap, moduleKey: 'marketing' },
       { path: '/marketing/ads/integrations', label: 'Ad Integrations', icon: Link2, moduleKey: 'marketing' },
-      { path: '/marketing/google-ads', '/marketing/ads', '/marketing/ads/integrations', label: 'Google Ads (Legacy)', icon: Zap, moduleKey: 'marketing' },
+      { path: '/marketing/google-ads', label: 'Google Ads (Legacy)', icon: Zap, moduleKey: 'marketing' },
       { path: '/marketing/social-accounts', label: 'Social Accounts', icon: Link2, moduleKey: 'marketing' },
     ],
   },
