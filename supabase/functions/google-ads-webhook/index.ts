@@ -31,10 +31,19 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     );
 
-    // Resolve tenant from webhook secret
-    const webhookSecret = req.headers.get('x-webhook-secret');
+    const payload: GoogleAdsLead = await req.json().catch(() => ({} as any));
+    console.log('Google Ads webhook received', { leadId: payload.lead_id, hasKey: !!payload.google_key });
+
+    // Google Ads sends the key in the JSON body as `google_key`.
+    // Also accept a header for manual/Zapier setups.
+    const webhookSecret =
+      payload.google_key ||
+      req.headers.get('x-webhook-secret') ||
+      req.headers.get('x-nova-secret') ||
+      '';
+
     if (!webhookSecret) {
-      return json({ error: 'Unauthorized - Missing x-webhook-secret' }, 401);
+      return json({ error: 'Unauthorized - Missing google_key' }, 401);
     }
 
     const { data: settings } = await supabase
@@ -44,14 +53,11 @@ Deno.serve(async (req) => {
       .eq('webhook_secret', webhookSecret)
       .maybeSingle();
 
-    if (!settings) return json({ error: 'Unauthorized - Invalid webhook secret' }, 401);
+    if (!settings) return json({ error: 'Unauthorized - Invalid key' }, 401);
     if (!settings.is_enabled) return json({ error: 'Integration disabled' }, 403);
 
     const tenantId: string = settings.tenant_id;
     if (!tenantId) return json({ error: 'Integration not tenant-scoped' }, 500);
-
-    const payload: GoogleAdsLead = await req.json();
-    console.log('Google Ads lead received', { tenantId, leadId: payload.lead_id });
 
     const getFieldValue = (columnName: string): string => {
       const field = payload.user_column_data?.find(
@@ -77,8 +83,22 @@ Deno.serve(async (req) => {
     const gclid = payload.gclid || getFieldValue('gclid') || null;
     const externalLeadId = payload.lead_id || null;
 
+    // Google Ads "Send test data" pings with sample/empty fields — respond 200 OK
+    // so their UI accepts the webhook. Do not create a lead for test payloads.
+    const isTest =
+      !mobile && !email && !payload.user_column_data?.length ||
+      payload.lead_id === 'TEST_LEAD_ID' ||
+      (payload as any).is_test === true;
+
+    if (isTest) {
+      console.log('Google Ads test ping accepted');
+      return json({ success: true, test: true, message: 'Webhook verified' });
+    }
+
     if (!mobile && !email) {
-      return json({ error: 'Either mobile or email is required' }, 400);
+      // Still return 200 so Google keeps the webhook — log for follow-up.
+      console.warn('Google Ads lead missing mobile/email', payload);
+      return json({ success: true, skipped: true, reason: 'missing_contact' });
     }
 
     // ─────────── Duplicate detection ───────────
