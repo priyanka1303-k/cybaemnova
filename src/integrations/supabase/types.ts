@@ -25653,6 +25653,152 @@ export type Database = {
           },
         ]
       }
+      marketing_landing_page_submissions: {
+        Row: {
+          created_at: string
+          id: string
+          ip_address: string | null
+          landing_page_id: string
+          lead_id: string | null
+          referrer: string | null
+          submitted_data: Json
+          tenant_id: string
+          user_agent: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          landing_page_id: string
+          lead_id?: string | null
+          referrer?: string | null
+          submitted_data?: Json
+          tenant_id: string
+          user_agent?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          landing_page_id?: string
+          lead_id?: string | null
+          referrer?: string | null
+          submitted_data?: Json
+          tenant_id?: string
+          user_agent?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_landing_page_submissions_landing_page_id_fkey"
+            columns: ["landing_page_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_landing_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketing_landing_pages: {
+        Row: {
+          body_content: Json
+          campaign_id: string | null
+          created_at: string
+          created_by: string | null
+          cta_label: string | null
+          cta_url: string | null
+          form_fields: Json
+          form_id: string | null
+          headline: string | null
+          hero_image_url: string | null
+          id: string
+          meta_description: string | null
+          meta_title: string | null
+          name: string
+          og_image_url: string | null
+          published_at: string | null
+          slug: string
+          status: string
+          subheadline: string | null
+          submissions_count: number
+          template: string
+          tenant_id: string
+          theme: Json
+          tracking_pixels: Json
+          updated_at: string
+          views_count: number
+        }
+        Insert: {
+          body_content?: Json
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          cta_label?: string | null
+          cta_url?: string | null
+          form_fields?: Json
+          form_id?: string | null
+          headline?: string | null
+          hero_image_url?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          name: string
+          og_image_url?: string | null
+          published_at?: string | null
+          slug: string
+          status?: string
+          subheadline?: string | null
+          submissions_count?: number
+          template?: string
+          tenant_id: string
+          theme?: Json
+          tracking_pixels?: Json
+          updated_at?: string
+          views_count?: number
+        }
+        Update: {
+          body_content?: Json
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          cta_label?: string | null
+          cta_url?: string | null
+          form_fields?: Json
+          form_id?: string | null
+          headline?: string | null
+          hero_image_url?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          name?: string
+          og_image_url?: string | null
+          published_at?: string | null
+          slug?: string
+          status?: string
+          subheadline?: string | null
+          submissions_count?: number
+          template?: string
+          tenant_id?: string
+          theme?: Json
+          tracking_pixels?: Json
+          updated_at?: string
+          views_count?: number
+        }
+        Relationships: []
+      }
       marketing_lead_events: {
         Row: {
           created_at: string

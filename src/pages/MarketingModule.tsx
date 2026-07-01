@@ -25,6 +25,7 @@ const StudioShell = React.lazy(() => import('@/components/marketing/studio/Studi
 const AdsIntegrations = React.lazy(() => import('@/components/marketing/ads/AdsIntegrations'));
 const ComingSoonPanel = React.lazy(() => import('@/components/marketing/ComingSoonPanel'));
 const BudgetSpendPanel = React.lazy(() => import('@/components/marketing/BudgetSpendPanel'));
+const LandingPagesPanel = React.lazy(() => import('@/components/marketing/landing/LandingPagesPanel'));
 
 const Loading = () => (
   <div className="flex items-center justify-center py-16">
@@ -67,7 +68,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/linkedin-ads': soon('LinkedIn Ads'),
   '/marketing/microsoft-ads': soon('Microsoft Ads'),
   '/marketing/whatsapp-campaigns': soon('WhatsApp Campaigns'),
-  '/marketing/landing-pages': soon('Landing Pages'),
+  '/marketing/landing-pages': <React.Suspense fallback={<Loading />}><LandingPagesPanel /></React.Suspense>,
   '/marketing/audiences': soon('Audiences'),
   '/marketing/conversion-tracking': soon('Conversion Tracking'),
   '/marketing/budget-spend': <React.Suspense fallback={<Loading />}><BudgetSpendPanel /></React.Suspense>,
