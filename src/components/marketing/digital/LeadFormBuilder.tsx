@@ -38,10 +38,12 @@ const LeadFormBuilder: React.FC = () => {
   const tenantId = tenant?.id;
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [formName, setFormName] = useState('');
   const [description, setDescription] = useState('');
   const [fields, setFields] = useState<FormField[]>(defaultFields);
   const [previewForm, setPreviewForm] = useState<any>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const { data: forms = [], isLoading } = useQuery({
     queryKey: ['dm_lead_forms', tenantId],
