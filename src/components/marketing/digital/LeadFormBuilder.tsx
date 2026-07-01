@@ -294,12 +294,27 @@ async function submitLeadForm(e) {
                     <Badge key={i} variant="outline" className="text-xs">{f.label}</Badge>
                   ))}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => copyEmbedCode(form)}>
                     <Copy className="w-3 h-3 mr-1" /> Copy Embed
                   </Button>
+                  <Button variant="outline" size="sm" onClick={() => copyHostedLink(form)}>
+                    <LinkIcon className="w-3 h-3 mr-1" /> Copy Link
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => window.open(getHostedUrl(form.id), '_blank')}>
+                    <ExternalLink className="w-3 h-3 mr-1" /> Open
+                  </Button>
                   <Button variant="outline" size="sm" onClick={() => setPreviewForm(previewForm?.id === form.id ? null : form)}>
                     <Eye className="w-3 h-3 mr-1" /> Preview
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => startEdit(form)}>
+                    <Pencil className="w-3 h-3 mr-1" /> Edit
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => toggleActive.mutate(form)}>
+                    <Power className="w-3 h-3 mr-1" /> {form.is_active ? 'Deactivate' : 'Activate'}
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setDeleteId(form.id)} className="text-destructive hover:text-destructive">
+                    <Trash2 className="w-3 h-3 mr-1" /> Delete
                   </Button>
                 </div>
                 {previewForm?.id === form.id && (
