@@ -68,7 +68,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/linkedin-ads': soon('LinkedIn Ads'),
   '/marketing/microsoft-ads': soon('Microsoft Ads'),
   '/marketing/whatsapp-campaigns': soon('WhatsApp Campaigns'),
-  '/marketing/landing-pages': soon('Landing Pages'),
+  '/marketing/landing-pages': <React.Suspense fallback={<Loading />}><LandingPagesPanel /></React.Suspense>,
   '/marketing/audiences': soon('Audiences'),
   '/marketing/conversion-tracking': soon('Conversion Tracking'),
   '/marketing/budget-spend': <React.Suspense fallback={<Loading />}><BudgetSpendPanel /></React.Suspense>,
