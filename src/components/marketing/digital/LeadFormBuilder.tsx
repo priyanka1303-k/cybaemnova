@@ -63,7 +63,7 @@ const LeadFormBuilder: React.FC = () => {
         .insert({
           form_name: formName,
           description,
-          fields: fields as any,
+          fields_config: fields as any,
           tenant_id: tenantId!,
           created_by: userData.user.id,
           is_active: true,
@@ -102,7 +102,7 @@ const LeadFormBuilder: React.FC = () => {
 
   const copyEmbedCode = (form: any) => {
     const endpoint = getEmbedUrl(form.id);
-    const formFields = (form.fields as FormField[]) || [];
+    const formFields = (form.fields_config as FormField[]) || [];
     const code = `<!-- Nova CRM Lead Form: ${form.form_name} -->
 <form id="nova-lead-form" onsubmit="submitLeadForm(event)">
 ${formFields.map((f) => `  <label>${f.label}${f.required ? ' *' : ''}</label>
@@ -225,7 +225,7 @@ async function submitLeadForm(e) {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-1 mb-3">
-                  {((form.fields as FormField[]) || []).map((f, i) => (
+                  {((form.fields_config as FormField[]) || []).map((f, i) => (
                     <Badge key={i} variant="outline" className="text-xs">{f.label}</Badge>
                   ))}
                 </div>
@@ -240,7 +240,7 @@ async function submitLeadForm(e) {
                 {previewForm?.id === form.id && (
                   <div className="mt-4 p-4 border rounded-md bg-muted/50 space-y-3">
                     <h4 className="font-medium text-sm">Form Preview</h4>
-                    {((form.fields as FormField[]) || []).map((f, i) => (
+                    {((form.fields_config as FormField[]) || []).map((f, i) => (
                       <div key={i}>
                         <Label className="text-xs">{f.label}{f.required && ' *'}</Label>
                         <Input placeholder={f.placeholder || f.label} disabled className="mt-1" />
