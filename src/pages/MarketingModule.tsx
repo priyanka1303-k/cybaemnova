@@ -26,6 +26,7 @@ const AdsIntegrations = React.lazy(() => import('@/components/marketing/ads/AdsI
 const ComingSoonPanel = React.lazy(() => import('@/components/marketing/ComingSoonPanel'));
 const BudgetSpendPanel = React.lazy(() => import('@/components/marketing/BudgetSpendPanel'));
 const LandingPagesPanel = React.lazy(() => import('@/components/marketing/landing/LandingPagesPanel'));
+const LinkedInAdsIntegrationPanel = React.lazy(() => import('@/components/marketing/digital/LinkedInAdsIntegrationPanel'));
 
 const Loading = () => (
   <div className="flex items-center justify-center py-16">
@@ -65,7 +66,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/studio/brand-kits': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/approvals': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/meta-ads': soon('Meta Ads'),
-  '/marketing/linkedin-ads': soon('LinkedIn Ads'),
+  '/marketing/linkedin-ads': <React.Suspense fallback={<Loading />}><LinkedInAdsIntegrationPanel /></React.Suspense>,
   '/marketing/microsoft-ads': soon('Microsoft Ads'),
   '/marketing/whatsapp-campaigns': soon('WhatsApp Campaigns'),
   '/marketing/landing-pages': <React.Suspense fallback={<Loading />}><LandingPagesPanel /></React.Suspense>,
