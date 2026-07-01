@@ -1,20 +1,27 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Search, Pencil, Trash2, Eye } from 'lucide-react';
+import {
+  Plus, Search, Pencil, Trash2, Eye, MoreHorizontal,
+  Play, Pause, Copy, Archive, CalendarClock, CheckCircle2, Loader2,
+} from 'lucide-react';
 import { useMarketingCampaigns, CAMPAIGN_CHANNELS, CAMPAIGN_STATUS_OPTIONS, MarketingCampaign } from '@/hooks/useMarketingCampaigns';
 import { format } from 'date-fns';
 import CampaignFormDialog from './CampaignFormDialog';
 import CampaignDetailDialog from './CampaignDetailDialog';
+import ScheduleCampaignDialog from './ScheduleCampaignDialog';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Loader2 } from 'lucide-react';
+
 
 const statusColors: Record<string, string> = {
   draft: 'bg-muted text-muted-foreground',
@@ -25,13 +32,19 @@ const statusColors: Record<string, string> = {
 };
 
 const CampaignList: React.FC = () => {
-  const { campaigns, isLoading, deleteCampaign } = useMarketingCampaigns();
+  const {
+    campaigns, isLoading, deleteCampaign,
+    setCampaignStatus, duplicateCampaign,
+  } = useMarketingCampaigns();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [channelFilter, setChannelFilter] = useState<string>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const [editCampaign, setEditCampaign] = useState<MarketingCampaign | null>(null);
   const [viewCampaign, setViewCampaign] = useState<MarketingCampaign | null>(null);
+  const [scheduleCampaign, setScheduleCampaign] = useState<MarketingCampaign | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<MarketingCampaign | null>(null);
+
 
   const filtered = campaigns.filter(c => {
     if (search && !c.campaign_name.toLowerCase().includes(search.toLowerCase())) return false;
@@ -120,32 +133,54 @@ const CampaignList: React.FC = () => {
                     </TableCell>
                     <TableCell className="text-sm">{(c as any).owner?.full_name || '—'}</TableCell>
                     <TableCell className="text-right" onClick={e => e.stopPropagation()}>
-                      <div className="flex gap-1 justify-end">
+                      <div className="flex gap-1 justify-end items-center">
                         <Button variant="ghost" size="icon" onClick={() => setViewCampaign(c)}>
                           <Eye className="w-4 h-4" />
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => setEditCampaign(c)}>
                           <Pencil className="w-4 h-4" />
                         </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button variant="ghost" size="icon" className="text-destructive">
-                              <Trash2 className="w-4 h-4" />
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="w-4 h-4" />
                             </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Delete campaign?</AlertDialogTitle>
-                              <AlertDialogDescription>This action cannot be undone.</AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => deleteCampaign.mutate(c.id)}>Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            {c.status !== 'active' && (
+                              <DropdownMenuItem onClick={() => setCampaignStatus.mutate({ id: c.id, status: 'active' })}>
+                                <Play className="w-4 h-4 mr-2" /> {c.status === 'paused' ? 'Resume' : 'Activate'}
+                              </DropdownMenuItem>
+                            )}
+                            {c.status === 'active' && (
+                              <DropdownMenuItem onClick={() => setCampaignStatus.mutate({ id: c.id, status: 'paused' })}>
+                                <Pause className="w-4 h-4 mr-2" /> Pause
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem onClick={() => setScheduleCampaign(c)}>
+                              <CalendarClock className="w-4 h-4 mr-2" /> Schedule
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => duplicateCampaign.mutate(c)}>
+                              <Copy className="w-4 h-4 mr-2" /> Duplicate / Clone
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setCampaignStatus.mutate({ id: c.id, status: 'completed' })}>
+                              <CheckCircle2 className="w-4 h-4 mr-2" /> Mark Completed
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setCampaignStatus.mutate({ id: c.id, status: 'cancelled' })}>
+                              <Archive className="w-4 h-4 mr-2" /> Archive
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-destructive focus:text-destructive"
+                              onClick={() => setDeleteTarget(c)}
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" /> Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </TableCell>
+
                   </TableRow>
                 ))
               )}
@@ -162,8 +197,37 @@ const CampaignList: React.FC = () => {
       {viewCampaign && (
         <CampaignDetailDialog open={!!viewCampaign} onOpenChange={() => setViewCampaign(null)} campaign={viewCampaign} />
       )}
+      {scheduleCampaign && (
+        <ScheduleCampaignDialog
+          open={!!scheduleCampaign}
+          onOpenChange={() => setScheduleCampaign(null)}
+          campaign={scheduleCampaign}
+        />
+      )}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete campaign?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete "{deleteTarget?.campaign_name}". This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (deleteTarget) deleteCampaign.mutate(deleteTarget.id);
+                setDeleteTarget(null);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
 
 export default CampaignList;
+
