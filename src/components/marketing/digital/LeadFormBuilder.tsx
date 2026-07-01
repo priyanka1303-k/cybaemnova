@@ -63,7 +63,7 @@ const LeadFormBuilder: React.FC = () => {
         .insert({
           form_name: formName,
           description,
-          fields: fields as any,
+          fields_config: fields as any,
           tenant_id: tenantId!,
           created_by: userData.user.id,
           is_active: true,
