@@ -110,7 +110,7 @@ const GoogleAdsIntegrationPanel: React.FC = () => {
       <div>
         <h2 className="text-[22px] font-semibold text-foreground">Google Ads Integration</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Pull leads from Google Ads Lead Form Extensions directly into your CRM via webhook. Leads are auto-assigned to your sales executives and de-duplicated by mobile number.
+          Pull leads from Google Ads Lead Form Extensions in real-time. Captured leads flow into the Marketing Dashboard, Lead Sources analytics, Marketing Leads list, and are auto-assigned to sales executives in the CRM (de-duplicated by mobile).
         </p>
       </div>
 
