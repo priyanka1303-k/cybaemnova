@@ -22,7 +22,7 @@ const LeadFormBuilder = React.lazy(() => import('@/components/marketing/digital/
 const CampaignDashboard = React.lazy(() => import('@/components/marketing/digital/CampaignDashboard'));
 const GoogleAdsIntegrationPanel = React.lazy(() => import('@/components/marketing/digital/GoogleAdsIntegrationPanel'));
 const StudioShell = React.lazy(() => import('@/components/marketing/studio/StudioShell'));
-const AdsShell = React.lazy(() => import('@/components/marketing/ads/AdsShell'));
+const AdsIntegrations = React.lazy(() => import('@/components/marketing/ads/AdsIntegrations'));
 
 const Loading = () => (
   <div className="flex items-center justify-center py-16">
@@ -52,6 +52,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/lead-forms': <React.Suspense fallback={<Loading />}><LeadFormBuilder /></React.Suspense>,
   '/marketing/dm-dashboard': <React.Suspense fallback={<Loading />}><CampaignDashboard /></React.Suspense>,
   '/marketing/google-ads': <React.Suspense fallback={<Loading />}><GoogleAdsIntegrationPanel /></React.Suspense>,
+  '/marketing/ads-integrations': <React.Suspense fallback={<Loading />}><AdsIntegrations /></React.Suspense>,
   '/marketing/studio': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/library': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/brand-kits': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
@@ -60,13 +61,7 @@ const contentMap: Record<string, React.ReactNode> = {
 
 const MarketingModule: React.FC = () => {
   const location = useLocation();
-  let content: React.ReactNode;
-  if (location.pathname.startsWith('/marketing/ads')) {
-    content = <React.Suspense fallback={<Loading />}><AdsShell /></React.Suspense>;
-  } else {
-    content = contentMap[location.pathname] || contentMap['/marketing'];
-  }
-
+  const content = contentMap[location.pathname] || contentMap['/marketing'];
 
   return (
     <MainLayout>

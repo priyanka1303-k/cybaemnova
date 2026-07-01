@@ -1018,6 +1018,39 @@ export type Database = {
           },
         ]
       }
+      ad_oauth_states: {
+        Row: {
+          code_verifier: string | null
+          created_at: string
+          expires_at: string
+          platform: string
+          redirect_to: string | null
+          state: string
+          tenant_id: string
+          user_id: string
+        }
+        Insert: {
+          code_verifier?: string | null
+          created_at?: string
+          expires_at?: string
+          platform: string
+          redirect_to?: string | null
+          state: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          code_verifier?: string | null
+          created_at?: string
+          expires_at?: string
+          platform?: string
+          redirect_to?: string | null
+          state?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ad_platform_connections: {
         Row: {
           access_token: string | null
@@ -25667,7 +25700,10 @@ export type Database = {
       }
       marketing_leads: {
         Row: {
+          ad_campaign_id: string | null
+          ad_group_external_id: string | null
           assigned_to: string | null
+          campaign_external_id: string | null
           campaign_id: string | null
           company_name: string | null
           converted_at: string | null
@@ -25678,13 +25714,18 @@ export type Database = {
           deleted_at: string | null
           deleted_by: string | null
           designation: string | null
+          device: string | null
           email: string | null
           engaged_at: string | null
+          external_lead_id: string | null
+          gclid: string | null
           id: string
           is_deleted: boolean
+          keyword: string | null
           lead_name: string
           lead_score: number
           lead_source: string
+          location: string | null
           mql_at: string | null
           notes: string | null
           phone: string | null
@@ -25703,7 +25744,10 @@ export type Database = {
           utm_term: string | null
         }
         Insert: {
+          ad_campaign_id?: string | null
+          ad_group_external_id?: string | null
           assigned_to?: string | null
+          campaign_external_id?: string | null
           campaign_id?: string | null
           company_name?: string | null
           converted_at?: string | null
@@ -25714,13 +25758,18 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           designation?: string | null
+          device?: string | null
           email?: string | null
           engaged_at?: string | null
+          external_lead_id?: string | null
+          gclid?: string | null
           id?: string
           is_deleted?: boolean
+          keyword?: string | null
           lead_name: string
           lead_score?: number
           lead_source?: string
+          location?: string | null
           mql_at?: string | null
           notes?: string | null
           phone?: string | null
@@ -25739,7 +25788,10 @@ export type Database = {
           utm_term?: string | null
         }
         Update: {
+          ad_campaign_id?: string | null
+          ad_group_external_id?: string | null
           assigned_to?: string | null
+          campaign_external_id?: string | null
           campaign_id?: string | null
           company_name?: string | null
           converted_at?: string | null
@@ -25750,13 +25802,18 @@ export type Database = {
           deleted_at?: string | null
           deleted_by?: string | null
           designation?: string | null
+          device?: string | null
           email?: string | null
           engaged_at?: string | null
+          external_lead_id?: string | null
+          gclid?: string | null
           id?: string
           is_deleted?: boolean
+          keyword?: string | null
           lead_name?: string
           lead_score?: number
           lead_source?: string
+          location?: string | null
           mql_at?: string | null
           notes?: string | null
           phone?: string | null
@@ -25775,6 +25832,13 @@ export type Database = {
           utm_term?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "marketing_leads_ad_campaign_id_fkey"
+            columns: ["ad_campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "marketing_leads_campaign_id_fkey"
             columns: ["campaign_id"]
