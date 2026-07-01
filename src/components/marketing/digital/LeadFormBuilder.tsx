@@ -12,7 +12,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Plus, FileText, Trash2, GripVertical, Copy, ExternalLink, Eye } from 'lucide-react';
+import { Plus, FileText, Trash2, GripVertical, Copy, ExternalLink, Eye, Pencil, Link as LinkIcon, Power } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 interface FormField {
   id: string;
