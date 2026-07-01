@@ -66,7 +66,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/studio/brand-kits': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/studio/approvals': <React.Suspense fallback={<Loading />}><StudioShell /></React.Suspense>,
   '/marketing/meta-ads': soon('Meta Ads'),
-  '/marketing/linkedin-ads': soon('LinkedIn Ads'),
+  '/marketing/linkedin-ads': <React.Suspense fallback={<Loading />}><LinkedInAdsIntegrationPanel /></React.Suspense>,
   '/marketing/microsoft-ads': soon('Microsoft Ads'),
   '/marketing/whatsapp-campaigns': soon('WhatsApp Campaigns'),
   '/marketing/landing-pages': <React.Suspense fallback={<Loading />}><LandingPagesPanel /></React.Suspense>,
