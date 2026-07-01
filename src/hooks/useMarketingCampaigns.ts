@@ -154,5 +154,91 @@ export const useMarketingCampaigns = () => {
     },
   });
 
-  return { campaigns, isLoading, createCampaign, updateCampaign, deleteCampaign };
+  const setCampaignStatus = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: MarketingCampaign['status'] }) => {
+      const { data, error } = await (supabase as any)
+        .from('marketing_campaigns')
+        .update({ status })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data: any, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['marketing_campaigns'] });
+      const labels: Record<string, string> = {
+        active: 'Activated', paused: 'Paused', completed: 'Completed',
+        cancelled: 'Archived', draft: 'Moved to draft',
+      };
+      toast({ title: `Campaign ${labels[vars.status] || 'updated'}` });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Status change failed', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const duplicateCampaign = useMutation({
+    mutationFn: async (campaign: MarketingCampaign) => {
+      const { data: profile } = await supabase
+        .from('profiles').select('tenant_id').eq('id', user!.id).single();
+      const {
+        id, created_at, updated_at, owner, leads_generated, prospects_created,
+        deals_converted, spent, cost_per_lead, conversion_rate, ...rest
+      } = campaign as any;
+      const { data, error } = await (supabase as any)
+        .from('marketing_campaigns')
+        .insert([{
+          ...rest,
+          campaign_name: `${campaign.campaign_name} (Copy)`,
+          status: 'draft',
+          spent: 0,
+          leads_generated: 0,
+          prospects_created: 0,
+          deals_converted: 0,
+          cost_per_lead: 0,
+          conversion_rate: 0,
+          tenant_id: profile?.tenant_id,
+          created_by: user!.id,
+        }])
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['marketing_campaigns'] });
+      toast({ title: 'Campaign duplicated' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Duplicate failed', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  const scheduleCampaign = useMutation({
+    mutationFn: async ({ id, start_date, end_date }: { id: string; start_date: string; end_date: string | null }) => {
+      const { data, error } = await (supabase as any)
+        .from('marketing_campaigns')
+        .update({ start_date, end_date, status: 'active' })
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['marketing_campaigns'] });
+      toast({ title: 'Campaign scheduled' });
+    },
+    onError: (error: Error) => {
+      toast({ title: 'Schedule failed', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  return {
+    campaigns, isLoading,
+    createCampaign, updateCampaign, deleteCampaign,
+    setCampaignStatus, duplicateCampaign, scheduleCampaign,
+  };
 };
+
