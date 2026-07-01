@@ -12,7 +12,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Plus, FileText, Trash2, GripVertical, Copy, ExternalLink, Eye } from 'lucide-react';
+import { Plus, FileText, Trash2, GripVertical, Copy, ExternalLink, Eye, Pencil, Link as LinkIcon, Power } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 interface FormField {
   id: string;
@@ -34,10 +38,12 @@ const LeadFormBuilder: React.FC = () => {
   const tenantId = tenant?.id;
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [formName, setFormName] = useState('');
   const [description, setDescription] = useState('');
   const [fields, setFields] = useState<FormField[]>(defaultFields);
   const [previewForm, setPreviewForm] = useState<any>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const { data: forms = [], isLoading } = useQuery({
     queryKey: ['dm_lead_forms', tenantId],
@@ -54,10 +60,27 @@ const LeadFormBuilder: React.FC = () => {
     enabled: !!tenantId,
   });
 
-  const createForm = useMutation({
+  const resetForm = () => {
+    setEditingId(null);
+    setFormName('');
+    setDescription('');
+    setFields(defaultFields);
+  };
+
+  const saveForm = useMutation({
     mutationFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
+      if (editingId) {
+        const { data, error } = await supabase
+          .from('dm_lead_forms')
+          .update({ form_name: formName, description, fields_config: fields as any })
+          .eq('id', editingId)
+          .select()
+          .single();
+        if (error) throw error;
+        return data;
+      }
       const { data, error } = await supabase
         .from('dm_lead_forms')
         .insert({
@@ -75,14 +98,56 @@ const LeadFormBuilder: React.FC = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['dm_lead_forms'] });
-      toast.success('Lead form created!');
+      toast.success(editingId ? 'Lead form updated!' : 'Lead form created!');
       setOpen(false);
-      setFormName('');
-      setDescription('');
-      setFields(defaultFields);
+      resetForm();
     },
     onError: (err: any) => toast.error(err.message),
   });
+
+  const toggleActive = useMutation({
+    mutationFn: async (form: any) => {
+      const { error } = await supabase
+        .from('dm_lead_forms')
+        .update({ is_active: !form.is_active })
+        .eq('id', form.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dm_lead_forms'] });
+      toast.success('Status updated');
+    },
+    onError: (err: any) => toast.error(err.message),
+  });
+
+  const deleteForm = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('dm_lead_forms').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dm_lead_forms'] });
+      toast.success('Lead form deleted');
+      setDeleteId(null);
+    },
+    onError: (err: any) => toast.error(err.message),
+  });
+
+  const startEdit = (form: any) => {
+    setEditingId(form.id);
+    setFormName(form.form_name);
+    setDescription(form.description || '');
+    setFields((form.fields_config as FormField[]) || defaultFields);
+    setOpen(true);
+  };
+
+  const getHostedUrl = (formId: string) => `${window.location.origin}/forms/${formId}`;
+
+  const copyHostedLink = (form: any) => {
+    navigator.clipboard.writeText(getHostedUrl(form.id));
+    toast.success('Public form link copied!');
+  };
+
 
   const addField = () => {
     setFields([...fields, { id: Date.now().toString(), label: '', type: 'text', required: false, placeholder: '' }]);
@@ -134,13 +199,13 @@ async function submitLeadForm(e) {
           <h2 className="text-xl font-semibold text-foreground">Lead Forms</h2>
           <p className="text-sm text-muted-foreground">Create lead capture forms that auto-create prospects in CRM</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
           <DialogTrigger asChild>
-            <Button><Plus className="w-4 h-4 mr-2" /> Create Form</Button>
+            <Button onClick={resetForm}><Plus className="w-4 h-4 mr-2" /> Create Form</Button>
           </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Create Lead Capture Form</DialogTitle>
+              <DialogTitle>{editingId ? 'Edit Lead Form' : 'Create Lead Capture Form'}</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 pt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -191,8 +256,8 @@ async function submitLeadForm(e) {
                 ))}
               </div>
 
-              <Button onClick={() => createForm.mutate()} disabled={!formName || fields.length === 0 || createForm.isPending} className="w-full">
-                {createForm.isPending ? 'Creating...' : 'Create Lead Form'}
+              <Button onClick={() => saveForm.mutate()} disabled={!formName || fields.length === 0 || saveForm.isPending} className="w-full">
+                {saveForm.isPending ? 'Saving...' : editingId ? 'Update Lead Form' : 'Create Lead Form'}
               </Button>
             </div>
           </DialogContent>
@@ -229,12 +294,27 @@ async function submitLeadForm(e) {
                     <Badge key={i} variant="outline" className="text-xs">{f.label}</Badge>
                   ))}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button variant="outline" size="sm" onClick={() => copyEmbedCode(form)}>
                     <Copy className="w-3 h-3 mr-1" /> Copy Embed
                   </Button>
+                  <Button variant="outline" size="sm" onClick={() => copyHostedLink(form)}>
+                    <LinkIcon className="w-3 h-3 mr-1" /> Copy Link
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => window.open(getHostedUrl(form.id), '_blank')}>
+                    <ExternalLink className="w-3 h-3 mr-1" /> Open
+                  </Button>
                   <Button variant="outline" size="sm" onClick={() => setPreviewForm(previewForm?.id === form.id ? null : form)}>
                     <Eye className="w-3 h-3 mr-1" /> Preview
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => startEdit(form)}>
+                    <Pencil className="w-3 h-3 mr-1" /> Edit
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => toggleActive.mutate(form)}>
+                    <Power className="w-3 h-3 mr-1" /> {form.is_active ? 'Deactivate' : 'Activate'}
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setDeleteId(form.id)} className="text-destructive hover:text-destructive">
+                    <Trash2 className="w-3 h-3 mr-1" /> Delete
                   </Button>
                 </div>
                 {previewForm?.id === form.id && (
@@ -254,6 +334,26 @@ async function submitLeadForm(e) {
           ))}
         </div>
       )}
+
+      <AlertDialog open={!!deleteId} onOpenChange={(v) => !v && setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this lead form?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. The form will stop accepting submissions immediately.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteId && deleteForm.mutate(deleteId)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
