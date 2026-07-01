@@ -21,7 +21,7 @@ const MicrosoftAdsPanel: React.FC = () => {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase.from('leads').select('id, name, email, phone, company, created_at, city').eq('lead_source','microsoft_ads').order('created_at',{ascending:false}).limit(5);
+      const { data } = await supabase.from('leads').select('id, name, email, phone, company, created_at, city').eq('lead_source','custom_api' as any).order('created_at',{ascending:false}).limit(5);
       setLeads(data || []);
     })();
     setSecret('mads_' + Math.random().toString(36).slice(2, 14));
