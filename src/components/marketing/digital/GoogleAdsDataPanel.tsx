@@ -157,6 +157,22 @@ const GoogleAdsDataPanel: React.FC = () => {
     return m;
   }, [creatives]);
 
+  const totals = useMemo(() => {
+    let impressions = 0, clicks = 0, cost = 0, conversions = 0;
+    for (const c of campaigns) {
+      const m = c.platform_config || {};
+      impressions += m.impressions || 0;
+      clicks += m.clicks || 0;
+      cost += m.cost || 0;
+      conversions += m.conversions || 0;
+    }
+    const ctr = impressions ? (clicks / impressions) * 100 : 0;
+    const cpc = clicks ? cost / clicks : 0;
+    const cpa = conversions ? cost / conversions : 0;
+    const activeCount = campaigns.filter((c) => c.status === 'active').length;
+    return { impressions, clicks, cost, conversions, ctr, cpc, cpa, activeCount };
+  }, [campaigns]);
+
   if (!accounts.length) {
     const hasConnection = connections.length > 0;
     return (
@@ -210,6 +226,27 @@ const GoogleAdsDataPanel: React.FC = () => {
             {syncing ? 'Syncing…' : 'Sync now'}
           </Button>
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+        {[
+          { label: 'Active', value: num.format(totals.activeCount), sub: `${campaigns.length} total` },
+          { label: 'Impressions', value: num.format(totals.impressions) },
+          { label: 'Clicks', value: num.format(totals.clicks) },
+          { label: 'CTR', value: `${totals.ctr.toFixed(2)}%` },
+          { label: 'Spend', value: fmt.format(totals.cost) },
+          { label: 'Avg CPC', value: fmt.format(Math.round(totals.cpc)) },
+          { label: 'Conversions', value: num.format(Math.round(totals.conversions)) },
+          { label: 'CPA', value: totals.cpa ? fmt.format(Math.round(totals.cpa)) : '—' },
+        ].map((k) => (
+          <Card key={k.label} className="rounded-xl">
+            <CardContent className="p-3">
+              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{k.label}</div>
+              <div className="text-[22px] font-semibold text-foreground leading-tight mt-0.5">{k.value}</div>
+              {k.sub && <div className="text-[11px] text-muted-foreground">{k.sub}</div>}
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       <Tabs defaultValue="campaigns">
