@@ -308,6 +308,7 @@ const App = () => (
                   <Suspense fallback={<PageLoader />}>
                   <Routes>
                     {/* Public marketing pages */}
+                    <Route path="/lp/:slug" element={<PublicLandingPage />} />
                     <Route path="/" element={<Home />} />
                     <Route path="/product" element={<Product />} />
                     <Route path="/features" element={<Features />} />
