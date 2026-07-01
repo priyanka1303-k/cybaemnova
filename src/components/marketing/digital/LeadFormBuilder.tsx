@@ -256,8 +256,8 @@ async function submitLeadForm(e) {
                 ))}
               </div>
 
-              <Button onClick={() => createForm.mutate()} disabled={!formName || fields.length === 0 || createForm.isPending} className="w-full">
-                {createForm.isPending ? 'Creating...' : 'Create Lead Form'}
+              <Button onClick={() => saveForm.mutate()} disabled={!formName || fields.length === 0 || saveForm.isPending} className="w-full">
+                {saveForm.isPending ? 'Saving...' : editingId ? 'Update Lead Form' : 'Create Lead Form'}
               </Button>
             </div>
           </DialogContent>
