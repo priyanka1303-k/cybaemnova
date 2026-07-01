@@ -17,6 +17,7 @@ import CookieConsentBanner from "@/components/compliance/CookieConsentBanner";
 
 // Public pages — eagerly loaded for fast LCP
 import Home from "./pages/public/Home";
+import PublicLandingPage from "./pages/PublicLandingPage";
 import Auth from "./pages/Auth";
 
 // Technician Mobile PWA
