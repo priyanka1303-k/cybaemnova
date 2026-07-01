@@ -274,6 +274,810 @@ export type Database = {
         }
         Relationships: []
       }
+      ad_accounts: {
+        Row: {
+          account_name: string
+          connection_id: string
+          created_at: string
+          currency_code: string | null
+          external_account_id: string
+          id: string
+          is_manager: boolean
+          metadata: Json
+          parent_account_id: string | null
+          platform: Database["public"]["Enums"]["ad_platform"]
+          status: string
+          tenant_id: string
+          timezone: string | null
+          updated_at: string
+        }
+        Insert: {
+          account_name: string
+          connection_id: string
+          created_at?: string
+          currency_code?: string | null
+          external_account_id: string
+          id?: string
+          is_manager?: boolean
+          metadata?: Json
+          parent_account_id?: string | null
+          platform: Database["public"]["Enums"]["ad_platform"]
+          status?: string
+          tenant_id: string
+          timezone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          account_name?: string
+          connection_id?: string
+          created_at?: string
+          currency_code?: string | null
+          external_account_id?: string
+          id?: string
+          is_manager?: boolean
+          metadata?: Json
+          parent_account_id?: string | null
+          platform?: Database["public"]["Enums"]["ad_platform"]
+          status?: string
+          tenant_id?: string
+          timezone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_accounts_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "ad_platform_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_accounts_parent_account_id_fkey"
+            columns: ["parent_account_id"]
+            isOneToOne: false
+            referencedRelation: "ad_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_audiences: {
+        Row: {
+          age_max: number | null
+          age_min: number | null
+          audience_type: string
+          campaign_id: string | null
+          created_at: string
+          customer_match_list: string | null
+          definition: Json
+          estimated_size: number | null
+          genders: string[] | null
+          id: string
+          income_brackets: string[] | null
+          interests: Json
+          lookalike_source: string | null
+          name: string
+          remarketing_source: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          age_max?: number | null
+          age_min?: number | null
+          audience_type?: string
+          campaign_id?: string | null
+          created_at?: string
+          customer_match_list?: string | null
+          definition?: Json
+          estimated_size?: number | null
+          genders?: string[] | null
+          id?: string
+          income_brackets?: string[] | null
+          interests?: Json
+          lookalike_source?: string | null
+          name: string
+          remarketing_source?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          age_max?: number | null
+          age_min?: number | null
+          audience_type?: string
+          campaign_id?: string | null
+          created_at?: string
+          customer_match_list?: string | null
+          definition?: Json
+          estimated_size?: number | null
+          genders?: string[] | null
+          id?: string
+          income_brackets?: string[] | null
+          interests?: Json
+          lookalike_source?: string | null
+          name?: string
+          remarketing_source?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_audiences_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_budget_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          acknowledged_by: string | null
+          alert_type: string
+          campaign_id: string
+          created_at: string
+          current_pct: number | null
+          id: string
+          is_acknowledged: boolean
+          message: string | null
+          severity: string
+          tenant_id: string
+          threshold_pct: number | null
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type: string
+          campaign_id: string
+          created_at?: string
+          current_pct?: number | null
+          id?: string
+          is_acknowledged?: boolean
+          message?: string | null
+          severity?: string
+          tenant_id: string
+          threshold_pct?: number | null
+        }
+        Update: {
+          acknowledged_at?: string | null
+          acknowledged_by?: string | null
+          alert_type?: string
+          campaign_id?: string
+          created_at?: string
+          current_pct?: number | null
+          id?: string
+          is_acknowledged?: boolean
+          message?: string | null
+          severity?: string
+          tenant_id?: string
+          threshold_pct?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_budget_alerts_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_campaign_activity: {
+        Row: {
+          action: string
+          actor_id: string | null
+          campaign_id: string
+          created_at: string
+          description: string | null
+          id: string
+          new_values: Json | null
+          old_values: Json | null
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          campaign_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          campaign_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          new_values?: Json | null
+          old_values?: Json | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_campaign_activity_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_campaigns: {
+        Row: {
+          account_id: string | null
+          ai_health_score: number | null
+          ai_recommendations: Json
+          archived_at: string | null
+          bidding_strategy: string | null
+          campaign_type: Database["public"]["Enums"]["ad_campaign_type"]
+          created_at: string
+          created_by: string | null
+          currency_code: string | null
+          daily_budget: number | null
+          devices: string[] | null
+          end_date: string | null
+          external_campaign_id: string | null
+          id: string
+          landing_page_url: string | null
+          languages: string[] | null
+          locations: string[] | null
+          monthly_budget: number | null
+          name: string
+          networks: string[] | null
+          objective: string | null
+          platform: Database["public"]["Enums"]["ad_platform"]
+          platform_config: Json
+          start_date: string | null
+          status: Database["public"]["Enums"]["ad_campaign_status"]
+          target_cpa: number | null
+          target_roas: number | null
+          tenant_id: string
+          total_budget: number | null
+          updated_at: string
+          updated_by: string | null
+          utm_campaign: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          account_id?: string | null
+          ai_health_score?: number | null
+          ai_recommendations?: Json
+          archived_at?: string | null
+          bidding_strategy?: string | null
+          campaign_type?: Database["public"]["Enums"]["ad_campaign_type"]
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string | null
+          daily_budget?: number | null
+          devices?: string[] | null
+          end_date?: string | null
+          external_campaign_id?: string | null
+          id?: string
+          landing_page_url?: string | null
+          languages?: string[] | null
+          locations?: string[] | null
+          monthly_budget?: number | null
+          name: string
+          networks?: string[] | null
+          objective?: string | null
+          platform?: Database["public"]["Enums"]["ad_platform"]
+          platform_config?: Json
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          target_cpa?: number | null
+          target_roas?: number | null
+          tenant_id: string
+          total_budget?: number | null
+          updated_at?: string
+          updated_by?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          account_id?: string | null
+          ai_health_score?: number | null
+          ai_recommendations?: Json
+          archived_at?: string | null
+          bidding_strategy?: string | null
+          campaign_type?: Database["public"]["Enums"]["ad_campaign_type"]
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string | null
+          daily_budget?: number | null
+          devices?: string[] | null
+          end_date?: string | null
+          external_campaign_id?: string | null
+          id?: string
+          landing_page_url?: string | null
+          languages?: string[] | null
+          locations?: string[] | null
+          monthly_budget?: number | null
+          name?: string
+          networks?: string[] | null
+          objective?: string | null
+          platform?: Database["public"]["Enums"]["ad_platform"]
+          platform_config?: Json
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          target_cpa?: number | null
+          target_roas?: number | null
+          tenant_id?: string
+          total_budget?: number | null
+          updated_at?: string
+          updated_by?: string | null
+          utm_campaign?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_campaigns_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "ad_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_conversions: {
+        Row: {
+          ad_group_id: string | null
+          campaign_id: string | null
+          conversion_value: number | null
+          created_at: string
+          currency_code: string | null
+          device: string | null
+          event_name: string
+          event_type: string
+          fbclid: string | null
+          gclid: string | null
+          id: string
+          keyword_id: string | null
+          landing_page: string | null
+          lead_id: string | null
+          location: string | null
+          marketing_lead_id: string | null
+          occurred_at: string
+          raw_payload: Json
+          tenant_id: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          ad_group_id?: string | null
+          campaign_id?: string | null
+          conversion_value?: number | null
+          created_at?: string
+          currency_code?: string | null
+          device?: string | null
+          event_name: string
+          event_type?: string
+          fbclid?: string | null
+          gclid?: string | null
+          id?: string
+          keyword_id?: string | null
+          landing_page?: string | null
+          lead_id?: string | null
+          location?: string | null
+          marketing_lead_id?: string | null
+          occurred_at?: string
+          raw_payload?: Json
+          tenant_id: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          ad_group_id?: string | null
+          campaign_id?: string | null
+          conversion_value?: number | null
+          created_at?: string
+          currency_code?: string | null
+          device?: string | null
+          event_name?: string
+          event_type?: string
+          fbclid?: string | null
+          gclid?: string | null
+          id?: string
+          keyword_id?: string | null
+          landing_page?: string | null
+          lead_id?: string | null
+          location?: string | null
+          marketing_lead_id?: string | null
+          occurred_at?: string
+          raw_payload?: Json
+          tenant_id?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_conversions_ad_group_id_fkey"
+            columns: ["ad_group_id"]
+            isOneToOne: false
+            referencedRelation: "ad_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_conversions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_conversions_keyword_id_fkey"
+            columns: ["keyword_id"]
+            isOneToOne: false
+            referencedRelation: "ad_keywords"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_creatives: {
+        Row: {
+          ad_format: string
+          ad_group_id: string | null
+          campaign_id: string
+          created_at: string
+          descriptions: Json
+          extensions: Json
+          external_ad_id: string | null
+          final_url: string | null
+          headlines: Json
+          id: string
+          images: Json
+          is_variant: boolean
+          metadata: Json
+          status: Database["public"]["Enums"]["ad_campaign_status"]
+          tenant_id: string
+          updated_at: string
+          variant_group: string | null
+          videos: Json
+        }
+        Insert: {
+          ad_format?: string
+          ad_group_id?: string | null
+          campaign_id: string
+          created_at?: string
+          descriptions?: Json
+          extensions?: Json
+          external_ad_id?: string | null
+          final_url?: string | null
+          headlines?: Json
+          id?: string
+          images?: Json
+          is_variant?: boolean
+          metadata?: Json
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          tenant_id: string
+          updated_at?: string
+          variant_group?: string | null
+          videos?: Json
+        }
+        Update: {
+          ad_format?: string
+          ad_group_id?: string | null
+          campaign_id?: string
+          created_at?: string
+          descriptions?: Json
+          extensions?: Json
+          external_ad_id?: string | null
+          final_url?: string | null
+          headlines?: Json
+          id?: string
+          images?: Json
+          is_variant?: boolean
+          metadata?: Json
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          tenant_id?: string
+          updated_at?: string
+          variant_group?: string | null
+          videos?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_creatives_ad_group_id_fkey"
+            columns: ["ad_group_id"]
+            isOneToOne: false
+            referencedRelation: "ad_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_creatives_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_daily_metrics: {
+        Row: {
+          ad_group_id: string | null
+          campaign_id: string
+          clicks: number
+          conversions: number
+          cpa: number | null
+          cpc: number | null
+          created_at: string
+          ctr: number | null
+          device: string | null
+          hour_of_day: number | null
+          id: string
+          impressions: number
+          keyword_id: string | null
+          location: string | null
+          metric_date: string
+          revenue: number
+          roas: number | null
+          spend: number
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          ad_group_id?: string | null
+          campaign_id: string
+          clicks?: number
+          conversions?: number
+          cpa?: number | null
+          cpc?: number | null
+          created_at?: string
+          ctr?: number | null
+          device?: string | null
+          hour_of_day?: number | null
+          id?: string
+          impressions?: number
+          keyword_id?: string | null
+          location?: string | null
+          metric_date: string
+          revenue?: number
+          roas?: number | null
+          spend?: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          ad_group_id?: string | null
+          campaign_id?: string
+          clicks?: number
+          conversions?: number
+          cpa?: number | null
+          cpc?: number | null
+          created_at?: string
+          ctr?: number | null
+          device?: string | null
+          hour_of_day?: number | null
+          id?: string
+          impressions?: number
+          keyword_id?: string | null
+          location?: string | null
+          metric_date?: string
+          revenue?: number
+          roas?: number | null
+          spend?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_daily_metrics_ad_group_id_fkey"
+            columns: ["ad_group_id"]
+            isOneToOne: false
+            referencedRelation: "ad_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_daily_metrics_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_daily_metrics_keyword_id_fkey"
+            columns: ["keyword_id"]
+            isOneToOne: false
+            referencedRelation: "ad_keywords"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_groups: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          default_bid: number | null
+          external_ad_group_id: string | null
+          id: string
+          metadata: Json
+          name: string
+          status: Database["public"]["Enums"]["ad_campaign_status"]
+          target_audience: Json
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          default_bid?: number | null
+          external_ad_group_id?: string | null
+          id?: string
+          metadata?: Json
+          name: string
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          target_audience?: Json
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          default_bid?: number | null
+          external_ad_group_id?: string | null
+          id?: string
+          metadata?: Json
+          name?: string
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          target_audience?: Json
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_groups_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_keywords: {
+        Row: {
+          ad_group_id: string | null
+          campaign_id: string
+          competition: string | null
+          cpc_bid: number | null
+          created_at: string
+          estimated_cpc: number | null
+          id: string
+          is_negative: boolean
+          keyword: string
+          match_type: Database["public"]["Enums"]["ad_keyword_match_type"]
+          metadata: Json
+          quality_score: number | null
+          search_volume: number | null
+          status: Database["public"]["Enums"]["ad_campaign_status"]
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          ad_group_id?: string | null
+          campaign_id: string
+          competition?: string | null
+          cpc_bid?: number | null
+          created_at?: string
+          estimated_cpc?: number | null
+          id?: string
+          is_negative?: boolean
+          keyword: string
+          match_type?: Database["public"]["Enums"]["ad_keyword_match_type"]
+          metadata?: Json
+          quality_score?: number | null
+          search_volume?: number | null
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          ad_group_id?: string | null
+          campaign_id?: string
+          competition?: string | null
+          cpc_bid?: number | null
+          created_at?: string
+          estimated_cpc?: number | null
+          id?: string
+          is_negative?: boolean
+          keyword?: string
+          match_type?: Database["public"]["Enums"]["ad_keyword_match_type"]
+          metadata?: Json
+          quality_score?: number | null
+          search_volume?: number | null
+          status?: Database["public"]["Enums"]["ad_campaign_status"]
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_keywords_ad_group_id_fkey"
+            columns: ["ad_group_id"]
+            isOneToOne: false
+            referencedRelation: "ad_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_keywords_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "ad_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_platform_connections: {
+        Row: {
+          access_token: string | null
+          connected_by: string | null
+          created_at: string
+          display_name: string
+          external_account_id: string | null
+          id: string
+          last_sync_at: string | null
+          last_sync_error: string | null
+          last_sync_status: string | null
+          metadata: Json
+          platform: Database["public"]["Enums"]["ad_platform"]
+          refresh_token: string | null
+          scopes: string[] | null
+          status: string
+          tenant_id: string
+          token_expires_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_token?: string | null
+          connected_by?: string | null
+          created_at?: string
+          display_name: string
+          external_account_id?: string | null
+          id?: string
+          last_sync_at?: string | null
+          last_sync_error?: string | null
+          last_sync_status?: string | null
+          metadata?: Json
+          platform: Database["public"]["Enums"]["ad_platform"]
+          refresh_token?: string | null
+          scopes?: string[] | null
+          status?: string
+          tenant_id: string
+          token_expires_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string | null
+          connected_by?: string | null
+          created_at?: string
+          display_name?: string
+          external_account_id?: string | null
+          id?: string
+          last_sync_at?: string | null
+          last_sync_error?: string | null
+          last_sync_status?: string | null
+          metadata?: Json
+          platform?: Database["public"]["Enums"]["ad_platform"]
+          refresh_token?: string | null
+          scopes?: string[] | null
+          status?: string
+          tenant_id?: string
+          token_expires_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       addons_master: {
         Row: {
           addon_key: string
@@ -43776,6 +44580,7 @@ export type Database = {
       }
       can_edit_pricing: { Args: { _user_id: string }; Returns: boolean }
       can_hard_delete_finance: { Args: { _uid: string }; Returns: boolean }
+      can_manage_ads: { Args: { _user: string }; Returns: boolean }
       can_manage_automations: {
         Args: { p_scope: string; p_scope_id?: string; p_user_id: string }
         Returns: boolean
@@ -44405,6 +45210,44 @@ export type Database = {
       user_role_keys: { Args: { _user_id: string }; Returns: string[] }
     }
     Enums: {
+      ad_campaign_status:
+        | "draft"
+        | "pending_review"
+        | "active"
+        | "paused"
+        | "archived"
+        | "ended"
+        | "failed"
+      ad_campaign_type:
+        | "search"
+        | "display"
+        | "shopping"
+        | "performance_max"
+        | "video"
+        | "demand_gen"
+        | "app"
+        | "lead_gen"
+        | "awareness"
+        | "traffic"
+        | "conversions"
+        | "engagement"
+        | "messages"
+        | "sales"
+      ad_keyword_match_type:
+        | "exact"
+        | "phrase"
+        | "broad"
+        | "negative_exact"
+        | "negative_phrase"
+        | "negative_broad"
+      ad_platform:
+        | "google_ads"
+        | "meta"
+        | "linkedin"
+        | "microsoft"
+        | "x"
+        | "tiktok"
+        | "youtube"
       agreement_installment_status:
         | "pending"
         | "invoiced"
@@ -45151,6 +45994,48 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ad_campaign_status: [
+        "draft",
+        "pending_review",
+        "active",
+        "paused",
+        "archived",
+        "ended",
+        "failed",
+      ],
+      ad_campaign_type: [
+        "search",
+        "display",
+        "shopping",
+        "performance_max",
+        "video",
+        "demand_gen",
+        "app",
+        "lead_gen",
+        "awareness",
+        "traffic",
+        "conversions",
+        "engagement",
+        "messages",
+        "sales",
+      ],
+      ad_keyword_match_type: [
+        "exact",
+        "phrase",
+        "broad",
+        "negative_exact",
+        "negative_phrase",
+        "negative_broad",
+      ],
+      ad_platform: [
+        "google_ads",
+        "meta",
+        "linkedin",
+        "microsoft",
+        "x",
+        "tiktok",
+        "youtube",
+      ],
       agreement_installment_status: [
         "pending",
         "invoiced",
