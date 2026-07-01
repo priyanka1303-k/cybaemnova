@@ -22,6 +22,7 @@ const LeadFormBuilder = React.lazy(() => import('@/components/marketing/digital/
 const CampaignDashboard = React.lazy(() => import('@/components/marketing/digital/CampaignDashboard'));
 const GoogleAdsIntegrationPanel = React.lazy(() => import('@/components/marketing/digital/GoogleAdsIntegrationPanel'));
 const StudioShell = React.lazy(() => import('@/components/marketing/studio/StudioShell'));
+const AdsShell = React.lazy(() => import('@/components/marketing/ads/AdsShell'));
 
 const Loading = () => (
   <div className="flex items-center justify-center py-16">
@@ -59,7 +60,13 @@ const contentMap: Record<string, React.ReactNode> = {
 
 const MarketingModule: React.FC = () => {
   const location = useLocation();
-  const content = contentMap[location.pathname] || contentMap['/marketing'];
+  let content: React.ReactNode;
+  if (location.pathname.startsWith('/marketing/ads')) {
+    content = <React.Suspense fallback={<Loading />}><AdsShell /></React.Suspense>;
+  } else {
+    content = contentMap[location.pathname] || contentMap['/marketing'];
+  }
+
 
   return (
     <MainLayout>
