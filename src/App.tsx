@@ -310,6 +310,7 @@ const App = () => (
                   <Routes>
                     {/* Public marketing pages */}
                     <Route path="/lp/:slug" element={<PublicLandingPage />} />
+                    <Route path="/forms/:formId" element={<PublicLeadForm />} />
                     <Route path="/" element={<Home />} />
                     <Route path="/product" element={<Product />} />
                     <Route path="/features" element={<Features />} />
