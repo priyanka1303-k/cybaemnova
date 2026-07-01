@@ -25,6 +25,7 @@ const StudioShell = React.lazy(() => import('@/components/marketing/studio/Studi
 const AdsIntegrations = React.lazy(() => import('@/components/marketing/ads/AdsIntegrations'));
 const ComingSoonPanel = React.lazy(() => import('@/components/marketing/ComingSoonPanel'));
 const BudgetSpendPanel = React.lazy(() => import('@/components/marketing/BudgetSpendPanel'));
+const LandingPagesPanel = React.lazy(() => import('@/components/marketing/landing/LandingPagesPanel'));
 
 const Loading = () => (
   <div className="flex items-center justify-center py-16">
