@@ -212,7 +212,7 @@ function BlockRenderer({ block }: { block: Block }) {
       return (
         <div
           style={{ textAlign: p.align, color: p.color, fontSize: p.fontSize, padding: '8px 16px', lineHeight: 1.6 }}
-          dangerouslySetInnerHTML={{ __html: block.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(block.content) }}
         />
       );
     case 'image':
@@ -246,7 +246,7 @@ function BlockRenderer({ block }: { block: Block }) {
     case 'html':
       return (
         <div className="px-4 py-2">
-          <div dangerouslySetInnerHTML={{ __html: block.content }} />
+          <div dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(block.content) }} />
         </div>
       );
   }
