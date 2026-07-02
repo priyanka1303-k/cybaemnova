@@ -311,6 +311,35 @@ const MarketingTasks: React.FC = () => {
 
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
+                      {activeTimer && (activeTimer as any).task_id === task.id ? (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          className="h-8"
+                          onClick={() => stopTimer.mutate((activeTimer as any).id)}
+                          disabled={stopTimer.isPending}
+                        >
+                          <Square className="w-3.5 h-3.5 mr-1" /> Stop
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8"
+                          disabled={!!activeTimer || startTimer.isPending}
+                          title={activeTimer ? 'Another timer is running' : 'Start timer for this task'}
+                          onClick={() => startTimer.mutate({
+                            task_id: task.id,
+                            module_type: 'marketing',
+                            related_record_id: task.id,
+                            related_record_name: task.title,
+                            is_billable: true,
+                            notes: task.title,
+                          })}
+                        >
+                          <Play className="w-3.5 h-3.5 mr-1" /> Start
+                        </Button>
+                      )}
                       <Select value={task.status} onValueChange={(v) => updateStatus.mutate({ id: task.id, status: v })}>
                         <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
                         <SelectContent>
