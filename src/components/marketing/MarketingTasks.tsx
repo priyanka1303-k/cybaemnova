@@ -73,6 +73,40 @@ const MarketingTasks: React.FC = () => {
     },
   });
 
+  const taskIds = useMemo(() => tasks.map((t: Task) => t.id), [tasks]);
+
+  const { data: timeStats = {} } = useQuery({
+    queryKey: ['marketing_task_time_stats', taskIds],
+    enabled: taskIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('time_entries')
+        .select('task_id, duration_minutes, start_time, end_time, is_running, user_id, user:profiles!time_entries_user_id_fkey(full_name)')
+        .in('task_id', taskIds);
+      if (error) throw error;
+      const map: Record<string, { totalMinutes: number; lastSession: string | null; byUser: Record<string, { name: string; minutes: number }>; running: boolean }> = {};
+      (data || []).forEach((e: any) => {
+        if (!e.task_id) return;
+        const bucket = map[e.task_id] || (map[e.task_id] = { totalMinutes: 0, lastSession: null, byUser: {}, running: false });
+        let mins = e.duration_minutes || 0;
+        if (e.is_running && e.start_time) {
+          mins = Math.floor((Date.now() - new Date(e.start_time).getTime()) / 60000);
+          bucket.running = true;
+        }
+        bucket.totalMinutes += mins;
+        const stamp = e.end_time || e.start_time;
+        if (stamp && (!bucket.lastSession || new Date(stamp) > new Date(bucket.lastSession))) {
+          bucket.lastSession = stamp;
+        }
+        const uname = e.user?.full_name || 'Unknown';
+        const u = bucket.byUser[e.user_id] || (bucket.byUser[e.user_id] = { name: uname, minutes: 0 });
+        u.minutes += mins;
+      });
+      return map;
+    },
+    refetchInterval: 30_000,
+  });
+
   const { data: users = [] } = useQuery({
     queryKey: ['marketing_task_users'],
     queryFn: async () => {
