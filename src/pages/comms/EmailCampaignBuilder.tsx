@@ -779,32 +779,121 @@ export default function EmailCampaignBuilder() {
         {/* HTML source */}
         <TabsContent value="html" className="mt-4">
           <Card className="rounded-lg">
-            <CardContent className="p-3">
+            <CardContent className="p-3 space-y-2">
+              {htmlReport && (
+                <>
+                  {htmlReport.errors.length > 0 && (
+                    <Alert variant="destructive" className="py-2">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription className="text-xs">
+                        {htmlReport.errors.join(' ')}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {htmlReport.errors.length === 0 && htmlReport.warnings.length > 0 && (
+                    <Alert className="py-2">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription className="text-xs">
+                        {htmlReport.warnings.join(' ')} Unsafe content will be stripped on save.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {htmlReport.ok && htmlReport.warnings.length === 0 && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-emerald-600">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> HTML is valid and sanitized.
+                    </div>
+                  )}
+                </>
+              )}
               <Textarea
                 value={htmlSource}
                 onChange={(e) => setHtmlSource(e.target.value)}
-                rows={28}
+                rows={26}
                 className="font-mono text-xs"
               />
-              <p className="text-[11px] text-muted-foreground mt-2">
-                Switching back to Design will replace your blocks with the edited HTML as a single Raw HTML block.
+              <p className="text-[11px] text-muted-foreground">
+                Switching back to Design will replace your blocks with the edited HTML as a single Raw HTML block. Scripts, iframes, and event handlers are stripped automatically.
               </p>
             </CardContent>
           </Card>
         </TabsContent>
 
         {/* Preview */}
-        <TabsContent value="preview" className="mt-4">
+        <TabsContent value="preview" className="mt-4 space-y-3">
+          <Card className="rounded-lg">
+            <CardContent className="p-3 flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-2">
+                <Switch checked={previewMerged} onCheckedChange={setPreviewMerged} id="merge-toggle" />
+                <Label htmlFor="merge-toggle" className="text-xs">Substitute merge tags with sample audience data</Label>
+              </div>
+              {missingTags.length > 0 && (
+                <div className="flex items-center gap-1.5 text-[11px] text-amber-600">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Unknown merge tags: {missingTags.map((t) => (
+                    <code key={t} className="mx-0.5 px-1 rounded bg-amber-500/10">{`{{${t}}}`}</code>
+                  ))}
+                </div>
+              )}
+              <div className="text-[11px] text-muted-foreground truncate max-w-full">
+                <span className="font-medium">Subject:</span> {previewMerged ? mergedSubject : subject}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-lg">
+            <CardContent className="p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Sample audience data</div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                {MERGE_TAGS.slice(0, 8).map((t) => (
+                  <div key={t.key}>
+                    <Label className="text-[10px] text-muted-foreground">{t.label}</Label>
+                    <Input
+                      className="h-7 text-xs"
+                      value={sampleData[t.key] ?? ''}
+                      onChange={(e) => setSampleData((s) => ({ ...s, [t.key]: e.target.value }))}
+                    />
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
           <div className="rounded-lg border border-border bg-[#f7f6f3] p-6">
             <iframe
               title="Email preview"
-              srcDoc={mode === 'html' ? htmlSource : fullHtml}
+              srcDoc={previewMerged ? mergedHtml : sanitizeEmailHtml(activeHtml)}
+              sandbox=""
               className="w-full max-w-[640px] mx-auto block bg-white rounded-lg shadow-sm"
               style={{ height: 720, border: 0 }}
             />
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Dialogs */}
+      <TestSendDialog
+        open={testOpen}
+        onOpenChange={setTestOpen}
+        subject={subject}
+        fromName={fromName}
+        html={activeHtml}
+        sampleData={sampleData}
+      />
+      <ScheduleSendDialog
+        open={scheduleOpen}
+        onOpenChange={setScheduleOpen}
+        subject={subject}
+        fromName={fromName}
+        html={activeHtml}
+        campaignId={campaignId}
+      />
+      <VersionHistoryDialog
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        campaignId={campaignId}
+        current={currentSnapshot}
+        onRestore={restoreSnapshot}
+      />
     </div>
   );
 }
