@@ -14934,6 +14934,62 @@ export type Database = {
         }
         Relationships: []
       }
+      email_campaign_versions: {
+        Row: {
+          blocks: Json
+          campaign_id: string | null
+          created_at: string
+          created_by: string | null
+          from_name: string | null
+          html: string | null
+          id: string
+          name: string
+          note: string | null
+          preheader: string | null
+          subject: string | null
+          tenant_id: string
+          version_number: number
+        }
+        Insert: {
+          blocks?: Json
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          from_name?: string | null
+          html?: string | null
+          id?: string
+          name: string
+          note?: string | null
+          preheader?: string | null
+          subject?: string | null
+          tenant_id: string
+          version_number?: number
+        }
+        Update: {
+          blocks?: Json
+          campaign_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          from_name?: string | null
+          html?: string | null
+          id?: string
+          name?: string
+          note?: string | null
+          preheader?: string | null
+          subject?: string | null
+          tenant_id?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_campaign_versions_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "marketing_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_events: {
         Row: {
           created_at: string
