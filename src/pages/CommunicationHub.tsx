@@ -698,7 +698,7 @@ function LandingPagesPanel() {
   const rows = landings.data || [];
   return (
     <div className="space-y-4">
-      <PageHeader title="Landing Pages" subtitle="Conversion-optimized landing pages with SEO and analytics" actions={<Button size="sm"><Plus className="h-3.5 w-3.5 mr-1.5" />New Page</Button>} />
+      <PageHeader title="Landing Pages" subtitle="Conversion-optimized landing pages with SEO and analytics" actions={<Button size="sm" onClick={() => window.location.assign('/marketing/campaigns')}><Plus className="h-3.5 w-3.5 mr-1.5" />Manage in Marketing</Button>} />
       <TableShell headers={['Name', 'Slug', 'Status', 'Views', 'Submissions', 'Published']}>
         {landings.isLoading && <EmptyRow colSpan={6} label="Loading…" />}
         {!landings.isLoading && rows.length === 0 && <EmptyRow colSpan={6} label="No landing pages yet." />}
