@@ -22,6 +22,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Switch } from '@/components/ui/switch';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
@@ -30,8 +34,14 @@ import {
   Type, Heading1, Image as ImageIcon, MousePointerClick, Minus, MoveVertical,
   Code2, GripVertical, Trash2, Bold, Italic, Underline as UnderlineIcon,
   AlignLeft, AlignCenter, AlignRight, Link as LinkIcon, Undo2, Redo2,
-  Save, Send, Eye, ArrowLeft, Copy,
+  Save, Send, Eye, ArrowLeft, Copy, Braces, History, AlertTriangle, CheckCircle2,
 } from 'lucide-react';
+
+import { MERGE_TAGS, applyMergeTags, defaultSampleData, unknownTags } from '@/lib/comms/mergeTags';
+import { sanitizeEmailHtml, lintEmailHtml } from '@/lib/comms/sanitizeHtml';
+import TestSendDialog from './dialogs/TestSendDialog';
+import ScheduleSendDialog from './dialogs/ScheduleSendDialog';
+import VersionHistoryDialog, { CampaignSnapshot } from './dialogs/VersionHistoryDialog';
 
 /* ==================================================================
    Email Campaign Builder — drag & drop blocks + rich text + HTML
@@ -202,7 +212,7 @@ function BlockRenderer({ block }: { block: Block }) {
       return (
         <div
           style={{ textAlign: p.align, color: p.color, fontSize: p.fontSize, padding: '8px 16px', lineHeight: 1.6 }}
-          dangerouslySetInnerHTML={{ __html: block.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(block.content) }}
         />
       );
     case 'image':
@@ -236,7 +246,7 @@ function BlockRenderer({ block }: { block: Block }) {
     case 'html':
       return (
         <div className="px-4 py-2">
-          <div dangerouslySetInnerHTML={{ __html: block.content }} />
+          <div dangerouslySetInnerHTML={{ __html: sanitizeEmailHtml(block.content) }} />
         </div>
       );
   }
@@ -284,6 +294,24 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (v: stri
         >
           <LinkIcon className="h-3.5 w-3.5" />
         </button>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button className={btn(false)} title="Insert merge tag"><Braces className="h-3.5 w-3.5" /></button>
+          </PopoverTrigger>
+          <PopoverContent className="w-56 p-1" align="start">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-2 py-1">Merge tags</div>
+            {MERGE_TAGS.map((t) => (
+              <button
+                key={t.key}
+                className="w-full text-left px-2 py-1.5 rounded text-xs hover:bg-muted flex items-center justify-between"
+                onClick={() => editor.chain().focus().insertContent(`{{${t.key}}}`).run()}
+              >
+                <span>{t.label}</span>
+                <code className="text-[10px] text-muted-foreground">{`{{${t.key}}}`}</code>
+              </button>
+            ))}
+          </PopoverContent>
+        </Popover>
         <div className="ml-auto flex items-center gap-0.5">
           <button className={btn(false)} onClick={() => editor.chain().focus().undo().run()}><Undo2 className="h-3.5 w-3.5" /></button>
           <button className={btn(false)} onClick={() => editor.chain().focus().redo().run()}><Redo2 className="h-3.5 w-3.5" /></button>
@@ -436,7 +464,7 @@ function blockToHtml(b: Block): string {
     case 'heading':
       return `<h2 style="text-align:${p.align};color:${p.color};font-size:${p.fontSize}px;font-weight:700;margin:0;padding:12px 16px;">${escapeHtml(b.content)}</h2>`;
     case 'text':
-      return `<div style="text-align:${p.align};color:${p.color};font-size:${p.fontSize}px;padding:8px 16px;line-height:1.6;">${b.content}</div>`;
+      return `<div style="text-align:${p.align};color:${p.color};font-size:${p.fontSize}px;padding:8px 16px;line-height:1.6;">${sanitizeEmailHtml(b.content)}</div>`;
     case 'image':
       return `<div style="text-align:${p.align};padding:8px 16px;"><img src="${p.url}" alt="${escapeHtml(p.alt || '')}" style="max-width:100%;display:inline-block;border-radius:4px;" /></div>`;
     case 'button':
@@ -446,7 +474,7 @@ function blockToHtml(b: Block): string {
     case 'spacer':
       return `<div style="height:${p.height}px;"></div>`;
     case 'html':
-      return b.content;
+      return sanitizeEmailHtml(b.content);
   }
 }
 function escapeHtml(s: string) {
@@ -486,8 +514,24 @@ export default function EmailCampaignBuilder() {
   const [htmlSource, setHtmlSource] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // New: campaign id (once saved), dialogs, merge-tag sample data, preview toggle
+  const [campaignId, setCampaignId] = useState<string | null>(null);
+  const [testOpen, setTestOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [sampleData, setSampleData] = useState<Record<string, string>>(defaultSampleData());
+  const [previewMerged, setPreviewMerged] = useState(true);
+
   const selected = useMemo(() => blocks.find((b) => b.id === selectedId) || null, [blocks, selectedId]);
   const fullHtml = useMemo(() => buildFullHtml(blocks, subject), [blocks, subject]);
+  const activeHtml = mode === 'html' ? htmlSource : fullHtml;
+  const mergedHtml = useMemo(() => applyMergeTags(sanitizeEmailHtml(activeHtml), sampleData), [activeHtml, sampleData]);
+  const mergedSubject = useMemo(() => applyMergeTags(subject, sampleData), [subject, sampleData]);
+  const htmlReport = useMemo(() => (mode === 'html' ? lintEmailHtml(htmlSource) : null), [mode, htmlSource]);
+  const missingTags = useMemo(() => {
+    const combined = [subject, preheader, fullHtml].join(' ');
+    return unknownTags(combined);
+  }, [subject, preheader, fullHtml]);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
@@ -553,27 +597,57 @@ export default function EmailCampaignBuilder() {
     setMode('design');
   };
 
-  const save = async () => {
+  const save = async (opts?: { stayOnPage?: boolean }) => {
     if (!tenant?.id) return toast.error('No active tenant');
+    // Lint HTML before writing to DB
+    const html = mode === 'html' ? htmlSource : fullHtml;
+    const report = lintEmailHtml(html);
+    if (!report.ok) {
+      toast.error(report.errors.join(' '));
+      return null;
+    }
     setSaving(true);
     try {
-      const html = mode === 'html' ? htmlSource : fullHtml;
       const payload: any = {
         tenant_id: tenant.id,
         campaign_name: name,
         channel: 'email',
         status: 'draft',
-        config: { subject, preheader, from_name: fromName, blocks, html },
+        config: { subject, preheader, from_name: fromName, blocks, html: report.sanitized },
       };
-      const { error } = await supabase.from('marketing_campaigns').insert(payload);
-      if (error) throw error;
+      let id = campaignId;
+      if (id) {
+        const { error } = await supabase.from('marketing_campaigns').update(payload).eq('id', id);
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase.from('marketing_campaigns').insert(payload).select('id').single();
+        if (error) throw error;
+        id = (data as any).id;
+        setCampaignId(id);
+      }
       toast.success('Campaign saved as draft');
-      navigate('/comms/email-marketing');
+      if (!opts?.stayOnPage) navigate('/comms/email-marketing');
+      return id;
     } catch (e: any) {
       toast.error(e.message || 'Failed to save campaign');
+      return null;
     } finally {
       setSaving(false);
     }
+  };
+
+  const restoreSnapshot = (snap: CampaignSnapshot) => {
+    setName(snap.name);
+    setSubject(snap.subject);
+    setPreheader(snap.preheader);
+    setFromName(snap.from_name);
+    setBlocks(Array.isArray(snap.blocks) && snap.blocks.length > 0 ? snap.blocks : [makeBlock('text')]);
+    if (snap.html) setHtmlSource(snap.html);
+    setMode('design');
+  };
+
+  const currentSnapshot: CampaignSnapshot = {
+    name, subject, preheader, from_name: fromName, blocks, html: activeHtml,
   };
 
   return (
@@ -586,11 +660,17 @@ export default function EmailCampaignBuilder() {
             <Button size="sm" variant="ghost" onClick={() => navigate('/comms/email-marketing')}>
               <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />Back
             </Button>
-            <Button size="sm" variant="outline" onClick={save} disabled={saving}>
+            <Button size="sm" variant="ghost" onClick={() => setHistoryOpen(true)}>
+              <History className="h-3.5 w-3.5 mr-1.5" />History
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => save()} disabled={saving}>
               <Save className="h-3.5 w-3.5 mr-1.5" />{saving ? 'Saving…' : 'Save draft'}
             </Button>
-            <Button size="sm" disabled>
+            <Button size="sm" variant="outline" onClick={() => setTestOpen(true)}>
               <Send className="h-3.5 w-3.5 mr-1.5" />Send test
+            </Button>
+            <Button size="sm" onClick={() => setScheduleOpen(true)}>
+              <Send className="h-3.5 w-3.5 mr-1.5" />Send / Schedule
             </Button>
           </>
         }
@@ -699,32 +779,121 @@ export default function EmailCampaignBuilder() {
         {/* HTML source */}
         <TabsContent value="html" className="mt-4">
           <Card className="rounded-lg">
-            <CardContent className="p-3">
+            <CardContent className="p-3 space-y-2">
+              {htmlReport && (
+                <>
+                  {htmlReport.errors.length > 0 && (
+                    <Alert variant="destructive" className="py-2">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription className="text-xs">
+                        {htmlReport.errors.join(' ')}
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {htmlReport.errors.length === 0 && htmlReport.warnings.length > 0 && (
+                    <Alert className="py-2">
+                      <AlertTriangle className="h-4 w-4" />
+                      <AlertDescription className="text-xs">
+                        {htmlReport.warnings.join(' ')} Unsafe content will be stripped on save.
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  {htmlReport.ok && htmlReport.warnings.length === 0 && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-emerald-600">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> HTML is valid and sanitized.
+                    </div>
+                  )}
+                </>
+              )}
               <Textarea
                 value={htmlSource}
                 onChange={(e) => setHtmlSource(e.target.value)}
-                rows={28}
+                rows={26}
                 className="font-mono text-xs"
               />
-              <p className="text-[11px] text-muted-foreground mt-2">
-                Switching back to Design will replace your blocks with the edited HTML as a single Raw HTML block.
+              <p className="text-[11px] text-muted-foreground">
+                Switching back to Design will replace your blocks with the edited HTML as a single Raw HTML block. Scripts, iframes, and event handlers are stripped automatically.
               </p>
             </CardContent>
           </Card>
         </TabsContent>
 
         {/* Preview */}
-        <TabsContent value="preview" className="mt-4">
+        <TabsContent value="preview" className="mt-4 space-y-3">
+          <Card className="rounded-lg">
+            <CardContent className="p-3 flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-2">
+                <Switch checked={previewMerged} onCheckedChange={setPreviewMerged} id="merge-toggle" />
+                <Label htmlFor="merge-toggle" className="text-xs">Substitute merge tags with sample audience data</Label>
+              </div>
+              {missingTags.length > 0 && (
+                <div className="flex items-center gap-1.5 text-[11px] text-amber-600">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Unknown merge tags: {missingTags.map((t) => (
+                    <code key={t} className="mx-0.5 px-1 rounded bg-amber-500/10">{`{{${t}}}`}</code>
+                  ))}
+                </div>
+              )}
+              <div className="text-[11px] text-muted-foreground truncate max-w-full">
+                <span className="font-medium">Subject:</span> {previewMerged ? mergedSubject : subject}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-lg">
+            <CardContent className="p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Sample audience data</div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                {MERGE_TAGS.slice(0, 8).map((t) => (
+                  <div key={t.key}>
+                    <Label className="text-[10px] text-muted-foreground">{t.label}</Label>
+                    <Input
+                      className="h-7 text-xs"
+                      value={sampleData[t.key] ?? ''}
+                      onChange={(e) => setSampleData((s) => ({ ...s, [t.key]: e.target.value }))}
+                    />
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
           <div className="rounded-lg border border-border bg-[#f7f6f3] p-6">
             <iframe
               title="Email preview"
-              srcDoc={mode === 'html' ? htmlSource : fullHtml}
+              srcDoc={previewMerged ? mergedHtml : sanitizeEmailHtml(activeHtml)}
+              sandbox=""
               className="w-full max-w-[640px] mx-auto block bg-white rounded-lg shadow-sm"
               style={{ height: 720, border: 0 }}
             />
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Dialogs */}
+      <TestSendDialog
+        open={testOpen}
+        onOpenChange={setTestOpen}
+        subject={subject}
+        fromName={fromName}
+        html={activeHtml}
+        sampleData={sampleData}
+      />
+      <ScheduleSendDialog
+        open={scheduleOpen}
+        onOpenChange={setScheduleOpen}
+        subject={subject}
+        fromName={fromName}
+        html={activeHtml}
+        campaignId={campaignId}
+      />
+      <VersionHistoryDialog
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        campaignId={campaignId}
+        current={currentSnapshot}
+        onRestore={restoreSnapshot}
+      />
     </div>
   );
 }
