@@ -398,7 +398,7 @@ const MarketingTasks: React.FC = () => {
                             related_record_name: task.title,
                             is_billable: true,
                             notes: task.title,
-                          })}
+                          }, { onSuccess: () => qc.invalidateQueries({ queryKey: ['marketing_task_time_stats'] }) })}
                         >
                           <Play className="w-3.5 h-3.5 mr-1" /> Start
                         </Button>
