@@ -2,6 +2,11 @@ import React, { useMemo } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import EmailCampaignBuilder from './comms/EmailCampaignBuilder';
 import DomainManagement from './comms/DomainManagement';
+import MailboxManager from './comms/MailboxManager';
+import TemplatesManager from './comms/TemplatesManager';
+import SequencesManager from './comms/SequencesManager';
+import CampaignsList from './comms/CampaignsList';
+import { ListsPanel as AudienceListsPanel, SegmentsPanel as AudienceSegmentsPanel } from './comms/AudiencePanels';
 import { useQuery } from '@tanstack/react-query';
 import MainLayout from '@/components/layout/MainLayout';
 import PageHeader from '@/components/shared/PageHeader';
@@ -693,7 +698,7 @@ function LandingPagesPanel() {
   const rows = landings.data || [];
   return (
     <div className="space-y-4">
-      <PageHeader title="Landing Pages" subtitle="Conversion-optimized landing pages with SEO and analytics" actions={<Button size="sm"><Plus className="h-3.5 w-3.5 mr-1.5" />New Page</Button>} />
+      <PageHeader title="Landing Pages" subtitle="Conversion-optimized landing pages with SEO and analytics" actions={<Button size="sm" onClick={() => window.location.assign('/marketing/campaigns')}><Plus className="h-3.5 w-3.5 mr-1.5" />Manage in Marketing</Button>} />
       <TableShell headers={['Name', 'Slug', 'Status', 'Views', 'Submissions', 'Published']}>
         {landings.isLoading && <EmptyRow colSpan={6} label="Loading…" />}
         {!landings.isLoading && rows.length === 0 && <EmptyRow colSpan={6} label="No landing pages yet." />}
@@ -717,7 +722,7 @@ function FormsPanel() {
   const rows = forms.data || [];
   return (
     <div className="space-y-4">
-      <PageHeader title="Forms" subtitle="Lead capture forms with validation, captcha and CRM sync" actions={<Button size="sm"><Plus className="h-3.5 w-3.5 mr-1.5" />New Form</Button>} />
+      <PageHeader title="Forms" subtitle="Lead capture forms with validation, captcha and CRM sync" actions={<Button size="sm" onClick={() => window.location.assign('/marketing/leads')}><Plus className="h-3.5 w-3.5 mr-1.5" />Manage in Marketing</Button>} />
       <TableShell headers={['Form', 'Type', 'Status', 'Submissions', 'Updated']}>
         {forms.isLoading && <EmptyRow colSpan={5} label="Loading…" />}
         {!forms.isLoading && rows.length === 0 && <EmptyRow colSpan={5} label="No forms yet." />}
@@ -854,16 +859,16 @@ const routeMap: Record<string, React.ReactNode> = {
   '/comms': <DashboardPanel />,
   '/comms/email-marketing': <CampaignsPanel channelFilter="email" title="Email Marketing" subtitle="Broadcast, transactional and drip campaigns" />,
   '/comms/email-marketing/builder': <EmailCampaignBuilder />,
-  '/comms/campaigns': <CampaignsPanel title="All Campaigns" subtitle="Every campaign across channels" />,
-  '/comms/cold-outreach': <SequencesPanel title="Cold Outreach" subtitle="Multi-step outbound sequences with reply detection" />,
-  '/comms/sequences': <SequencesPanel title="Sequences" subtitle="All automated cadences" />,
-  '/comms/lists': <ListsPanel />,
-  '/comms/segments': <SegmentsPanel />,
-  '/comms/templates': <TemplatesPanel />,
+  '/comms/campaigns': <CampaignsList />,
+  '/comms/cold-outreach': <SequencesManager title="Cold Outreach" subtitle="Multi-step outbound sequences with reply detection" />,
+  '/comms/sequences': <SequencesManager title="Sequences" subtitle="All automated cadences" />,
+  '/comms/lists': <AudienceListsPanel />,
+  '/comms/segments': <AudienceSegmentsPanel />,
+  '/comms/templates': <TemplatesManager />,
   '/comms/landing-pages': <LandingPagesPanel />,
   '/comms/forms': <FormsPanel />,
-  '/comms/smtp': <MailboxesPanel variant="smtp" />,
-  '/comms/mailboxes': <MailboxesPanel variant="all" />,
+  '/comms/smtp': <MailboxManager variant="smtp" />,
+  '/comms/mailboxes': <MailboxManager variant="all" />,
   '/comms/domains': <DomainManagement />,
   '/comms/warmup': <WarmupPanel />,
   '/comms/rotation': <RotationPanel />,
