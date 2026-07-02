@@ -22,6 +22,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Switch } from '@/components/ui/switch';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
@@ -30,8 +34,14 @@ import {
   Type, Heading1, Image as ImageIcon, MousePointerClick, Minus, MoveVertical,
   Code2, GripVertical, Trash2, Bold, Italic, Underline as UnderlineIcon,
   AlignLeft, AlignCenter, AlignRight, Link as LinkIcon, Undo2, Redo2,
-  Save, Send, Eye, ArrowLeft, Copy,
+  Save, Send, Eye, ArrowLeft, Copy, Braces, History, AlertTriangle, CheckCircle2,
 } from 'lucide-react';
+
+import { MERGE_TAGS, applyMergeTags, defaultSampleData, unknownTags } from '@/lib/comms/mergeTags';
+import { sanitizeEmailHtml, lintEmailHtml } from '@/lib/comms/sanitizeHtml';
+import TestSendDialog from './dialogs/TestSendDialog';
+import ScheduleSendDialog from './dialogs/ScheduleSendDialog';
+import VersionHistoryDialog, { CampaignSnapshot } from './dialogs/VersionHistoryDialog';
 
 /* ==================================================================
    Email Campaign Builder — drag & drop blocks + rich text + HTML
