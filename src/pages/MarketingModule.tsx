@@ -10,6 +10,7 @@ const MarketingLeadScoring = React.lazy(() => import('@/components/marketing/Mar
 const MarketingLeadNurturing = React.lazy(() => import('@/components/marketing/MarketingLeadNurturing'));
 const MarketingLeadSources = React.lazy(() => import('@/components/marketing/MarketingLeadSources'));
 const MarketingTasksPlaceholder = React.lazy(() => import('@/components/marketing/MarketingTasks'));
+const MarketingCalendar = React.lazy(() => import('@/components/marketing/MarketingCalendar'));
 const MarketingTimeTracking = React.lazy(() => import('@/components/marketing/MarketingTimeTracking'));
 const MarketingCampaignAnalytics = React.lazy(() => import('@/components/marketing/MarketingCampaignAnalytics'));
 const MarketingReports = React.lazy(() => import('@/components/marketing/MarketingReports'));
