@@ -514,8 +514,24 @@ export default function EmailCampaignBuilder() {
   const [htmlSource, setHtmlSource] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // New: campaign id (once saved), dialogs, merge-tag sample data, preview toggle
+  const [campaignId, setCampaignId] = useState<string | null>(null);
+  const [testOpen, setTestOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [sampleData, setSampleData] = useState<Record<string, string>>(defaultSampleData());
+  const [previewMerged, setPreviewMerged] = useState(true);
+
   const selected = useMemo(() => blocks.find((b) => b.id === selectedId) || null, [blocks, selectedId]);
   const fullHtml = useMemo(() => buildFullHtml(blocks, subject), [blocks, subject]);
+  const activeHtml = mode === 'html' ? htmlSource : fullHtml;
+  const mergedHtml = useMemo(() => applyMergeTags(sanitizeEmailHtml(activeHtml), sampleData), [activeHtml, sampleData]);
+  const mergedSubject = useMemo(() => applyMergeTags(subject, sampleData), [subject, sampleData]);
+  const htmlReport = useMemo(() => (mode === 'html' ? lintEmailHtml(htmlSource) : null), [mode, htmlSource]);
+  const missingTags = useMemo(() => {
+    const combined = [subject, preheader, fullHtml].join(' ');
+    return unknownTags(combined);
+  }, [subject, preheader, fullHtml]);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
