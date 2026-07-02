@@ -341,6 +341,35 @@ const MarketingTasks: React.FC = () => {
                         {task.due_date && (
                           <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{format(new Date(task.due_date), 'dd MMM yyyy')}</span>
                         )}
+                        {(() => {
+                          const s = (timeStats as any)[task.id];
+                          if (!s || s.totalMinutes <= 0) {
+                            return <span className="flex items-center gap-1 opacity-70"><Clock className="w-3 h-3" />No time logged</span>;
+                          }
+                          const hrs = (s.totalMinutes / 60).toFixed(1);
+                          const users = Object.values(s.byUser) as { name: string; minutes: number }[];
+                          const topUsers = users
+                            .sort((a, b) => b.minutes - a.minutes)
+                            .slice(0, 3)
+                            .map((u) => `${u.name}: ${(u.minutes / 60).toFixed(1)}h`)
+                            .join(' • ');
+                          return (
+                            <>
+                              <span
+                                className={`flex items-center gap-1 font-medium ${s.running ? 'text-primary' : 'text-foreground'}`}
+                                title={topUsers}
+                              >
+                                <Clock className="w-3 h-3" />{hrs}h tracked
+                                {s.running && <span className="ml-1 text-[10px] uppercase tracking-wider">• live</span>}
+                              </span>
+                              {s.lastSession && (
+                                <span className="flex items-center gap-1" title={format(new Date(s.lastSession), 'PPpp')}>
+                                  Last: {formatDistanceToNow(new Date(s.lastSession), { addSuffix: true })}
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
 
                     </div>
