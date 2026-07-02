@@ -305,10 +305,8 @@ const MarketingTasks: React.FC = () => {
                         {task.due_date && (
                           <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{format(new Date(task.due_date), 'dd MMM yyyy')}</span>
                         )}
-                        {task.assigner?.full_name && (
-                          <span className="text-muted-foreground/70">by {task.assigner.full_name}</span>
-                        )}
                       </div>
+
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <Select value={task.status} onValueChange={(v) => updateStatus.mutate({ id: task.id, status: v })}>
