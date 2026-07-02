@@ -722,7 +722,7 @@ function FormsPanel() {
   const rows = forms.data || [];
   return (
     <div className="space-y-4">
-      <PageHeader title="Forms" subtitle="Lead capture forms with validation, captcha and CRM sync" actions={<Button size="sm"><Plus className="h-3.5 w-3.5 mr-1.5" />New Form</Button>} />
+      <PageHeader title="Forms" subtitle="Lead capture forms with validation, captcha and CRM sync" actions={<Button size="sm" onClick={() => window.location.assign('/marketing/leads')}><Plus className="h-3.5 w-3.5 mr-1.5" />Manage in Marketing</Button>} />
       <TableShell headers={['Form', 'Type', 'Status', 'Submissions', 'Updated']}>
         {forms.isLoading && <EmptyRow colSpan={5} label="Loading…" />}
         {!forms.isLoading && rows.length === 0 && <EmptyRow colSpan={5} label="No forms yet." />}
