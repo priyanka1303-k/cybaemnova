@@ -379,7 +379,7 @@ const MarketingTasks: React.FC = () => {
                           size="sm"
                           variant="destructive"
                           className="h-8"
-                          onClick={() => stopTimer.mutate((activeTimer as any).id)}
+                          onClick={() => stopTimer.mutate((activeTimer as any).id, { onSuccess: () => qc.invalidateQueries({ queryKey: ['marketing_task_time_stats'] }) })}
                           disabled={stopTimer.isPending}
                         >
                           <Square className="w-3.5 h-3.5 mr-1" /> Stop
