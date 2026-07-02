@@ -16,10 +16,11 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import {
-  CheckSquare, Clock, User as UserIcon, ExternalLink, Loader2, Plus, Trash2, Filter,
+  CheckSquare, Clock, User as UserIcon, ExternalLink, Loader2, Plus, Trash2, Filter, Play, Square,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
+import { useTimeEntries } from '@/hooks/useTimeEntries';
 
 type Task = any;
 
