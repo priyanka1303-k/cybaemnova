@@ -9,7 +9,7 @@ import {
   ChevronDown, ChevronRight, Menu, X, Shield, Megaphone, UserPlus, Briefcase, ClipboardCheck, Contact,
   ShoppingCart, Package, Store, Workflow, Bell, PieChart, Server, Wifi, HardDrive, Activity, QrCode,
   Layers, Cog, CalendarDays as CalendarIcon, CalendarCheck, NotebookPen, Share2, Inbox, Radar, Receipt, Wallet, BookOpen,
-  Search, Trophy, Crosshair, Mail, LineChart, MapPin, Archive, type LucideIcon
+  Search, Trophy, Crosshair, Mail, LineChart, MapPin, Archive, Send, ShieldCheck, Flame, type LucideIcon
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnifiedAccess } from '@/hooks/useUnifiedAccess';
@@ -157,6 +157,42 @@ const navGroups: NavGroup[] = [
       { path: '/marketing/reports', label: 'Reports', icon: BarChart3, moduleKey: 'marketing' },
     ],
   },
+
+  {
+    label: 'Communication Hub',
+    icon: Send,
+    section: 'core',
+    items: [
+      { path: '/comms', label: 'Dashboard', icon: LayoutDashboard, moduleKey: 'marketing' },
+      { path: '/comms/email-marketing', label: 'Email Marketing', icon: Mail, moduleKey: 'marketing' },
+      { path: '/comms/cold-outreach', label: 'Cold Outreach', icon: Send, moduleKey: 'marketing' },
+      { path: '/comms/campaigns', label: 'Campaigns', icon: Layers, moduleKey: 'marketing' },
+      { path: '/comms/sequences', label: 'Sequences', icon: ClipboardList, moduleKey: 'marketing' },
+      { path: '/comms/lists', label: 'Lists', icon: Users, moduleKey: 'marketing' },
+      { path: '/comms/segments', label: 'Segments', icon: Layers, moduleKey: 'marketing' },
+      { path: '/comms/templates', label: 'Templates', icon: FileText, moduleKey: 'marketing' },
+      { path: '/comms/landing-pages', label: 'Landing Pages', icon: Globe, moduleKey: 'marketing' },
+      { path: '/comms/forms', label: 'Forms', icon: ClipboardList, moduleKey: 'marketing' },
+      { path: '/comms/smtp', label: 'SMTP Accounts', icon: Server, moduleKey: 'marketing' },
+      { path: '/comms/mailboxes', label: 'Mailbox Manager', icon: Inbox, moduleKey: 'marketing' },
+      { path: '/comms/domains', label: 'Domains', icon: ShieldCheck, moduleKey: 'marketing' },
+      { path: '/comms/warmup', label: 'Email Warmup', icon: Flame, moduleKey: 'marketing' },
+      { path: '/comms/rotation', label: 'Inbox Rotation', icon: RefreshCw, moduleKey: 'marketing' },
+      { path: '/comms/deliverability', label: 'Deliverability', icon: Activity, moduleKey: 'marketing' },
+      { path: '/comms/whatsapp', label: 'WhatsApp', icon: MessageSquare, moduleKey: 'marketing' },
+      { path: '/comms/sms', label: 'SMS', icon: MessageSquare, moduleKey: 'marketing' },
+      { path: '/comms/push', label: 'Push Notifications', icon: Bell, moduleKey: 'marketing' },
+      { path: '/comms/automation', label: 'Automation', icon: Workflow, moduleKey: 'marketing' },
+      { path: '/comms/calendar', label: 'Calendar', icon: CalendarIcon, moduleKey: 'marketing' },
+      { path: '/comms/tasks', label: 'Tasks', icon: CheckSquare, moduleKey: 'marketing' },
+      { path: '/comms/reports', label: 'Reports', icon: BarChart3, moduleKey: 'marketing' },
+      { path: '/comms/analytics', label: 'Analytics', icon: PieChart, moduleKey: 'marketing' },
+      { path: '/comms/ai', label: 'AI Assistant', icon: Brain, moduleKey: 'marketing' },
+      { path: '/comms/settings', label: 'Settings', icon: Settings, moduleKey: 'marketing' },
+    ],
+  },
+
+
 
   {
     label: 'Projects',

@@ -54,6 +54,7 @@ export const ROUTE_MODULE_MAP: Record<string, string> = {
   '/automations': 'settings',
   '/marketing': 'marketing',
   '/marketing-dashboard': 'marketing',
+  '/comms': 'marketing',
   '/hr': 'hr',
   '/hr/appraisals': 'hr',
   '/hr/appraisals/analytics': 'hr',

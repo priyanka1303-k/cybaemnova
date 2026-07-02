@@ -176,6 +176,7 @@ const UtilizationPage = lazy(() => import("./pages/UtilizationPage"));
 const AccessGovernance = lazy(() => import("./pages/AccessGovernance"));
 const DigitalMarketingDashboard = lazy(() => import("./pages/DigitalMarketingDashboard"));
 const MarketingModule = lazy(() => import("./pages/MarketingModule"));
+const CommunicationHub = lazy(() => import("./pages/CommunicationHub"));
 const HRModule = lazy(() => import("./pages/HRModule"));
 const HRSelfServicePortal = lazy(() => import("./pages/HRSelfServicePortal"));
 const EmployeePortal = lazy(() => import("./pages/EmployeePortal"));
@@ -480,6 +481,7 @@ const App = () => (
                     <Route path="/access-governance" element={<ProtectedRoute path="/access-governance"><AccessGovernance /></ProtectedRoute>} />
                     <Route path="/marketing-dashboard" element={<ProtectedRoute path="/marketing"><DigitalMarketingDashboard /></ProtectedRoute>} />
                     <Route path="/marketing" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
+                    <Route path="/comms/*" element={<ProtectedRoute path="/comms"><CommunicationHub /></ProtectedRoute>} />
                     <Route path="/marketing/campaigns" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/leads" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
                     <Route path="/marketing/lead-scoring" element={<ProtectedRoute path="/marketing"><MarketingModule /></ProtectedRoute>} />
