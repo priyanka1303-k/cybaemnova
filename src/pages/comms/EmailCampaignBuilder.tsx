@@ -294,6 +294,24 @@ function RichTextEditor({ value, onChange }: { value: string; onChange: (v: stri
         >
           <LinkIcon className="h-3.5 w-3.5" />
         </button>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button className={btn(false)} title="Insert merge tag"><Braces className="h-3.5 w-3.5" /></button>
+          </PopoverTrigger>
+          <PopoverContent className="w-56 p-1" align="start">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-2 py-1">Merge tags</div>
+            {MERGE_TAGS.map((t) => (
+              <button
+                key={t.key}
+                className="w-full text-left px-2 py-1.5 rounded text-xs hover:bg-muted flex items-center justify-between"
+                onClick={() => editor.chain().focus().insertContent(`{{${t.key}}}`).run()}
+              >
+                <span>{t.label}</span>
+                <code className="text-[10px] text-muted-foreground">{`{{${t.key}}}`}</code>
+              </button>
+            ))}
+          </PopoverContent>
+        </Popover>
         <div className="ml-auto flex items-center gap-0.5">
           <button className={btn(false)} onClick={() => editor.chain().focus().undo().run()}><Undo2 className="h-3.5 w-3.5" /></button>
           <button className={btn(false)} onClick={() => editor.chain().focus().redo().run()}><Redo2 className="h-3.5 w-3.5" /></button>
