@@ -852,6 +852,7 @@ function SettingsPanel() {
 const routeMap: Record<string, React.ReactNode> = {
   '/comms': <DashboardPanel />,
   '/comms/email-marketing': <CampaignsPanel channelFilter="email" title="Email Marketing" subtitle="Broadcast, transactional and drip campaigns" />,
+  '/comms/email-marketing/builder': <EmailCampaignBuilder />,
   '/comms/campaigns': <CampaignsPanel title="All Campaigns" subtitle="Every campaign across channels" />,
   '/comms/cold-outreach': <SequencesPanel title="Cold Outreach" subtitle="Multi-step outbound sequences with reply detection" />,
   '/comms/sequences': <SequencesPanel title="Sequences" subtitle="All automated cadences" />,
