@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
 
     if (mode === 'subscribe' && token) {
       const { data } = await supabase
-        .from('integration_settings')
+        .from('lead_integration_settings')
         .select('id')
         .eq('integration_name', 'meta')
         .eq('webhook_secret', token)
@@ -52,8 +52,11 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  let payload: any = {};
+  let settings: any = null;
+
   try {
-    const payload: MetaLead = await req.json();
+    payload = await req.json();
     console.log('Received Meta lead');
 
     // Parse Meta lead format
@@ -73,11 +76,10 @@ Deno.serve(async (req) => {
 
     // Resolve tenant: prefer webhook secret header, fall back to page_id in settings.settings.page_id
     const webhookSecret = req.headers.get('x-webhook-secret');
-    let settings: any = null;
 
     if (webhookSecret) {
       const { data } = await supabase
-        .from('integration_settings')
+        .from('lead_integration_settings')
         .select('*')
         .eq('integration_name', 'meta')
         .eq('webhook_secret', webhookSecret)
@@ -87,7 +89,7 @@ Deno.serve(async (req) => {
 
     if (!settings && pageId) {
       const { data } = await supabase
-        .from('integration_settings')
+        .from('lead_integration_settings')
         .select('*')
         .eq('integration_name', 'meta')
         .contains('settings', { page_id: pageId })
@@ -177,6 +179,28 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Insert sync log on success
+    await supabase.from('lead_sync_logs').insert({
+      tenant_id: tenantId,
+      integration_name: 'meta',
+      action: 'lead_received',
+      status: 'success',
+      lead_id: lead.id,
+      external_lead_id: leadgenId,
+      request_payload: payload,
+      is_duplicate: duplicateId != null,
+    });
+
+    // Update integration setting sync status
+    await supabase
+      .from('lead_integration_settings')
+      .update({
+        last_sync_at: new Date().toISOString(),
+        last_sync_status: 'success',
+        error_message: null,
+      })
+      .eq('id', settings.id);
+
     return new Response(
       JSON.stringify({ success: true, leadId: lead.id, isDuplicate: duplicateId != null }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -184,6 +208,32 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     console.error('Error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
+
+    try {
+      const tenantId = settings?.tenant_id;
+      await supabase.from('lead_sync_logs').insert({
+        tenant_id: tenantId || null,
+        integration_name: 'meta',
+        action: 'lead_received',
+        status: 'failed',
+        request_payload: payload,
+        error_message: message,
+      });
+
+      if (settings?.id) {
+        await supabase
+          .from('lead_integration_settings')
+          .update({
+            last_sync_at: new Date().toISOString(),
+            last_sync_status: 'error',
+            error_message: message,
+          })
+          .eq('id', settings.id);
+      }
+    } catch (logErr) {
+      console.error('Failed to log error to database:', logErr);
+    }
+
     return new Response(JSON.stringify({ error: message }), {
       status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

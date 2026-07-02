@@ -25,13 +25,16 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
-  try {
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
-    );
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+  );
 
-    const payload: GoogleAdsLead = await req.json().catch(() => ({} as any));
+  let payload: any = {};
+  let settings: any = null;
+
+  try {
+    payload = await req.json().catch(() => ({} as any));
     console.log('Google Ads webhook received', { leadId: payload.lead_id, hasKey: !!payload.google_key });
 
     // Google Ads sends the key in the JSON body as `google_key`.
@@ -46,12 +49,14 @@ Deno.serve(async (req) => {
       return json({ error: 'Unauthorized - Missing google_key' }, 401);
     }
 
-    const { data: settings } = await supabase
-      .from('integration_settings')
+    const { data: settingsData } = await supabase
+      .from('lead_integration_settings')
       .select('*')
       .eq('integration_name', 'google_ads')
-      .eq('webhook_secret', webhookSecret)
+      .or(`webhook_secret.eq.${webhookSecret},api_key.eq.${webhookSecret}`)
       .maybeSingle();
+
+    settings = settingsData;
 
     if (!settings) return json({ error: 'Unauthorized - Invalid key' }, 401);
     if (!settings.is_enabled) return json({ error: 'Integration disabled' }, 403);
@@ -61,7 +66,7 @@ Deno.serve(async (req) => {
 
     const getFieldValue = (columnName: string): string => {
       const field = payload.user_column_data?.find(
-        (col) =>
+        (col: any) =>
           col.column_name?.toLowerCase().includes(columnName.toLowerCase()) ||
           col.column_id?.toLowerCase().includes(columnName.toLowerCase()),
       );
@@ -242,6 +247,28 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Insert sync log on success
+    await supabase.from('lead_sync_logs').insert({
+      tenant_id: tenantId,
+      integration_name: 'google_ads',
+      action: 'lead_received',
+      status: 'success',
+      lead_id: lead.id,
+      external_lead_id: externalLeadId,
+      request_payload: payload,
+      is_duplicate: duplicateId != null,
+    });
+
+    // Update integration setting sync status
+    await supabase
+      .from('lead_integration_settings')
+      .update({
+        last_sync_at: new Date().toISOString(),
+        last_sync_status: 'success',
+        error_message: null,
+      })
+      .eq('id', settings.id);
+
     return json({
       success: true,
       leadId: lead.id,
@@ -259,6 +286,32 @@ Deno.serve(async (req) => {
   } catch (error: unknown) {
     console.error('Error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
+
+    try {
+      const tenantId = settings?.tenant_id;
+      await supabase.from('lead_sync_logs').insert({
+        tenant_id: tenantId || null,
+        integration_name: 'google_ads',
+        action: 'lead_received',
+        status: 'failed',
+        request_payload: payload,
+        error_message: message,
+      });
+
+      if (settings?.id) {
+        await supabase
+          .from('lead_integration_settings')
+          .update({
+            last_sync_at: new Date().toISOString(),
+            last_sync_status: 'error',
+            error_message: message,
+          })
+          .eq('id', settings.id);
+      }
+    } catch (logErr) {
+      console.error('Failed to log error to database:', logErr);
+    }
+
     return json({ error: message }, 500);
   }
 });
