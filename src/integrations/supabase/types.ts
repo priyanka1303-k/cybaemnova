@@ -38741,6 +38741,7 @@ export type Database = {
           is_reminder_sent: boolean | null
           linked_entity_id: string | null
           linked_entity_type: string | null
+          module_type: string | null
           notes: string | null
           owner_id: string
           parent_task_id: string | null
@@ -38774,6 +38775,7 @@ export type Database = {
           is_reminder_sent?: boolean | null
           linked_entity_id?: string | null
           linked_entity_type?: string | null
+          module_type?: string | null
           notes?: string | null
           owner_id: string
           parent_task_id?: string | null
@@ -38807,6 +38809,7 @@ export type Database = {
           is_reminder_sent?: boolean | null
           linked_entity_id?: string | null
           linked_entity_type?: string | null
+          module_type?: string | null
           notes?: string | null
           owner_id?: string
           parent_task_id?: string | null
