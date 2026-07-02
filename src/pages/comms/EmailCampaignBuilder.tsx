@@ -464,7 +464,7 @@ function blockToHtml(b: Block): string {
     case 'heading':
       return `<h2 style="text-align:${p.align};color:${p.color};font-size:${p.fontSize}px;font-weight:700;margin:0;padding:12px 16px;">${escapeHtml(b.content)}</h2>`;
     case 'text':
-      return `<div style="text-align:${p.align};color:${p.color};font-size:${p.fontSize}px;padding:8px 16px;line-height:1.6;">${b.content}</div>`;
+      return `<div style="text-align:${p.align};color:${p.color};font-size:${p.fontSize}px;padding:8px 16px;line-height:1.6;">${sanitizeEmailHtml(b.content)}</div>`;
     case 'image':
       return `<div style="text-align:${p.align};padding:8px 16px;"><img src="${p.url}" alt="${escapeHtml(p.alt || '')}" style="max-width:100%;display:inline-block;border-radius:4px;" /></div>`;
     case 'button':
@@ -474,7 +474,7 @@ function blockToHtml(b: Block): string {
     case 'spacer':
       return `<div style="height:${p.height}px;"></div>`;
     case 'html':
-      return b.content;
+      return sanitizeEmailHtml(b.content);
   }
 }
 function escapeHtml(s: string) {
