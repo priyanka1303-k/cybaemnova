@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import EmailCampaignBuilder from './comms/EmailCampaignBuilder';
+import DomainManagement from './comms/DomainManagement';
 import { useQuery } from '@tanstack/react-query';
 import MainLayout from '@/components/layout/MainLayout';
 import PageHeader from '@/components/shared/PageHeader';
