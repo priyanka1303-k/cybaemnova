@@ -53,6 +53,7 @@ const MarketingTasks: React.FC = () => {
   const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
+  const { activeTimer, startTimer, stopTimer } = useTimeEntries();
 
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [ownerFilter, setOwnerFilter] = useState<string>('all'); // all | mine
