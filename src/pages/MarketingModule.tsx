@@ -58,6 +58,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/lead-nurturing': <React.Suspense fallback={<Loading />}><MarketingLeadNurturing /></React.Suspense>,
   '/marketing/lead-sources': <React.Suspense fallback={<Loading />}><MarketingLeadSources /></React.Suspense>,
   '/marketing/tasks': <React.Suspense fallback={<Loading />}><MarketingTasksPlaceholder /></React.Suspense>,
+  '/marketing/calendar': <React.Suspense fallback={<Loading />}><MarketingCalendar /></React.Suspense>,
   '/marketing/time-tracking': <React.Suspense fallback={<Loading />}><MarketingTimeTracking /></React.Suspense>,
   '/marketing/analytics': <React.Suspense fallback={<Loading />}><MarketingCampaignAnalytics /></React.Suspense>,
   '/marketing/reports': <React.Suspense fallback={<Loading />}><MarketingReports /></React.Suspense>,
