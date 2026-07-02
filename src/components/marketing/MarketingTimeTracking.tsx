@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -10,16 +10,40 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
-import { Clock, Loader2, Play, Square, Plus, ExternalLink } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Clock, Loader2, Play, Square, Plus, ExternalLink, ListTodo } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 
 const minutesToHours = (m?: number) => ((m || 0) / 60);
 
+interface MarketingTask {
+  id: string;
+  title: string;
+  status?: string;
+}
+
 const MarketingTimeTracking: React.FC = () => {
   const { user } = useAuth();
   const { activeTimer, startTimer, stopTimer, createManualEntry } = useTimeEntries({ moduleType: 'marketing' });
+
+  // Marketing tasks — timer must run under a task
+  const { data: tasks = [] } = useQuery({
+    queryKey: ['marketing_tasks_for_tt'],
+    queryFn: async () => {
+      const { data, error } = await (supabase as any)
+        .from('tasks')
+        .select('id, title, status')
+        .eq('module_type', 'marketing')
+        .order('due_date', { ascending: true, nullsFirst: false });
+      if (error) throw error;
+      return (data as MarketingTask[]) || [];
+    },
+  });
+
+  const openTasks = useMemo(() => tasks.filter(t => t.status !== 'done' && t.status !== 'cancelled'), [tasks]);
+  const taskMap = useMemo(() => new Map(tasks.map(t => [t.id, t])), [tasks]);
 
   const { data: entries = [], isLoading } = useQuery({
     queryKey: ['marketing_time_entries'],
@@ -48,10 +72,14 @@ const MarketingTimeTracking: React.FC = () => {
     ? Math.round((Date.now() - new Date(activeTimer.start_time).getTime()) / 60000)
     : 0;
 
+  const activeTaskTitle = activeTimer && (activeTimer as any).task_id
+    ? taskMap.get((activeTimer as any).task_id)?.title || (activeTimer as any).related_record_name
+    : (activeTimer as any)?.related_record_name;
+
   // Log time dialog state
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
-    campaign: '',
+    task_id: '',
     notes: '',
     hours: '1',
     minutes: '0',
@@ -61,17 +89,21 @@ const MarketingTimeTracking: React.FC = () => {
 
   // Quick-start dialog
   const [startOpen, setStartOpen] = useState(false);
-  const [startForm, setStartForm] = useState({ campaign: '', notes: '', is_billable: true });
+  const [startForm, setStartForm] = useState({ task_id: '', notes: '', is_billable: true });
 
   const handleStart = async () => {
+    if (!startForm.task_id) return;
+    const task = taskMap.get(startForm.task_id);
     await startTimer.mutateAsync({
       module_type: 'marketing',
+      task_id: startForm.task_id,
       is_billable: startForm.is_billable,
       notes: startForm.notes || null,
-      related_record_name: startForm.campaign || null,
+      related_record_id: startForm.task_id,
+      related_record_name: task?.title || null,
     } as any);
     setStartOpen(false);
-    setStartForm({ campaign: '', notes: '', is_billable: true });
+    setStartForm({ task_id: '', notes: '', is_billable: true });
   };
 
   const handleStop = async () => {
@@ -79,25 +111,32 @@ const MarketingTimeTracking: React.FC = () => {
   };
 
   const handleLog = async () => {
+    if (!form.task_id) return;
     const totalMin = (parseInt(form.hours) || 0) * 60 + (parseInt(form.minutes) || 0);
     if (totalMin <= 0) return;
+    const task = taskMap.get(form.task_id);
     const start = new Date(`${form.date}T09:00:00`);
     const end = new Date(start.getTime() + totalMin * 60000);
     await createManualEntry.mutateAsync({
       module_type: 'marketing',
+      task_id: form.task_id,
       start_time: start.toISOString(),
       end_time: end.toISOString(),
       is_billable: form.is_billable,
       notes: form.notes || undefined,
-      related_record_name: form.campaign || undefined,
+      related_record_id: form.task_id,
+      related_record_name: task?.title || undefined,
     } as any);
     setOpen(false);
-    setForm({ campaign: '', notes: '', hours: '1', minutes: '0', is_billable: true, date: new Date().toISOString().split('T')[0] });
+    setForm({ task_id: '', notes: '', hours: '1', minutes: '0', is_billable: true, date: new Date().toISOString().split('T')[0] });
   };
 
   const totalHours = entries.reduce((s: number, e: any) => s + minutesToHours(e.duration_minutes), 0);
   const billableHours = entries.filter((e: any) => e.is_billable).reduce((s: number, e: any) => s + minutesToHours(e.duration_minutes), 0);
   const myHours = entries.filter((e: any) => e.user_id === user?.id).reduce((s: number, e: any) => s + minutesToHours(e.duration_minutes), 0);
+
+  const entryTaskTitle = (e: any) =>
+    (e.task_id && taskMap.get(e.task_id)?.title) || e.related_record_name || null;
 
   if (isLoading) {
     return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
@@ -120,8 +159,10 @@ const MarketingTimeTracking: React.FC = () => {
                 {activeTimer
                   ? `${Math.floor(elapsedMin / 60)}h ${elapsedMin % 60}m`
                   : '0h 0m'}
-                {isMarketingTimer && (activeTimer as any)?.related_record_name && (
-                  <span className="ml-2 text-xs font-normal text-muted-foreground">· {(activeTimer as any).related_record_name}</span>
+                {isMarketingTimer && activeTaskTitle && (
+                  <span className="ml-2 text-xs font-normal text-muted-foreground inline-flex items-center gap-1">
+                    <ListTodo className="h-3 w-3" /> {activeTaskTitle}
+                  </span>
                 )}
               </p>
             </div>
@@ -160,7 +201,7 @@ const MarketingTimeTracking: React.FC = () => {
             <Clock className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
             <h3 className="font-medium text-foreground">No time logged yet</h3>
             <p className="text-sm text-muted-foreground mt-1">
-              Start a timer or log time — entries sync with the main Time Tracker automatically.
+              Start a timer on a marketing task — entries sync with the main Time Tracker automatically.
             </p>
           </CardContent>
         </Card>
@@ -172,29 +213,42 @@ const MarketingTimeTracking: React.FC = () => {
                 <tr className="border-b bg-muted/30">
                   <th className="text-left p-3 text-muted-foreground font-medium">Date</th>
                   <th className="text-left p-3 text-muted-foreground font-medium">User</th>
-                  <th className="text-left p-3 text-muted-foreground font-medium">Campaign / Notes</th>
+                  <th className="text-left p-3 text-muted-foreground font-medium">Task</th>
+                  <th className="text-left p-3 text-muted-foreground font-medium">Notes</th>
                   <th className="text-right p-3 text-muted-foreground font-medium">Duration</th>
                   <th className="text-center p-3 text-muted-foreground font-medium">Billable</th>
                   <th className="text-center p-3 text-muted-foreground font-medium">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {entries.map((e: any) => (
-                  <tr key={e.id} className="border-b hover:bg-muted/30">
-                    <td className="p-3 whitespace-nowrap">{format(new Date(e.entry_date), 'dd MMM yyyy')}</td>
-                    <td className="p-3">{e.user?.full_name || '—'}</td>
-                    <td className="p-3 text-muted-foreground truncate max-w-[280px]">{e.related_record_name || e.notes || '—'}</td>
-                    <td className="p-3 text-right font-medium tabular-nums">{minutesToHours(e.duration_minutes).toFixed(2)}h</td>
-                    <td className="p-3 text-center">
-                      <Badge variant={e.is_billable ? 'default' : 'outline'} className="text-xs">
-                        {e.is_billable ? 'Yes' : 'No'}
-                      </Badge>
-                    </td>
-                    <td className="p-3 text-center">
-                      <Badge variant="outline" className="text-xs capitalize">{e.approval_status || 'pending'}</Badge>
-                    </td>
-                  </tr>
-                ))}
+                {entries.map((e: any) => {
+                  const title = entryTaskTitle(e);
+                  return (
+                    <tr key={e.id} className="border-b hover:bg-muted/30">
+                      <td className="p-3 whitespace-nowrap">{format(new Date(e.entry_date), 'dd MMM yyyy')}</td>
+                      <td className="p-3">{e.user?.full_name || '—'}</td>
+                      <td className="p-3">
+                        {title ? (
+                          <span className="inline-flex items-center gap-1.5 text-foreground">
+                            <ListTodo className="h-3.5 w-3.5 text-muted-foreground" /> {title}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                      <td className="p-3 text-muted-foreground truncate max-w-[240px]">{e.notes || '—'}</td>
+                      <td className="p-3 text-right font-medium tabular-nums">{minutesToHours(e.duration_minutes).toFixed(2)}h</td>
+                      <td className="p-3 text-center">
+                        <Badge variant={e.is_billable ? 'default' : 'outline'} className="text-xs">
+                          {e.is_billable ? 'Yes' : 'No'}
+                        </Badge>
+                      </td>
+                      <td className="p-3 text-center">
+                        <Badge variant="outline" className="text-xs capitalize">{e.approval_status || 'pending'}</Badge>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </CardContent>
@@ -207,8 +261,20 @@ const MarketingTimeTracking: React.FC = () => {
           <DialogHeader><DialogTitle>Start marketing timer</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Campaign / Activity</Label>
-              <Input value={startForm.campaign} onChange={e => setStartForm({ ...startForm, campaign: e.target.value })} placeholder="e.g. Q1 Google Ads campaign" />
+              <Label>Task <span className="text-destructive">*</span></Label>
+              <Select value={startForm.task_id} onValueChange={v => setStartForm({ ...startForm, task_id: v })}>
+                <SelectTrigger><SelectValue placeholder={openTasks.length ? 'Select a marketing task' : 'No open marketing tasks — create one first'} /></SelectTrigger>
+                <SelectContent>
+                  {openTasks.map(t => (
+                    <SelectItem key={t.id} value={t.id}>{t.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {openTasks.length === 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  <Link to="/marketing/tasks" className="text-primary hover:underline">Create a marketing task →</Link>
+                </p>
+              )}
             </div>
             <div>
               <Label>Notes</Label>
@@ -221,7 +287,7 @@ const MarketingTimeTracking: React.FC = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setStartOpen(false)}>Cancel</Button>
-            <Button onClick={handleStart} disabled={startTimer.isPending}>
+            <Button onClick={handleStart} disabled={startTimer.isPending || !startForm.task_id}>
               {startTimer.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <Play className="h-4 w-4 mr-1.5" />}
               Start
             </Button>
@@ -235,8 +301,15 @@ const MarketingTimeTracking: React.FC = () => {
           <DialogHeader><DialogTitle>Log marketing time</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div>
-              <Label>Campaign / Activity</Label>
-              <Input value={form.campaign} onChange={e => setForm({ ...form, campaign: e.target.value })} placeholder="e.g. LinkedIn ads review" />
+              <Label>Task <span className="text-destructive">*</span></Label>
+              <Select value={form.task_id} onValueChange={v => setForm({ ...form, task_id: v })}>
+                <SelectTrigger><SelectValue placeholder={tasks.length ? 'Select a marketing task' : 'No marketing tasks — create one first'} /></SelectTrigger>
+                <SelectContent>
+                  {tasks.map(t => (
+                    <SelectItem key={t.id} value={t.id}>{t.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
@@ -263,7 +336,7 @@ const MarketingTimeTracking: React.FC = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button onClick={handleLog} disabled={createManualEntry.isPending}>
+            <Button onClick={handleLog} disabled={createManualEntry.isPending || !form.task_id}>
               {createManualEntry.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-1.5" /> : <Plus className="h-4 w-4 mr-1.5" />}
               Log time
             </Button>
