@@ -77,6 +77,7 @@ export const DEPARTMENT_ROLES: Record<string, string[]> = {
   marketing: ['admin', 'tenant_admin', 'founder', 'digital_marketing', 'marketing_manager'],
   finance: ['admin', 'tenant_admin', 'founder', 'finance', 'finance_manager', 'accounts_executive', 'sales_manager'],
   itsm: ['admin', 'tenant_admin', 'founder', 'super_admin', 'support_itsm', 'support_engineer', 'technical_engineer', 'field_engineer', 'it_manager', 'operations_manager', 'itsm_team_lead', 'itsm_system_admin'],
+  comms: ['admin', 'tenant_admin', 'founder', 'super_admin', 'marketing_manager', 'digital_marketing', 'sales_manager', 'sales_executive', 'delivery_manager', 'delivery', 'branch_manager'],
 };
 
 export const FULL_ACCESS_ROLES = ['admin', 'tenant_admin', 'founder', 'super_admin'];
