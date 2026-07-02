@@ -597,27 +597,57 @@ export default function EmailCampaignBuilder() {
     setMode('design');
   };
 
-  const save = async () => {
+  const save = async (opts?: { stayOnPage?: boolean }) => {
     if (!tenant?.id) return toast.error('No active tenant');
+    // Lint HTML before writing to DB
+    const html = mode === 'html' ? htmlSource : fullHtml;
+    const report = lintEmailHtml(html);
+    if (!report.ok) {
+      toast.error(report.errors.join(' '));
+      return null;
+    }
     setSaving(true);
     try {
-      const html = mode === 'html' ? htmlSource : fullHtml;
       const payload: any = {
         tenant_id: tenant.id,
         campaign_name: name,
         channel: 'email',
         status: 'draft',
-        config: { subject, preheader, from_name: fromName, blocks, html },
+        config: { subject, preheader, from_name: fromName, blocks, html: report.sanitized },
       };
-      const { error } = await supabase.from('marketing_campaigns').insert(payload);
-      if (error) throw error;
+      let id = campaignId;
+      if (id) {
+        const { error } = await supabase.from('marketing_campaigns').update(payload).eq('id', id);
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase.from('marketing_campaigns').insert(payload).select('id').single();
+        if (error) throw error;
+        id = (data as any).id;
+        setCampaignId(id);
+      }
       toast.success('Campaign saved as draft');
-      navigate('/comms/email-marketing');
+      if (!opts?.stayOnPage) navigate('/comms/email-marketing');
+      return id;
     } catch (e: any) {
       toast.error(e.message || 'Failed to save campaign');
+      return null;
     } finally {
       setSaving(false);
     }
+  };
+
+  const restoreSnapshot = (snap: CampaignSnapshot) => {
+    setName(snap.name);
+    setSubject(snap.subject);
+    setPreheader(snap.preheader);
+    setFromName(snap.from_name);
+    setBlocks(Array.isArray(snap.blocks) && snap.blocks.length > 0 ? snap.blocks : [makeBlock('text')]);
+    if (snap.html) setHtmlSource(snap.html);
+    setMode('design');
+  };
+
+  const currentSnapshot: CampaignSnapshot = {
+    name, subject, preheader, from_name: fromName, blocks, html: activeHtml,
   };
 
   return (
