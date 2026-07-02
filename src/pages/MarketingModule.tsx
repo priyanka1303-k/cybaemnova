@@ -10,6 +10,7 @@ const MarketingLeadScoring = React.lazy(() => import('@/components/marketing/Mar
 const MarketingLeadNurturing = React.lazy(() => import('@/components/marketing/MarketingLeadNurturing'));
 const MarketingLeadSources = React.lazy(() => import('@/components/marketing/MarketingLeadSources'));
 const MarketingTasksPlaceholder = React.lazy(() => import('@/components/marketing/MarketingTasks'));
+const MarketingCalendar = React.lazy(() => import('@/components/marketing/MarketingCalendar'));
 const MarketingTimeTracking = React.lazy(() => import('@/components/marketing/MarketingTimeTracking'));
 const MarketingCampaignAnalytics = React.lazy(() => import('@/components/marketing/MarketingCampaignAnalytics'));
 const MarketingReports = React.lazy(() => import('@/components/marketing/MarketingReports'));
@@ -57,6 +58,7 @@ const contentMap: Record<string, React.ReactNode> = {
   '/marketing/lead-nurturing': <React.Suspense fallback={<Loading />}><MarketingLeadNurturing /></React.Suspense>,
   '/marketing/lead-sources': <React.Suspense fallback={<Loading />}><MarketingLeadSources /></React.Suspense>,
   '/marketing/tasks': <React.Suspense fallback={<Loading />}><MarketingTasksPlaceholder /></React.Suspense>,
+  '/marketing/calendar': <React.Suspense fallback={<Loading />}><MarketingCalendar /></React.Suspense>,
   '/marketing/time-tracking': <React.Suspense fallback={<Loading />}><MarketingTimeTracking /></React.Suspense>,
   '/marketing/analytics': <React.Suspense fallback={<Loading />}><MarketingCampaignAnalytics /></React.Suspense>,
   '/marketing/reports': <React.Suspense fallback={<Loading />}><MarketingReports /></React.Suspense>,

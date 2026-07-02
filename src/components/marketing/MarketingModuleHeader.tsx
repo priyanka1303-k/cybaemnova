@@ -11,6 +11,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/marketing/lead-nurturing': 'Lead Nurturing',
   '/marketing/lead-sources': 'Lead Sources',
   '/marketing/tasks': 'Tasks',
+  '/marketing/calendar': 'Marketing Calendar',
   '/marketing/time-tracking': 'Time Tracking',
   '/marketing/analytics': 'Analytics',
   '/marketing/reports': 'Reports',
