@@ -176,6 +176,7 @@ const UtilizationPage = lazy(() => import("./pages/UtilizationPage"));
 const AccessGovernance = lazy(() => import("./pages/AccessGovernance"));
 const DigitalMarketingDashboard = lazy(() => import("./pages/DigitalMarketingDashboard"));
 const MarketingModule = lazy(() => import("./pages/MarketingModule"));
+const CommunicationHub = lazy(() => import("./pages/CommunicationHub"));
 const HRModule = lazy(() => import("./pages/HRModule"));
 const HRSelfServicePortal = lazy(() => import("./pages/HRSelfServicePortal"));
 const EmployeePortal = lazy(() => import("./pages/EmployeePortal"));
