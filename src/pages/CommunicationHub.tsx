@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import EmailCampaignBuilder from './comms/EmailCampaignBuilder';
 import { useQuery } from '@tanstack/react-query';
 import MainLayout from '@/components/layout/MainLayout';
 import PageHeader from '@/components/shared/PageHeader';
@@ -405,14 +406,20 @@ function DashboardPanel() {
 /* ---------- Email Marketing / Campaigns ---------- */
 function CampaignsPanel({ channelFilter, title, subtitle }: { channelFilter?: string; title: string; subtitle: string }) {
   const { campaigns } = useCommsData();
+  const navigate = useNavigate();
   const rows = (campaigns.data || []).filter((c: any) => (channelFilter ? (c.channel || '').toLowerCase().includes(channelFilter) : true));
   return (
     <div className="space-y-4">
       <PageHeader
         title={title}
         subtitle={subtitle}
-        actions={<Button size="sm"><Plus className="h-3.5 w-3.5 mr-1.5" />New Campaign</Button>}
+        actions={
+          <Button size="sm" onClick={() => navigate('/comms/email-marketing/builder')}>
+            <Plus className="h-3.5 w-3.5 mr-1.5" />New Campaign
+          </Button>
+        }
       />
+
       <div className="flex gap-2">
         <Input placeholder="Search campaigns…" className="max-w-sm h-9" />
         <Button variant="outline" size="sm">All statuses</Button>
