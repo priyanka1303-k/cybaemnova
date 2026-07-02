@@ -1,11 +1,11 @@
 import {
   LayoutDashboard, Users, Headphones, Megaphone, ShoppingCart, FolderKanban,
-  UserPlus, Brain, Shield, Cog, type LucideIcon, Briefcase, Sparkles,
+  UserPlus, Brain, Shield, Cog, type LucideIcon, Briefcase, Sparkles, Send,
 } from 'lucide-react';
 
 export type WorkspaceKey =
   | 'crm' | 'projects' | 'itsm' | 'hrms' | 'purchase'
-  | 'marketing' | 'finance' | 'legal' | 'intelligence' | 'admin' | 'personal';
+  | 'marketing' | 'comms' | 'finance' | 'legal' | 'intelligence' | 'admin' | 'personal';
 
 export type WorkspaceCategory = 'Sales & CRM' | 'Operations' | 'People' | 'Finance & Legal' | 'Intelligence' | 'Workspace';
 
@@ -100,6 +100,18 @@ export const WORKSPACES: WorkspaceDef[] = [
     pathPrefixes: ['/marketing'],
     homePath: '/marketing',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'marketing_manager', 'digital_marketing'],
+    accent: 'hsl(var(--ws-intelligence))',
+  },
+  {
+    key: 'comms',
+    name: 'Communication Hub',
+    short: 'Comms',
+    description: 'Email, outreach, WhatsApp, SMS & campaigns',
+    icon: Send,
+    groupLabels: ['Communication Hub'],
+    pathPrefixes: ['/comms'],
+    homePath: '/comms',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'marketing_manager', 'digital_marketing', 'sales_manager'],
     accent: 'hsl(var(--ws-intelligence))',
   },
   {

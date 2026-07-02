@@ -902,10 +902,7 @@ export default function CommunicationHub() {
 
   return (
     <MainLayout>
-      <div className="flex gap-0">
-        <CommsSubNav />
-        <div className="flex-1 min-w-0 p-6">{content}</div>
-      </div>
+      <div className="p-6">{content}</div>
     </MainLayout>
   );
 }
