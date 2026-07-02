@@ -151,6 +151,8 @@ const navGroups: NavGroup[] = [
       { path: '/marketing/ad-creatives', label: 'Ad Creatives', icon: ImageIcon, moduleKey: 'marketing' },
       { path: '/marketing/ai-campaign-generator', label: 'AI Campaign Generator', icon: Brain, moduleKey: 'marketing' },
       { path: '/marketing/ads-integrations', label: 'Integrations', icon: Link2, moduleKey: 'marketing' },
+      { path: '/marketing/tasks', label: 'Tasks', icon: ClipboardList, moduleKey: 'marketing' },
+      { path: '/marketing/calendar', label: 'Calendar', icon: FolderKanban, moduleKey: 'marketing' },
       { path: '/marketing/reports', label: 'Reports', icon: BarChart3, moduleKey: 'marketing' },
     ],
   },
