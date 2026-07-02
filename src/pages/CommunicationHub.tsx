@@ -864,7 +864,7 @@ const routeMap: Record<string, React.ReactNode> = {
   '/comms/forms': <FormsPanel />,
   '/comms/smtp': <MailboxesPanel variant="smtp" />,
   '/comms/mailboxes': <MailboxesPanel variant="all" />,
-  '/comms/domains': <DomainsPanel />,
+  '/comms/domains': <DomainManagement />,
   '/comms/warmup': <WarmupPanel />,
   '/comms/rotation': <RotationPanel />,
   '/comms/deliverability': <DeliverabilityPanel />,
