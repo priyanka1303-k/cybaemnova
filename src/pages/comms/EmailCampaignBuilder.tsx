@@ -660,11 +660,17 @@ export default function EmailCampaignBuilder() {
             <Button size="sm" variant="ghost" onClick={() => navigate('/comms/email-marketing')}>
               <ArrowLeft className="h-3.5 w-3.5 mr-1.5" />Back
             </Button>
-            <Button size="sm" variant="outline" onClick={save} disabled={saving}>
+            <Button size="sm" variant="ghost" onClick={() => setHistoryOpen(true)}>
+              <History className="h-3.5 w-3.5 mr-1.5" />History
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => save()} disabled={saving}>
               <Save className="h-3.5 w-3.5 mr-1.5" />{saving ? 'Saving…' : 'Save draft'}
             </Button>
-            <Button size="sm" disabled>
+            <Button size="sm" variant="outline" onClick={() => setTestOpen(true)}>
               <Send className="h-3.5 w-3.5 mr-1.5" />Send test
+            </Button>
+            <Button size="sm" onClick={() => setScheduleOpen(true)}>
+              <Send className="h-3.5 w-3.5 mr-1.5" />Send / Schedule
             </Button>
           </>
         }
