@@ -13,6 +13,7 @@ import { WORKSPACES, getWorkspace, WorkspaceKey } from '@/lib/workspaces';
 const META: Record<WorkspaceKey, { gradient: string }> = {
   crm:          { gradient: 'from-violet-500 to-fuchsia-500' },
   marketing:    { gradient: 'from-pink-500 to-rose-500' },
+  comms:        { gradient: 'from-fuchsia-500 to-indigo-500' },
   intelligence: { gradient: 'from-indigo-500 to-blue-500' },
   projects:     { gradient: 'from-emerald-500 to-teal-500' },
   itsm:         { gradient: 'from-sky-500 to-cyan-500' },
