@@ -18,7 +18,7 @@ import {
 import {
   CheckSquare, Clock, User as UserIcon, ExternalLink, Loader2, Plus, Trash2, Filter, Play, Square,
 } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
 
@@ -71,6 +71,40 @@ const MarketingTasks: React.FC = () => {
       if (error) throw error;
       return (data as Task[]) || [];
     },
+  });
+
+  const taskIds = useMemo(() => tasks.map((t: Task) => t.id), [tasks]);
+
+  const { data: timeStats = {} } = useQuery({
+    queryKey: ['marketing_task_time_stats', taskIds],
+    enabled: taskIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('time_entries')
+        .select('task_id, duration_minutes, start_time, end_time, is_running, user_id, user:profiles!time_entries_user_id_fkey(full_name)')
+        .in('task_id', taskIds);
+      if (error) throw error;
+      const map: Record<string, { totalMinutes: number; lastSession: string | null; byUser: Record<string, { name: string; minutes: number }>; running: boolean }> = {};
+      (data || []).forEach((e: any) => {
+        if (!e.task_id) return;
+        const bucket = map[e.task_id] || (map[e.task_id] = { totalMinutes: 0, lastSession: null, byUser: {}, running: false });
+        let mins = e.duration_minutes || 0;
+        if (e.is_running && e.start_time) {
+          mins = Math.floor((Date.now() - new Date(e.start_time).getTime()) / 60000);
+          bucket.running = true;
+        }
+        bucket.totalMinutes += mins;
+        const stamp = e.end_time || e.start_time;
+        if (stamp && (!bucket.lastSession || new Date(stamp) > new Date(bucket.lastSession))) {
+          bucket.lastSession = stamp;
+        }
+        const uname = e.user?.full_name || 'Unknown';
+        const u = bucket.byUser[e.user_id] || (bucket.byUser[e.user_id] = { name: uname, minutes: 0 });
+        u.minutes += mins;
+      });
+      return map;
+    },
+    refetchInterval: 30_000,
   });
 
   const { data: users = [] } = useQuery({
@@ -307,6 +341,35 @@ const MarketingTasks: React.FC = () => {
                         {task.due_date && (
                           <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{format(new Date(task.due_date), 'dd MMM yyyy')}</span>
                         )}
+                        {(() => {
+                          const s = (timeStats as any)[task.id];
+                          if (!s || s.totalMinutes <= 0) {
+                            return <span className="flex items-center gap-1 opacity-70"><Clock className="w-3 h-3" />No time logged</span>;
+                          }
+                          const hrs = (s.totalMinutes / 60).toFixed(1);
+                          const users = Object.values(s.byUser) as { name: string; minutes: number }[];
+                          const topUsers = users
+                            .sort((a, b) => b.minutes - a.minutes)
+                            .slice(0, 3)
+                            .map((u) => `${u.name}: ${(u.minutes / 60).toFixed(1)}h`)
+                            .join(' • ');
+                          return (
+                            <>
+                              <span
+                                className={`flex items-center gap-1 font-medium ${s.running ? 'text-primary' : 'text-foreground'}`}
+                                title={topUsers}
+                              >
+                                <Clock className="w-3 h-3" />{hrs}h tracked
+                                {s.running && <span className="ml-1 text-[10px] uppercase tracking-wider">• live</span>}
+                              </span>
+                              {s.lastSession && (
+                                <span className="flex items-center gap-1" title={format(new Date(s.lastSession), 'PPpp')}>
+                                  Last: {formatDistanceToNow(new Date(s.lastSession), { addSuffix: true })}
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
 
                     </div>
@@ -316,7 +379,7 @@ const MarketingTasks: React.FC = () => {
                           size="sm"
                           variant="destructive"
                           className="h-8"
-                          onClick={() => stopTimer.mutate((activeTimer as any).id)}
+                          onClick={() => stopTimer.mutate((activeTimer as any).id, { onSuccess: () => qc.invalidateQueries({ queryKey: ['marketing_task_time_stats'] }) })}
                           disabled={stopTimer.isPending}
                         >
                           <Square className="w-3.5 h-3.5 mr-1" /> Stop
@@ -335,7 +398,7 @@ const MarketingTasks: React.FC = () => {
                             related_record_name: task.title,
                             is_billable: true,
                             notes: task.title,
-                          })}
+                          }, { onSuccess: () => qc.invalidateQueries({ queryKey: ['marketing_task_time_stats'] }) })}
                         >
                           <Play className="w-3.5 h-3.5 mr-1" /> Start
                         </Button>
