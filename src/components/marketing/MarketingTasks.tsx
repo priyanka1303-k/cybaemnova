@@ -18,7 +18,7 @@ import {
 import {
   CheckSquare, Clock, User as UserIcon, ExternalLink, Loader2, Plus, Trash2, Filter, Play, Square,
 } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { useTimeEntries } from '@/hooks/useTimeEntries';
 
