@@ -63,7 +63,7 @@ const MarketingTasks: React.FC = () => {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from('tasks')
-        .select('*, owner:profiles!tasks_owner_id_fkey(full_name, email), assigner:profiles!tasks_assigned_by_fkey(full_name)')
+        .select('*, owner:profiles!tasks_owner_id_fkey(full_name, email)')
         .eq('module_type', 'marketing')
         .order('due_date', { ascending: true, nullsFirst: false });
       if (error) throw error;
