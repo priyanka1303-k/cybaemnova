@@ -168,6 +168,36 @@ Deno.serve(async (req) => {
 
     if (leadError) throw leadError;
 
+    // ─────────── Form submission linking ───────────
+    try {
+      const { data: form } = await supabase
+        .from('dm_lead_forms')
+        .select('id, submission_count')
+        .eq('tenant_id', tenantId)
+        .or('form_name.eq.Meta Ads,form_name.eq.Meta,form_name.eq.Facebook Ads')
+        .maybeSingle();
+
+      if (form) {
+        await supabase.from('dm_lead_form_submissions').insert({
+          tenant_id: tenantId,
+          form_id: form.id,
+          form_data: payload as any,
+          source_platform: 'meta',
+          converted_to_prospect: true,
+          prospect_id: lead.id,
+        });
+
+        await supabase
+          .from('dm_lead_forms')
+          .update({ submission_count: (form.submission_count || 0) + 1 })
+          .eq('id', form.id);
+          
+        console.log('Linked Meta webhook lead to dm_lead_forms:', form.id);
+      }
+    } catch (err) {
+      console.error('Failed to link Meta lead to form:', err.message);
+    }
+
     if (duplicateId) {
       await supabase.from('notifications').insert({
         tenant_id: tenantId,

@@ -282,9 +282,14 @@ async function submitLeadForm(e) {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base">{form.form_name}</CardTitle>
-                  <Badge variant={form.is_active ? 'default' : 'secondary'}>
-                    {form.is_active ? 'Active' : 'Inactive'}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline" className="text-xs font-semibold bg-primary/5 text-primary border-primary/20">
+                      {form.submission_count || 0} Submissions
+                    </Badge>
+                    <Badge variant={form.is_active ? 'default' : 'secondary'}>
+                      {form.is_active ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </div>
                 </div>
                 {form.description && <p className="text-xs text-muted-foreground">{form.description}</p>}
               </CardHeader>
