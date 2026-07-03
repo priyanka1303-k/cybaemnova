@@ -19,7 +19,7 @@ import { useIntelligenceProspects, type IntelligenceFilters } from '@/hooks/useI
 import ProspectIntelligenceTable from '@/components/intelligence/ProspectIntelligenceTable';
 import AutoDiscoveryPanel from '@/components/intelligence/AutoDiscoveryPanel';
 import { useIntelligenceDiscoveryEngine } from '@/hooks/useIntelligenceDiscoveryEngine';
-import { useProspects, PROSPECT_STATUS_LABELS, type ProspectSource, type ProspectDataScope } from '@/hooks/useProspects';
+import { useProspects, PROSPECT_STATUS_LABELS, type ProspectSource, type ProspectDataScope, useCallLists } from '@/hooks/useProspects';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
 import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDialog';
 import { ProspectTable } from '@/components/prospects/ProspectTable';
@@ -66,6 +66,7 @@ const ProspectIntelligence: React.FC = () => {
   const [showAddProspect, setShowAddProspect] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showImportCRM, setShowImportCRM] = useState(false);
+  const { callLists = [] } = useCallLists();
 
   const prospectExportColumns: ColumnDef[] = useMemo(() => [
     { key: 'business_name', label: 'Business Name' },
@@ -482,7 +483,7 @@ const ProspectIntelligence: React.FC = () => {
       <ImportProspectsDialog
         open={showImport}
         onOpenChange={setShowImport}
-        callLists={[]}
+        callLists={callLists}
       />
       <ImportFromCRMDialog
         open={showImportCRM}

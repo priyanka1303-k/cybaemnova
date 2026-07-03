@@ -28,6 +28,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Upload, FileSpreadsheet, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useProspects, type CallList } from '@/hooks/useProspects';
 import { useToast } from '@/hooks/use-toast';
+import * as XLSX from 'xlsx';
+import { CreateCallListDialog } from './CreateCallListDialog';
 
 interface ImportProspectsDialogProps {
   open: boolean;
@@ -56,6 +58,7 @@ export const ImportProspectsDialog: React.FC<ImportProspectsDialogProps> = ({
   const [parsedData, setParsedData] = useState<ParsedProspect[]>([]);
   const [fileName, setFileName] = useState<string>('');
   const [isImporting, setIsImporting] = useState(false);
+  const [showCreateList, setShowCreateList] = useState(false);
 
   const parseCSV = (text: string): ParsedProspect[] => {
     const lines = text.trim().split('\n');
@@ -97,14 +100,57 @@ export const ImportProspectsDialog: React.FC<ImportProspectsDialogProps> = ({
     if (!file) return;
 
     setFileName(file.name);
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const text = event.target?.result as string;
-      const parsed = parseCSV(text);
-      setParsedData(parsed);
-    };
-    reader.readAsText(file);
-  }, []);
+    const ext = file.name.split('.').pop()?.toLowerCase();
+
+    if (ext === 'csv') {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const text = event.target?.result as string;
+        const parsed = parseCSV(text);
+        setParsedData(parsed);
+      };
+      reader.readAsText(file);
+    } else if (ext === 'xlsx' || ext === 'xls') {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const ab = event.target?.result as ArrayBuffer;
+          const wb = XLSX.read(ab, { type: 'array' });
+          const wsname = wb.SheetNames[0];
+          const ws = wb.Sheets[wsname];
+          const rows = XLSX.utils.sheet_to_json<Record<string, any>>(ws, { defval: '' });
+          
+          const parsed: ParsedProspect[] = rows.map((r) => {
+            const business_name = String(r['Business Name'] || r['business_name'] || r['Company'] || r['company'] || r['Name'] || r['name'] || '').trim();
+            const contact_person = r['Contact Person'] || r['contact_person'] || r['Contact'] || r['contact'] || undefined;
+            const mobile = String(r['Mobile'] || r['mobile'] || r['Phone'] || r['phone'] || r['Mobile Number'] || r['mobile_number'] || '').replace(/\D/g, '');
+            const email = r['Email'] || r['email'] || undefined;
+            const city = r['City'] || r['city'] || r['Location'] || r['location'] || undefined;
+
+            let valid = true;
+            let error: string | undefined;
+
+            if (!business_name) {
+              valid = false;
+              error = 'Missing business name';
+            } else if (!mobile || mobile.length < 10) {
+              valid = false;
+              error = 'Invalid mobile number';
+            }
+
+            return { business_name, contact_person, mobile, email, city, valid, error };
+          }).filter(p => p.business_name || p.mobile);
+
+          setParsedData(parsed);
+        } catch (err: any) {
+          toast({ title: 'Error reading Excel file', description: err.message, variant: 'destructive' });
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    } else {
+      toast({ title: 'Unsupported format', description: 'Please select a CSV or Excel file.', variant: 'destructive' });
+    }
+  }, [toast]);
 
   const handleImport = async () => {
     if (!selectedListId) {
@@ -151,35 +197,51 @@ export const ImportProspectsDialog: React.FC<ImportProspectsDialogProps> = ({
         <DialogHeader>
           <DialogTitle>Import Leads from Excel/CSV</DialogTitle>
           <DialogDescription>
-            Upload a CSV file with columns: Business Name, Contact Person, Mobile, Email, City
+            Upload a CSV or Excel file (.xlsx/.xls) with columns: Business Name, Contact Person, Mobile, Email, City
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* List Selection */}
-          <div>
-            <Label>Target Call List *</Label>
+          <div className="space-y-2">
+            <div className="flex justify-between items-center">
+              <Label>Target Call List *</Label>
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto p-0 text-xs text-primary hover:underline"
+                onClick={() => setShowCreateList(true)}
+              >
+                + Create New List
+              </Button>
+            </div>
             <Select value={selectedListId} onValueChange={setSelectedListId}>
-              <SelectTrigger className="mt-1">
+              <SelectTrigger>
                 <SelectValue placeholder="Select call list" />
               </SelectTrigger>
               <SelectContent>
-                {callLists.map((list) => (
-                  <SelectItem key={list.id} value={list.id}>
-                    {list.list_name}
+                {callLists.length === 0 ? (
+                  <SelectItem value="_empty" disabled>
+                    No call lists found. Please create one.
                   </SelectItem>
-                ))}
+                ) : (
+                  callLists.map((list) => (
+                    <SelectItem key={list.id} value={list.id}>
+                      {list.list_name}
+                    </SelectItem>
+                  ))
+                )}
               </SelectContent>
             </Select>
           </div>
 
           {/* File Upload */}
           <div>
-            <Label>Upload CSV File</Label>
+            <Label>Upload File</Label>
             <div className="mt-1 flex items-center gap-4">
               <Input
                 type="file"
-                accept=".csv,.txt"
+                accept=".csv,.xlsx,.xls"
                 onChange={handleFileChange}
                 className="hidden"
                 id="csv-upload"
@@ -272,6 +334,10 @@ export const ImportProspectsDialog: React.FC<ImportProspectsDialogProps> = ({
           </div>
         </div>
       </DialogContent>
+      <CreateCallListDialog
+        open={showCreateList}
+        onOpenChange={setShowCreateList}
+      />
     </Dialog>
   );
 };
