@@ -1,3 +1,4 @@
+// @ts-nocheck — Deno Edge Function (IDE errors are false positives)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
@@ -194,7 +195,7 @@ Deno.serve(async (req) => {
           
         console.log('Linked Meta webhook lead to dm_lead_forms:', form.id);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to link Meta lead to form:', err.message);
     }
 
