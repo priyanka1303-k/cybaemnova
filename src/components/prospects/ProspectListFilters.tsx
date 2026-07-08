@@ -158,6 +158,8 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
     if (filters.source !== 'all') record.source = { operator: 'equals', value: filters.source };
     if (filters.assignedUser !== 'all') record.assignedUser = { operator: 'equals', value: filters.assignedUser };
     if (filters.city !== 'all') record.city = { operator: 'equals', value: filters.city };
+    if (filters.state !== 'all') record.state = { operator: 'equals', value: filters.state };
+    if (filters.country !== 'all') record.country = { operator: 'equals', value: filters.country };
     if (filters.priority !== 'all') record.priority = { operator: 'equals', value: filters.priority };
     if (filters.tags.length > 0) record.tags = { operator: 'in', value: filters.tags };
     if (filters.dateFrom) record.dateFrom = { operator: 'gte', value: filters.dateFrom.toISOString() };
