@@ -33,9 +33,16 @@ import { useIndustries } from '@/hooks/useIndustries';
 const formSchema = z.object({
   business_name: z.string().min(1, 'Business name is required'),
   contact_person: z.string().optional(),
-  mobile: z.string().min(10, 'Valid mobile number is required'),
+  mobile: z
+    .string()
+    .optional()
+    .refine((v) => !v || v.trim() === '' || v.trim().length >= 7, {
+      message: 'Enter a valid mobile number',
+    }),
   email: z.string().email().optional().or(z.literal('')),
   city: z.string().optional(),
+  state: z.string().optional(),
+  country: z.string().optional(),
   website: z.string().optional(),
   industry_id: z.string().optional(),
   service_category: z.string().optional(),
@@ -73,6 +80,8 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
       mobile: '',
       email: '',
       city: '',
+      state: '',
+      country: 'India',
       website: '',
       description: '',
       notes: '',
@@ -87,9 +96,11 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
       call_list_id: null,
       business_name: data.business_name,
       contact_person: data.contact_person || null,
-      mobile: data.mobile,
+      mobile: data.mobile?.trim() ? data.mobile.trim() : null,
       email: data.email || null,
       city: data.city || null,
+      state: data.state || null,
+      country: data.country || null,
       website: websiteFormatted,
       industry_id: data.industry_id || null,
       assigned_to: data.assigned_to || null,
@@ -147,9 +158,9 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
                 name="mobile"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Mobile *</FormLabel>
+                    <FormLabel>Mobile</FormLabel>
                     <FormControl>
-                      <Input placeholder="10-digit mobile" {...field} />
+                      <Input placeholder="Mobile number (optional)" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -180,6 +191,36 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
                     <FormLabel>City</FormLabel>
                     <FormControl>
                       <Input placeholder="City/Location" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="state"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>State / Province</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. Maharashtra" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="country"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Country</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. India" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

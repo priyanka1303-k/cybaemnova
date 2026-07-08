@@ -42,6 +42,8 @@ export interface ProspectFilterState {
   source: string;
   assignedUser: string;
   city: string;
+  state: string;
+  country: string;
   priority: string;
   tags: string[];
   dateFrom: Date | null;
@@ -59,6 +61,8 @@ const DEFAULT_FILTERS: ProspectFilterState = {
   source: 'all',
   assignedUser: 'all',
   city: 'all',
+  state: 'all',
+  country: 'all',
   priority: 'all',
   tags: [],
   dateFrom: null,
@@ -103,6 +107,16 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
     return [...new Set(cities)].sort();
   }, [prospects]);
 
+  const uniqueStates = useMemo(() => {
+    const states = prospects.map(p => (p as any).state).filter((c): c is string => !!c && c.trim() !== '');
+    return [...new Set(states)].sort();
+  }, [prospects]);
+
+  const uniqueCountries = useMemo(() => {
+    const countries = prospects.map(p => (p as any).country).filter((c): c is string => !!c && c.trim() !== '');
+    return [...new Set(countries)].sort();
+  }, [prospects]);
+
   const uniqueTags = useMemo(() => {
     const tags = prospects.flatMap(p => p.tags || []);
     return [...new Set(tags)].sort();
@@ -123,6 +137,8 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
     if (filters.source !== 'all') count++;
     if (filters.assignedUser !== 'all') count++;
     if (filters.city !== 'all') count++;
+    if (filters.state !== 'all') count++;
+    if (filters.country !== 'all') count++;
     if (filters.priority !== 'all') count++;
     if (filters.tags.length > 0) count++;
     if (filters.dateFrom || filters.dateTo) count++;
@@ -142,6 +158,8 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
     if (filters.source !== 'all') record.source = { operator: 'equals', value: filters.source };
     if (filters.assignedUser !== 'all') record.assignedUser = { operator: 'equals', value: filters.assignedUser };
     if (filters.city !== 'all') record.city = { operator: 'equals', value: filters.city };
+    if (filters.state !== 'all') record.state = { operator: 'equals', value: filters.state };
+    if (filters.country !== 'all') record.country = { operator: 'equals', value: filters.country };
     if (filters.priority !== 'all') record.priority = { operator: 'equals', value: filters.priority };
     if (filters.tags.length > 0) record.tags = { operator: 'in', value: filters.tags };
     if (filters.dateFrom) record.dateFrom = { operator: 'gte', value: filters.dateFrom.toISOString() };
@@ -163,6 +181,8 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
           case 'source': newFilters.source = val.value; break;
           case 'assignedUser': newFilters.assignedUser = val.value; break;
           case 'city': newFilters.city = val.value; break;
+          case 'state': newFilters.state = val.value; break;
+          case 'country': newFilters.country = val.value; break;
           case 'priority': newFilters.priority = val.value; break;
           case 'tags': newFilters.tags = val.value; break;
           case 'dateFrom': newFilters.dateFrom = new Date(val.value); break;
@@ -350,6 +370,32 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
               </SelectContent>
             </Select>
 
+            {/* State */}
+            <Select value={filters.state} onValueChange={v => update('state', v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="All States" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All States</SelectItem>
+                {uniqueStates.map(s => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Country */}
+            <Select value={filters.country} onValueChange={v => update('country', v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="All Countries" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Countries</SelectItem>
+                {uniqueCountries.map(c => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
             {/* Priority */}
             <Select value={filters.priority} onValueChange={v => update('priority', v)}>
               <SelectTrigger>
@@ -486,6 +532,18 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
                 <X className="w-3 h-3 cursor-pointer" onClick={() => update('city', 'all')} />
               </Badge>
             )}
+            {filters.state !== 'all' && (
+              <Badge variant="secondary" className="text-xs gap-1">
+                State: {filters.state}
+                <X className="w-3 h-3 cursor-pointer" onClick={() => update('state', 'all')} />
+              </Badge>
+            )}
+            {filters.country !== 'all' && (
+              <Badge variant="secondary" className="text-xs gap-1">
+                Country: {filters.country}
+                <X className="w-3 h-3 cursor-pointer" onClick={() => update('country', 'all')} />
+              </Badge>
+            )}
             {filters.priority !== 'all' && (
               <Badge variant="secondary" className="text-xs gap-1">
                 Priority: {filters.priority}
@@ -562,6 +620,8 @@ export function applyProspectFilters(prospects: Prospect[], filters: ProspectFil
 
     // City
     if (filters.city !== 'all' && p.city !== filters.city) return false;
+    if (filters.state !== 'all' && (p as any).state !== filters.state) return false;
+    if (filters.country !== 'all' && (p as any).country !== filters.country) return false;
 
     // Priority (from AI score)
     if (filters.priority !== 'all') {

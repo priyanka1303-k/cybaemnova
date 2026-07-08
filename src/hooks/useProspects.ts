@@ -76,6 +76,8 @@ export interface Prospect {
   mobile: string;
   email: string | null;
   city: string | null;
+  state: string | null;
+  country: string | null;
   website: string | null;
   industry_id: string | null;
   source: ProspectSource;
@@ -419,9 +421,11 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       call_list_id?: string | null;
       business_name: string;
       contact_person?: string | null;
-      mobile: string;
+      mobile?: string | null;
       email?: string | null;
       city?: string | null;
+      state?: string | null;
+      country?: string | null;
       website?: string | null;
       industry_id?: string | null;
       assigned_to?: string | null;
@@ -433,8 +437,8 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
     }) => {
       const assignedTo = prospectData.assigned_to ?? prospectData.assigned_sales_executive_id ?? null;
 
-      // Check for duplicates only when call_list_id is provided
-      if (prospectData.call_list_id) {
+      // Check for duplicates only when call_list_id is provided and mobile is present
+      if (prospectData.call_list_id && prospectData.mobile) {
         const { data: existing } = await supabase
           .from('prospects')
           .select('id')
@@ -466,9 +470,11 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
           call_list_id: prospectData.call_list_id || null,
           business_name: prospectData.business_name,
           contact_person: prospectData.contact_person,
-          mobile: prospectData.mobile,
+          mobile: prospectData.mobile || null,
           email: prospectData.email,
           city: prospectData.city,
+          state: prospectData.state,
+          country: prospectData.country,
           website: prospectData.website,
           industry_id: prospectData.industry_id,
           assigned_to: assignedTo,
