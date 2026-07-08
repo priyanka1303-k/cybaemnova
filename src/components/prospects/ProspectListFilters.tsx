@@ -620,6 +620,8 @@ export function applyProspectFilters(prospects: Prospect[], filters: ProspectFil
 
     // City
     if (filters.city !== 'all' && p.city !== filters.city) return false;
+    if (filters.state !== 'all' && (p as any).state !== filters.state) return false;
+    if (filters.country !== 'all' && (p as any).country !== filters.country) return false;
 
     // Priority (from AI score)
     if (filters.priority !== 'all') {
