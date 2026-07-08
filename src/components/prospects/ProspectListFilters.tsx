@@ -61,6 +61,8 @@ const DEFAULT_FILTERS: ProspectFilterState = {
   source: 'all',
   assignedUser: 'all',
   city: 'all',
+  state: 'all',
+  country: 'all',
   priority: 'all',
   tags: [],
   dateFrom: null,
