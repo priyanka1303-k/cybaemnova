@@ -137,6 +137,8 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
     if (filters.source !== 'all') count++;
     if (filters.assignedUser !== 'all') count++;
     if (filters.city !== 'all') count++;
+    if (filters.state !== 'all') count++;
+    if (filters.country !== 'all') count++;
     if (filters.priority !== 'all') count++;
     if (filters.tags.length > 0) count++;
     if (filters.dateFrom || filters.dateTo) count++;
