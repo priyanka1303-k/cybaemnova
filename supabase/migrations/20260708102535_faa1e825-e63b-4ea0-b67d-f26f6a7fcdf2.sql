@@ -1,0 +1,1 @@
+ALTER TABLE public.prospects ADD COLUMN IF NOT EXISTS state text, ADD COLUMN IF NOT EXISTS country text; ALTER TABLE public.prospects ALTER COLUMN mobile DROP NOT NULL;

@@ -32060,6 +32060,7 @@ export type Database = {
           contact_person: string | null
           converted_at: string | null
           converted_lead_id: string | null
+          country: string | null
           created_at: string
           created_by_user_id: string | null
           deleted_at: string | null
@@ -32074,7 +32075,7 @@ export type Database = {
           is_converted: boolean | null
           is_locked: boolean
           last_call_date: string | null
-          mobile: string
+          mobile: string | null
           next_callback_date: string | null
           notes: string | null
           prospect_number: number
@@ -32083,6 +32084,7 @@ export type Database = {
           source: Database["public"]["Enums"]["prospect_source"]
           source_connector_id: string | null
           source_detail: string | null
+          state: string | null
           status: Database["public"]["Enums"]["prospect_status"]
           tags: string[] | null
           tenant_id: string
@@ -32099,6 +32101,7 @@ export type Database = {
           contact_person?: string | null
           converted_at?: string | null
           converted_lead_id?: string | null
+          country?: string | null
           created_at?: string
           created_by_user_id?: string | null
           deleted_at?: string | null
@@ -32113,7 +32116,7 @@ export type Database = {
           is_converted?: boolean | null
           is_locked?: boolean
           last_call_date?: string | null
-          mobile: string
+          mobile?: string | null
           next_callback_date?: string | null
           notes?: string | null
           prospect_number?: number
@@ -32122,6 +32125,7 @@ export type Database = {
           source?: Database["public"]["Enums"]["prospect_source"]
           source_connector_id?: string | null
           source_detail?: string | null
+          state?: string | null
           status?: Database["public"]["Enums"]["prospect_status"]
           tags?: string[] | null
           tenant_id?: string
@@ -32138,6 +32142,7 @@ export type Database = {
           contact_person?: string | null
           converted_at?: string | null
           converted_lead_id?: string | null
+          country?: string | null
           created_at?: string
           created_by_user_id?: string | null
           deleted_at?: string | null
@@ -32152,7 +32157,7 @@ export type Database = {
           is_converted?: boolean | null
           is_locked?: boolean
           last_call_date?: string | null
-          mobile?: string
+          mobile?: string | null
           next_callback_date?: string | null
           notes?: string | null
           prospect_number?: number
@@ -32161,6 +32166,7 @@ export type Database = {
           source?: Database["public"]["Enums"]["prospect_source"]
           source_connector_id?: string | null
           source_detail?: string | null
+          state?: string | null
           status?: Database["public"]["Enums"]["prospect_status"]
           tags?: string[] | null
           tenant_id?: string
