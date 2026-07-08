@@ -42,6 +42,8 @@ export interface ProspectFilterState {
   source: string;
   assignedUser: string;
   city: string;
+  state: string;
+  country: string;
   priority: string;
   tags: string[];
   dateFrom: Date | null;
