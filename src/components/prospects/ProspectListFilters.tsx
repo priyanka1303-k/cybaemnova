@@ -370,6 +370,32 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
               </SelectContent>
             </Select>
 
+            {/* State */}
+            <Select value={filters.state} onValueChange={v => update('state', v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="All States" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All States</SelectItem>
+                {uniqueStates.map(s => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Country */}
+            <Select value={filters.country} onValueChange={v => update('country', v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="All Countries" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Countries</SelectItem>
+                {uniqueCountries.map(c => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
             {/* Priority */}
             <Select value={filters.priority} onValueChange={v => update('priority', v)}>
               <SelectTrigger>
