@@ -532,6 +532,18 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
                 <X className="w-3 h-3 cursor-pointer" onClick={() => update('city', 'all')} />
               </Badge>
             )}
+            {filters.state !== 'all' && (
+              <Badge variant="secondary" className="text-xs gap-1">
+                State: {filters.state}
+                <X className="w-3 h-3 cursor-pointer" onClick={() => update('state', 'all')} />
+              </Badge>
+            )}
+            {filters.country !== 'all' && (
+              <Badge variant="secondary" className="text-xs gap-1">
+                Country: {filters.country}
+                <X className="w-3 h-3 cursor-pointer" onClick={() => update('country', 'all')} />
+              </Badge>
+            )}
             {filters.priority !== 'all' && (
               <Badge variant="secondary" className="text-xs gap-1">
                 Priority: {filters.priority}
