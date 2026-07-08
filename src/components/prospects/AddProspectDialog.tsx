@@ -33,9 +33,16 @@ import { useIndustries } from '@/hooks/useIndustries';
 const formSchema = z.object({
   business_name: z.string().min(1, 'Business name is required'),
   contact_person: z.string().optional(),
-  mobile: z.string().min(10, 'Valid mobile number is required'),
+  mobile: z
+    .string()
+    .optional()
+    .refine((v) => !v || v.trim() === '' || v.trim().length >= 7, {
+      message: 'Enter a valid mobile number',
+    }),
   email: z.string().email().optional().or(z.literal('')),
   city: z.string().optional(),
+  state: z.string().optional(),
+  country: z.string().optional(),
   website: z.string().optional(),
   industry_id: z.string().optional(),
   service_category: z.string().optional(),
