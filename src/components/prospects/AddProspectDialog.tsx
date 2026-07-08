@@ -158,9 +158,9 @@ export const AddProspectDialog: React.FC<AddProspectDialogProps> = ({
                 name="mobile"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Mobile *</FormLabel>
+                    <FormLabel>Mobile</FormLabel>
                     <FormControl>
-                      <Input placeholder="10-digit mobile" {...field} />
+                      <Input placeholder="Mobile number (optional)" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
