@@ -107,6 +107,16 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
     return [...new Set(cities)].sort();
   }, [prospects]);
 
+  const uniqueStates = useMemo(() => {
+    const states = prospects.map(p => (p as any).state).filter((c): c is string => !!c && c.trim() !== '');
+    return [...new Set(states)].sort();
+  }, [prospects]);
+
+  const uniqueCountries = useMemo(() => {
+    const countries = prospects.map(p => (p as any).country).filter((c): c is string => !!c && c.trim() !== '');
+    return [...new Set(countries)].sort();
+  }, [prospects]);
+
   const uniqueTags = useMemo(() => {
     const tags = prospects.flatMap(p => p.tags || []);
     return [...new Set(tags)].sort();
