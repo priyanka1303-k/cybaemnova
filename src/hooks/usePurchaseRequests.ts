@@ -311,8 +311,9 @@ export const usePurchaseRequests = () => {
       id: string; action: string; toStatus: string; comments?: string;
     }) => {
       // Get current request
-      const { data: current } = await supabase.from('purchase_requests').select('status, tenant_id').eq('id', id).single() as any;
+      const { data: current } = await supabase.from('purchase_requests').select('status, tenant_id, requested_by, request_number, item_name').eq('id', id).single() as any;
       const fromStatus = current?.status;
+
 
       // Update request status
       const updatePayload: Record<string, any> = {
