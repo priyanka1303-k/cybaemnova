@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import FounderSidebar from './FounderSidebar';
 import { Loader2 } from 'lucide-react';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { Button } from '@/components/ui/button';
 
 interface FounderLayoutProps {
   children: React.ReactNode;
