@@ -10,7 +10,7 @@ interface FounderLayoutProps {
 }
 
 const FounderLayout: React.FC<FounderLayoutProps> = ({ children }) => {
-  const { user, role, isActive, loading } = useAuth();
+  const { user, role, isActive, loading, signOut } = useAuth();
 
   if (loading) {
     return (
