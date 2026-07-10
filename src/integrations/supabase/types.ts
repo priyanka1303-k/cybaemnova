@@ -22254,6 +22254,90 @@ export type Database = {
           },
         ]
       }
+      inventory_alert_settings: {
+        Row: {
+          created_at: string
+          email_enabled: boolean
+          id: string
+          last_notified_at: string | null
+          recipient_emails: string[]
+          tenant_id: string
+          threshold: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email_enabled?: boolean
+          id?: string
+          last_notified_at?: string | null
+          recipient_emails?: string[]
+          tenant_id: string
+          threshold?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email_enabled?: boolean
+          id?: string
+          last_notified_at?: string | null
+          recipient_emails?: string[]
+          tenant_id?: string
+          threshold?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      inventory_export_jobs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          download_url: string | null
+          error: string | null
+          expires_at: string | null
+          file_path: string | null
+          filters: Json
+          id: string
+          row_count: number | null
+          status: string
+          tenant_id: string
+          updated_at: string
+          user_email: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          download_url?: string | null
+          error?: string | null
+          expires_at?: string | null
+          file_path?: string | null
+          filters?: Json
+          id?: string
+          row_count?: number | null
+          status?: string
+          tenant_id: string
+          updated_at?: string
+          user_email: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          download_url?: string | null
+          error?: string | null
+          expires_at?: string | null
+          file_path?: string | null
+          filters?: Json
+          id?: string
+          row_count?: number | null
+          status?: string
+          tenant_id?: string
+          updated_at?: string
+          user_email?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       investor_metrics: {
         Row: {
           cost_per_deal: number | null
