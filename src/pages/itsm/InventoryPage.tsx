@@ -97,6 +97,7 @@ const emptyForm = {
 
 const InventoryPage: React.FC = () => {
   const { tenant } = useTenant();
+  const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
   const { canManage, role } = useDeliveryRBAC();
