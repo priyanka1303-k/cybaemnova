@@ -40,7 +40,10 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
         .eq('tenant_id', tenant!.id)
         .order('full_name');
       if (error) throw error;
-      return data || [];
+      return (data || []).filter((p: any) =>
+        p.full_name !== '[Deleted User]' &&
+        !(p.email || '').endsWith('@removed.local')
+      );
     },
     enabled: !!tenant?.id && open,
   });
