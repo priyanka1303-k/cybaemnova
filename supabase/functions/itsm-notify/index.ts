@@ -247,14 +247,26 @@ Deno.serve(async (req) => {
     };
 
     // Resolve app base URL + tenant slug for working email links.
-    // Priority: APP_BASE_URL secret -> base_url passed by caller -> request origin/referer -> preview fallback.
+    // Tenant custom domains must win over Lovable preview/runtime origins so email CTAs stay hosted.
     const extraBaseUrl = (body.extra as any)?.base_url as string | undefined;
     delete (vars as any).base_url;
     const reqOrigin = req.headers.get('origin');
     let refererOrigin = '';
     try { const r = req.headers.get('referer'); if (r) refererOrigin = new URL(r).origin; } catch { /* ignore */ }
+    const isPreviewOrigin = (o: string) => /lovableproject\.com|lovable\.app/i.test(o);
+    const normalizeUrl = (value?: string | null) => {
+      if (!value) return '';
+      const trimmed = String(value).trim().replace(/\/$/, '');
+      if (!trimmed) return '';
+      return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    };
+    const usableNonPreview = (value?: string | null) => {
+      const normalized = normalizeUrl(value);
+      return normalized && !isPreviewOrigin(normalized) ? normalized : '';
+    };
     // Look up a verified custom domain for this tenant (preferred over preview URLs)
     let tenantDomain = '';
+    let tenantSlug = 'default';
     if (tenantId) {
       const { data: dom } = await supabase
         .from('client_brand_domains')
@@ -264,24 +276,30 @@ Deno.serve(async (req) => {
         .order('verified_at', { ascending: false, nullsFirst: false })
         .limit(1)
         .maybeSingle();
-      if (dom?.domain) tenantDomain = `https://${dom.domain}`;
+      tenantDomain = usableNonPreview(dom?.domain);
+
+      const { data: t } = await supabase
+        .from('tenants')
+        .select('slug, company_domain, subdomain')
+        .eq('id', tenantId)
+        .maybeSingle();
+      if (t?.slug) tenantSlug = t.slug;
+      tenantDomain = tenantDomain || usableNonPreview(t?.company_domain) || usableNonPreview(t?.subdomain);
     }
-    const isPreviewOrigin = (o: string) => /lovableproject\.com|lovable\.app/i.test(o);
+    const envBaseUrl = normalizeUrl(Deno.env.get('APP_BASE_URL'));
+    const extraBaseUrlSafe = normalizeUrl(extraBaseUrl);
     const APP_BASE_URL = (
-      Deno.env.get('APP_BASE_URL')
-      || tenantDomain
-      || extraBaseUrl
-      || (reqOrigin && /^https?:\/\//i.test(reqOrigin) && !isPreviewOrigin(reqOrigin) ? reqOrigin : '')
-      || (refererOrigin && !isPreviewOrigin(refererOrigin) ? refererOrigin : '')
-      || (reqOrigin && /^https?:\/\//i.test(reqOrigin) ? reqOrigin : '')
-      || refererOrigin
+      tenantDomain
+      || (!isPreviewOrigin(envBaseUrl) ? envBaseUrl : '')
+      || (!isPreviewOrigin(extraBaseUrlSafe) ? extraBaseUrlSafe : '')
+      || usableNonPreview(reqOrigin)
+      || usableNonPreview(refererOrigin)
+      || envBaseUrl
+      || extraBaseUrlSafe
+      || normalizeUrl(reqOrigin)
+      || normalizeUrl(refererOrigin)
       || 'https://7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app'
     ).replace(/\/$/, '');
-    let tenantSlug = 'default';
-    if (tenantId) {
-      const { data: t } = await supabase.from('tenants').select('slug').eq('id', tenantId).maybeSingle();
-      if (t?.slug) tenantSlug = t.slug;
-    }
     vars.TicketLink = ticket ? `${APP_BASE_URL}/support/${tenantSlug}/tickets/${ticket.id}` : '';
     vars.PortalLink = `${APP_BASE_URL}/support/${tenantSlug}/login`;
 

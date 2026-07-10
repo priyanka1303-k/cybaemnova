@@ -15,6 +15,17 @@ import "./styles/calendar-overrides.css";
 import "tippy.js/dist/tippy.css";
 import "./i18n";
 
+const CYBAEM_SUPPORT_DOMAIN = "nova.cybaemtech.com";
+
+if (
+  typeof window !== "undefined" &&
+  window.location.hostname !== CYBAEM_SUPPORT_DOMAIN &&
+  /(^|\.)lovable\.app$/i.test(window.location.hostname) &&
+  window.location.pathname.startsWith("/support/cybaemtech/")
+) {
+  window.location.replace(`https://${CYBAEM_SUPPORT_DOMAIN}${window.location.pathname}${window.location.search}${window.location.hash}`);
+}
+
 // Global error logging to surface silent failures
 if (typeof window !== "undefined") {
   window.addEventListener("error", (event) => {
