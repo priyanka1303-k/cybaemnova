@@ -15,15 +15,56 @@ import "./styles/calendar-overrides.css";
 import "tippy.js/dist/tippy.css";
 import "./i18n";
 
-const CYBAEM_SUPPORT_DOMAIN = "nova.cybaemtech.com";
+// Server-assisted redirect: if a support link opens on a Lovable preview origin,
+// look up the tenant's canonical hosted support domain and jump to it before the
+// app renders. Ensures previously sent preview ticket URLs land on the correct host.
+const SUPPORT_PATH_RE = /^\/support\/([^/]+)(\/.*)?$/i;
+const isLovablePreviewHost = (host: string) =>
+  /(^|\.)lovable\.app$/i.test(host) || /(^|\.)lovableproject\.com$/i.test(host);
 
-if (
-  typeof window !== "undefined" &&
-  window.location.hostname !== CYBAEM_SUPPORT_DOMAIN &&
-  /(^|\.)lovable\.app$/i.test(window.location.hostname) &&
-  window.location.pathname.startsWith("/support/cybaemtech/")
-) {
-  window.location.replace(`https://${CYBAEM_SUPPORT_DOMAIN}${window.location.pathname}${window.location.search}${window.location.hash}`);
+if (typeof window !== "undefined" && isLovablePreviewHost(window.location.hostname)) {
+  const match = window.location.pathname.match(SUPPORT_PATH_RE);
+  if (match) {
+    const slug = match[1];
+    const rest = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const cacheKey = `support-domain:${slug}`;
+    const cached = (() => {
+      try { return localStorage.getItem(cacheKey) || ""; } catch { return ""; }
+    })();
+
+    const doRedirect = (host: string) => {
+      const clean = host.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+      if (!clean || isLovablePreviewHost(clean)) return;
+      window.location.replace(`https://${clean}${rest}`);
+    };
+
+    if (cached) {
+      doRedirect(cached);
+    } else {
+      const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+      const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+      if (SUPABASE_URL && SUPABASE_KEY) {
+        fetch(`${SUPABASE_URL}/functions/v1/support-portal`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+          },
+          body: JSON.stringify({ action: "resolve_domain", slug }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            const host = data?.domain as string | undefined;
+            if (host) {
+              try { localStorage.setItem(cacheKey, host); } catch { /* ignore */ }
+              doRedirect(host);
+            }
+          })
+          .catch(() => { /* fall through to preview */ });
+      }
+    }
+  }
 }
 
 // Global error logging to surface silent failures
