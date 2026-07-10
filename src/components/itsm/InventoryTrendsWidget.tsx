@@ -106,9 +106,14 @@ const InventoryTrendsWidget: React.FC = () => {
             <p className="text-[11px] text-muted-foreground">Value & low-stock over last {DAYS} days</p>
           </div>
         </div>
-        <Button asChild size="sm" variant="ghost" className="gap-1 text-xs">
-          <Link to="/itsm/assets/inventory">View <ArrowRight className="h-3 w-3" /></Link>
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button size="sm" variant="ghost" onClick={() => setDrilldownOpen(true)} className="gap-1 text-xs" title="Drill down into low-stock items">
+            <Search className="h-3 w-3" /> Drilldown
+          </Button>
+          <Button asChild size="sm" variant="ghost" className="gap-1 text-xs">
+            <Link to="/itsm/assets/inventory">View <ArrowRight className="h-3 w-3" /></Link>
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
