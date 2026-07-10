@@ -488,8 +488,20 @@ export const UserManagementTab: React.FC = () => {
             </TableHeader>
             <TableBody>
               {filteredUsers.map((user) => (
-                <TableRow key={user.id}>
-                   <TableCell className="font-medium">{user.full_name}</TableCell>
+                <TableRow
+                  key={user.id}
+                  className="cursor-pointer hover:bg-muted/50"
+                  onClick={() => { setSelectedUser(user); setProfileDialogOpen(true); }}
+                >
+                   <TableCell className="font-medium">
+                     <button
+                       type="button"
+                       className="text-left hover:underline hover:text-primary"
+                       onClick={(e) => { e.stopPropagation(); setSelectedUser(user); setProfileDialogOpen(true); }}
+                     >
+                       {user.full_name}
+                     </button>
+                   </TableCell>
                    <TableCell>{user.email}</TableCell>
                    <TableCell>
                      <div className="flex flex-wrap gap-1">
