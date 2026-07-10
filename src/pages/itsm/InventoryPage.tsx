@@ -385,12 +385,42 @@ const InventoryPage: React.FC = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatCard icon={<Boxes className="h-5 w-5 text-blue-500" />} label="Total Items" value={stats.total} />
           <StatCard icon={<Package className="h-5 w-5 text-emerald-500" />} label="In Stock" value={stats.inStock} />
-          <StatCard icon={<TrendingDown className="h-5 w-5 text-amber-500" />} label={`Low Stock (≤${LOW_STOCK_THRESHOLD})`} value={stats.low} tone={stats.low > 0 ? 'warn' : undefined} />
+          <button type="button" onClick={() => setLowOnly(v => !v)} className="text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-lg" aria-pressed={lowOnly} aria-label="Filter low stock items">
+            <StatCard icon={<TrendingDown className="h-5 w-5 text-amber-500" />} label={`Low Stock (≤${LOW_STOCK_THRESHOLD})`} value={stats.low} tone={stats.low > 0 ? 'warn' : undefined} active={lowOnly} />
+          </button>
           <StatCard icon={<DollarSign className="h-5 w-5 text-primary" />} label="Total Value" value={money(stats.totalValue)} />
         </div>
 
-        {/* Filters */}
-        <Card>
+        {/* Active Filter Chips */}
+        {(lowOnly || categoryFilter !== 'all' || statusFilter !== 'all' || debouncedSearch) && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs text-muted-foreground">Filters:</span>
+            {lowOnly && (
+              <Badge variant="secondary" className="gap-1 border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                <TrendingDown className="h-3 w-3" /> Low Stock ≤ {LOW_STOCK_THRESHOLD}
+                <button onClick={() => setLowOnly(false)} className="ml-1 hover:opacity-70" aria-label="Remove low-stock filter"><X className="h-3 w-3" /></button>
+              </Badge>
+            )}
+            {categoryFilter !== 'all' && (
+              <Badge variant="secondary" className="gap-1 capitalize">
+                {categoryFilter.replace(/_/g, ' ')}
+                <button onClick={() => setCategoryFilter('all')} className="ml-1 hover:opacity-70" aria-label="Remove category filter"><X className="h-3 w-3" /></button>
+              </Badge>
+            )}
+            {statusFilter !== 'all' && (
+              <Badge variant="secondary" className="gap-1">
+                {statusFilter.replace('_', ' ')}
+                <button onClick={() => setStatusFilter('all')} className="ml-1 hover:opacity-70" aria-label="Remove status filter"><X className="h-3 w-3" /></button>
+              </Badge>
+            )}
+            {debouncedSearch && (
+              <Badge variant="secondary" className="gap-1">
+                “{debouncedSearch}”
+                <button onClick={() => setSearch('')} className="ml-1 hover:opacity-70" aria-label="Remove search filter"><X className="h-3 w-3" /></button>
+              </Badge>
+            )}
+          </div>
+        )}
           <CardContent className="p-4 flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
