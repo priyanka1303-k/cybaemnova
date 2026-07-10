@@ -317,7 +317,37 @@ const InventoryPage: React.FC = () => {
   const from = totalCount === 0 ? 0 : page * PAGE_SIZE + 1;
   const to = Math.min(totalCount, (page + 1) * PAGE_SIZE);
 
-  const filtersActive = !!debouncedSearch || categoryFilter !== 'all' || statusFilter !== 'all';
+  const filtersActive = !!debouncedSearch || categoryFilter !== 'all' || statusFilter !== 'all' || lowOnly;
+
+  const exportCsv = async () => {
+    try {
+      setExporting(true);
+      const { data, error } = await buildFilteredQuery({ forExport: true }).limit(10000);
+      if (error) throw error;
+      const rows = (data || []) as InvRow[];
+      if (!rows.length) { toast({ title: 'Nothing to export', description: 'No rows match current filters.' }); return; }
+      const headers = ['Item Name','SKU','Category','Quantity','Unit','Unit Cost','Total Value','Location','Status','Description','Notes','Updated At'];
+      const esc = (v: any) => {
+        const s = v == null ? '' : String(v);
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [headers.join(',')].concat(
+        rows.map(r => [r.item_name, r.sku, r.category, r.quantity, r.unit, r.unit_cost, r.total_value, r.location, r.status, r.item_description, r.notes, r.updated_at].map(esc).join(','))
+      );
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `inventory-${format(new Date(), 'yyyyMMdd-HHmm')}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      toast({ title: 'Exported', description: `${rows.length} row${rows.length === 1 ? '' : 's'} downloaded.` });
+    } catch (e: any) {
+      toast({ title: 'Export failed', description: e?.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const money = (n: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
 
