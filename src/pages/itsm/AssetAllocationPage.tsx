@@ -567,7 +567,113 @@ const AssetAllocationPage: React.FC = () => {
           <CustomerPortalLinkCard />
         </DialogContent>
       </Dialog>
+
+      {/* Activity History Timeline */}
+      <AllocationHistoryDialog allocId={historyAllocId} onClose={() => setHistoryAllocId(null)} />
     </MainLayout>
+  );
+};
+
+// ---------- Sortable table head ----------
+interface SortableHeadProps {
+  label: string;
+  col: AllocSortKey;
+  sortKey: AllocSortKey;
+  sortDir: 'asc' | 'desc';
+  onSort: (k: AllocSortKey, d: 'asc' | 'desc') => void;
+}
+const SortableHead: React.FC<SortableHeadProps> = ({ label, col, sortKey, sortDir, onSort }) => {
+  const active = sortKey === col;
+  const toggle = () => {
+    if (!active) onSort(col, 'desc');
+    else onSort(col, sortDir === 'desc' ? 'asc' : 'desc');
+  };
+  return (
+    <TableHead>
+      <button type="button" onClick={toggle} className="inline-flex items-center gap-1 hover:text-foreground transition-colors">
+        {label}
+        {active
+          ? (sortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)
+          : <ArrowUpDown className="h-3 w-3 opacity-40" />}
+      </button>
+    </TableHead>
+  );
+};
+
+// ---------- Activity/history timeline dialog ----------
+const AllocationHistoryDialog: React.FC<{ allocId: string | null; onClose: () => void }> = ({ allocId, onClose }) => {
+  const { data: activity = [], isLoading, isError } = useAllocationActivity(allocId || undefined);
+  const performerIds = useMemo(() => Array.from(new Set(activity.map(a => a.performed_by).filter(Boolean) as string[])), [activity]);
+  const { data: performers = [] } = useQuery({
+    queryKey: ['activity-performers', performerIds.join(',')],
+    queryFn: async () => {
+      if (performerIds.length === 0) return [] as { id: string; full_name: string }[];
+      const { data } = await supabase.from('profiles').select('id, full_name').in('id', performerIds);
+      return data || [];
+    },
+    enabled: performerIds.length > 0,
+  });
+  const nameById = new Map(performers.map(p => [p.id, p.full_name]));
+
+  const actionMeta: Record<string, { icon: React.ReactNode; color: string; label: string }> = {
+    allocated: { icon: <LogOut className="h-3.5 w-3.5" />, color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400', label: 'Allocated' },
+    returned: { icon: <LogIn className="h-3.5 w-3.5" />, color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400', label: 'Returned' },
+    updated: { icon: <Pencil className="h-3.5 w-3.5" />, color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400', label: 'Updated' },
+  };
+
+  return (
+    <Dialog open={!!allocId} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <History className="h-4 w-4" /> Allocation History
+          </DialogTitle>
+        </DialogHeader>
+        {isLoading ? (
+          <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
+        ) : isError ? (
+          <div className="text-center py-6 text-sm text-destructive">Failed to load history</div>
+        ) : activity.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 py-8 text-center">
+            <Clock className="h-8 w-8 text-muted-foreground/60" />
+            <p className="text-sm font-medium">No activity yet</p>
+            <p className="text-xs text-muted-foreground">Events will appear here as this allocation changes.</p>
+          </div>
+        ) : (
+          <div className="relative pl-6 max-h-[420px] overflow-y-auto">
+            <div className="absolute left-2 top-2 bottom-2 w-px bg-border" />
+            {activity.map((ev) => {
+              const meta = actionMeta[ev.action] || { icon: <Clock className="h-3.5 w-3.5" />, color: 'bg-muted text-muted-foreground', label: ev.action };
+              return (
+                <div key={ev.id} className="relative pb-4">
+                  <div className={`absolute -left-[18px] w-4 h-4 rounded-full flex items-center justify-center ${meta.color}`}>
+                    {meta.icon}
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge className={`text-[10px] ${meta.color}`}>{meta.label}</Badge>
+                    <span className="text-[11px] text-muted-foreground" title={format(new Date(ev.created_at), 'dd MMM yyyy, HH:mm')}>
+                      {formatDistanceToNow(new Date(ev.created_at), { addSuffix: true })}
+                    </span>
+                  </div>
+                  <p className="text-xs mt-1">
+                    <span className="text-muted-foreground">by</span>{' '}
+                    <span className="font-medium">{ev.performed_by ? (nameById.get(ev.performed_by) || 'Unknown user') : 'System'}</span>
+                  </p>
+                  {ev.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{ev.notes}"</p>}
+                  {ev.metadata && Object.keys(ev.metadata).length > 0 && (
+                    <div className="mt-1 text-[11px] text-muted-foreground grid grid-cols-2 gap-x-3 gap-y-0.5">
+                      {Object.entries(ev.metadata).filter(([, v]) => v !== null && v !== '').slice(0, 6).map(([k, v]) => (
+                        <div key={k} className="truncate"><span className="capitalize">{k.replace(/_/g, ' ')}:</span> <span className="text-foreground">{String(v)}</span></div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 };
 
