@@ -594,6 +594,74 @@ export const UserManagementTab: React.FC = () => {
         </CardContent>
       </Card>
 
+      {/* Profile View Dialog */}
+      <Dialog open={profileDialogOpen} onOpenChange={setProfileDialogOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>User Profile</DialogTitle>
+            <DialogDescription>Details for {selectedUser?.full_name}</DialogDescription>
+          </DialogHeader>
+          {selectedUser && (
+            <div className="space-y-4">
+              <div className="flex items-center gap-4 pb-3 border-b">
+                <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center text-2xl font-semibold text-primary">
+                  {selectedUser.full_name?.charAt(0)?.toUpperCase() || '?'}
+                </div>
+                <div>
+                  <div className="text-lg font-semibold">{selectedUser.full_name}</div>
+                  <div className="text-sm text-muted-foreground">{selectedUser.email}</div>
+                  <Badge className={`mt-1 ${STATUS_COLORS[selectedUser.user_status || 'active'] || ''}`}>
+                    {selectedUser.user_status || 'active'}
+                  </Badge>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <div className="text-muted-foreground text-xs">Role</div>
+                  <div className="font-medium capitalize">{selectedUser.role?.replace(/_/g, ' ') || '-'}</div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground text-xs">Team</div>
+                  <div className="font-medium">{selectedUser.team_name || '-'}</div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground text-xs">Pod</div>
+                  <div className="font-medium capitalize">{selectedUser.pod || '-'}</div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground text-xs">Reports To</div>
+                  <div className="font-medium">{selectedUser.reports_to_name || '-'}</div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground text-xs">Mobile</div>
+                  <div className="font-medium">{selectedUser.mobile || '-'}</div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground text-xs">Start Date</div>
+                  <div className="font-medium">
+                    {(selectedUser as any).start_date ? format(new Date((selectedUser as any).start_date), 'PP') : '-'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setProfileDialogOpen(false)}>Close</Button>
+            <Button
+              variant="outline"
+              onClick={() => { setProfileDialogOpen(false); setResetPasswordValue(''); setResetPasswordConfirm(''); setResetPasswordDialogOpen(true); }}
+            >
+              <KeyRound className="h-4 w-4 mr-2" />
+              Reset Password
+            </Button>
+            <Button onClick={() => { setProfileDialogOpen(false); setEditDialogOpen(true); }}>
+              <Edit className="h-4 w-4 mr-2" />
+              Edit Profile
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Edit User Dialog with Multi-Role */}
       <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
         <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
