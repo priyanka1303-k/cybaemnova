@@ -13,7 +13,7 @@ import {
   Warehouse, Plus, Search, Loader2, RotateCcw, AlertTriangle, Inbox, FilterX,
   ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight, Pencil, Trash2,
   PackageMinus, PackagePlus, ShieldAlert, Package, TrendingDown, DollarSign, Boxes,
-  History, Clock, LogIn, LogOut, Edit3, X,
+  History, Clock, LogIn, LogOut, Edit3, X, Download,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
