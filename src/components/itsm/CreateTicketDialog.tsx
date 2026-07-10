@@ -109,8 +109,9 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const { data: users = [] } = useQuery({
     queryKey: ['itsm-users-mini'],
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('id, full_name').order('full_name').limit(200);
-      return data || [];
+      const { data } = await supabase.from('profiles').select('id, full_name, email').order('full_name').limit(200);
+      const { filterActiveUsers } = await import('@/lib/itsm/filterDeletedUsers');
+      return filterActiveUsers(data);
     },
     enabled: open,
   });

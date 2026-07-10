@@ -376,8 +376,9 @@ const VisitsTab: React.FC<{ ticketId: string; clientId: string | null; tenantId:
   const { data: engineers = [] } = useQuery({
     queryKey: ['tenant-engineers', tenantId, open],
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('id, full_name').eq('tenant_id', tenantId).order('full_name');
-      return data || [];
+      const { data } = await supabase.from('profiles').select('id, full_name, email').eq('tenant_id', tenantId).order('full_name');
+      const { filterActiveUsers } = await import('@/lib/itsm/filterDeletedUsers');
+      return filterActiveUsers(data);
     },
     enabled: open,
   });
