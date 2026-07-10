@@ -382,9 +382,15 @@ const InventoryPage: React.FC = () => {
             {!canManage && (
               <Badge variant="outline" className="gap-1"><ShieldAlert className="h-3 w-3" /> Read-only ({role || 'user'})</Badge>
             )}
+            <Button variant="outline" onClick={() => setAlertSettingsOpen(true)} className="gap-2" aria-label="Alert settings">
+              <Bell className="h-4 w-4" /> Alerts
+            </Button>
             <Button variant="outline" onClick={exportCsv} disabled={exporting} className="gap-2" aria-label="Export CSV">
               {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
               Export CSV
+            </Button>
+            <Button variant="outline" onClick={() => setAsyncExportOpen(true)} className="gap-2" aria-label="Background export">
+              <CloudDownload className="h-4 w-4" /> Async Export
             </Button>
             <Button onClick={openCreate} disabled={!canManage} className="gap-2" aria-label="Add inventory item">
               <Plus className="h-4 w-4" /> Add Item
