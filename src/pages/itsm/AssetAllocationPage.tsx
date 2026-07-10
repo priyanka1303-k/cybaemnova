@@ -287,22 +287,25 @@ const AssetAllocationPage: React.FC = () => {
                     </Button>
                   </div>
                 ) : (
+                  <>
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Asset</TableHead>
-                        <TableHead>Type</TableHead>
+                        <SortableHead label="Type" col="allocation_type" sortKey={sortKey} sortDir={sortDir} onSort={(k, d) => { setSortKey(k); setSortDir(d); }} />
                         <TableHead>Allocated To</TableHead>
-                        <TableHead>Allocation Date</TableHead>
-                        <TableHead>Expected Return</TableHead>
-                        {tab === 'history' && <TableHead>Returned On</TableHead>}
+                        <SortableHead label="Allocation Date" col="allocation_date" sortKey={sortKey} sortDir={sortDir} onSort={(k, d) => { setSortKey(k); setSortDir(d); }} />
+                        <SortableHead label="Expected Return" col="expected_return_date" sortKey={sortKey} sortDir={sortDir} onSort={(k, d) => { setSortKey(k); setSortDir(d); }} />
+                        {tab === 'history' && (
+                          <SortableHead label="Returned On" col="actual_return_date" sortKey={sortKey} sortDir={sortDir} onSort={(k, d) => { setSortKey(k); setSortDir(d); }} />
+                        )}
                         <TableHead>Condition</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filtered.length === 0 ? (
+                      {enriched.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={tab === 'history' ? 9 : 8} className="py-14">
                             {(() => {
@@ -330,7 +333,7 @@ const AssetAllocationPage: React.FC = () => {
                                       ? 'Allocate an available asset to an employee or client to see it here.'
                                       : 'Returned allocations will appear here once assets are checked back in.'}
                                   </p>
-                                  {tab === 'active' && (
+                                  {tab === 'active' && canManage && (
                                     <Button size="sm" className="mt-2" onClick={() => setOpenNew(true)}>
                                       <UserPlus className="w-3.5 h-3.5 mr-1.5" /> New Allocation
                                     </Button>
@@ -340,7 +343,7 @@ const AssetAllocationPage: React.FC = () => {
                             })()}
                           </TableCell>
                         </TableRow>
-                      ) : filtered.map(a => (
+                      ) : enriched.map(a => (
                         <TableRow key={a.id}>
                           <TableCell>
                             {a.asset ? (
@@ -374,22 +377,45 @@ const AssetAllocationPage: React.FC = () => {
                             )}
                           </TableCell>
                           <TableCell className="text-right">
-                            {a.is_active && (
-                              <Button size="sm" variant="outline" onClick={() => { setReturnCondition('good'); setReturnAlloc({ id: a.id, asset_id: a.asset_id }); }}>
-                                <RotateCcw className="h-3 w-3 mr-1" /> Return
+                            <div className="flex justify-end gap-1">
+                              <Button size="sm" variant="ghost" title="View history" onClick={() => setHistoryAllocId(a.id)}>
+                                <History className="h-3.5 w-3.5" />
                               </Button>
-                            )}
+                              {a.is_active && canManage && (
+                                <Button size="sm" variant="outline" onClick={() => { setReturnCondition('good'); setReturnAlloc({ id: a.id, asset_id: a.asset_id }); }}>
+                                  <RotateCcw className="h-3 w-3 mr-1" /> Return
+                                </Button>
+                              )}
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
+                  {/* Pagination */}
+                  {totalCount > pageSize && (
+                    <div className="flex items-center justify-between px-4 py-3 border-t">
+                      <p className="text-xs text-muted-foreground">
+                        Showing {page * pageSize + 1}–{Math.min((page + 1) * pageSize, totalCount)} of {totalCount}
+                      </p>
+                      <div className="flex gap-1">
+                        <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(p => Math.max(0, p - 1))}>
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button size="sm" variant="outline" disabled={(page + 1) * pageSize >= totalCount} onClick={() => setPage(p => p + 1)}>
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  </>
                 )}
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
       </div>
+
 
       {/* New Allocation Dialog */}
       <Dialog open={openNew} onOpenChange={setOpenNew}>
