@@ -164,11 +164,39 @@ const PurchaseRequestsTab: React.FC<PurchaseRequestsTabProps> = ({
                 <SelectTrigger className="w-[120px] h-9 bg-muted/30 border-0 rounded-lg"><SelectValue placeholder="Priority" /></SelectTrigger>
                 <SelectContent><SelectItem value="all">All Priority</SelectItem>{Object.entries(PR_PRIORITY_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
               </Select>
+              <Select value={dateField} onValueChange={(v: 'created_at' | 'required_date') => setDateField(v)}>
+                <SelectTrigger className="w-[130px] h-9 bg-muted/30 border-0 rounded-lg"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="created_at">Created date</SelectItem>
+                  <SelectItem value="required_date">Required date</SelectItem>
+                </SelectContent>
+              </Select>
+              <Input
+                type="date"
+                value={dateFrom}
+                onChange={e => setDateFrom(e.target.value)}
+                className="w-[140px] h-9 bg-muted/30 border-0 rounded-lg"
+                aria-label="Date from"
+              />
+              <span className="text-xs text-muted-foreground">to</span>
+              <Input
+                type="date"
+                value={dateTo}
+                onChange={e => setDateTo(e.target.value)}
+                className="w-[140px] h-9 bg-muted/30 border-0 rounded-lg"
+                aria-label="Date to"
+              />
+              {hasActiveFilters && (
+                <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 rounded-lg text-xs">
+                  Clear
+                </Button>
+              )}
             </div>
             <p className="text-xs text-muted-foreground tabular-nums">{filtered.length} of {requests.length}</p>
           </div>
         </CardContent>
       </Card>
+
 
       {/* Table */}
       <Card className="border-0 shadow-sm overflow-hidden rounded-xl">
