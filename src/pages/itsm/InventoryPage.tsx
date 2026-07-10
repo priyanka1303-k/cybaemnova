@@ -443,6 +443,9 @@ const InventoryPage: React.FC = () => {
                           <TableCell className="text-xs text-muted-foreground">{format(new Date(r.updated_at), 'dd MMM yyyy')}</TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-1">
+                              <Button size="sm" variant="ghost" title="History" onClick={() => setHistoryRow(r)}>
+                                <History className="h-4 w-4" />
+                              </Button>
                               <Button size="sm" variant="ghost" disabled={!canManage} title="Adjust stock" onClick={() => { setAdjustRow(r); setAdjustMode('in'); setAdjustDelta(0); setAdjustNote(''); }}>
                                 <PackagePlus className="h-4 w-4" />
                               </Button>
