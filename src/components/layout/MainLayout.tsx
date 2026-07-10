@@ -44,7 +44,7 @@ interface MainLayoutProps {
 }
 
 const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
-  const { user, role, roles: authRoles, isActive, lifecycleState, loading } = useAuth();
+  const { user, role, roles: authRoles, isActive, lifecycleState, loading, signOut } = useAuth();
   const { helpModalOpen, setHelpModalOpen } = useKeyboardShortcuts();
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
