@@ -130,12 +130,14 @@ const InventoryTrendsWidget: React.FC = () => {
           <div className="grid grid-cols-3 gap-2 mb-4">
             <MiniStat icon={<DollarSign className="h-3.5 w-3.5 text-primary" />} label="Total Value" value={money(stats.totalValue)} />
             <MiniStat icon={<Boxes className="h-3.5 w-3.5 text-blue-500" />} label="Items" value={stats.total} />
-            <MiniStat
-              icon={<TrendingDown className="h-3.5 w-3.5 text-amber-500" />}
-              label={`Low Stock`}
-              value={stats.low}
-              tone={stats.low > 0 ? 'warn' : undefined}
-            />
+            <button type="button" onClick={() => setDrilldownOpen(true)} className="text-left rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Open low-stock drilldown">
+              <MiniStat
+                icon={<TrendingDown className="h-3.5 w-3.5 text-amber-500" />}
+                label={`Low Stock`}
+                value={stats.low}
+                tone={stats.low > 0 ? 'warn' : undefined}
+              />
+            </button>
           </div>
 
           {/* Stacked bar sparkline: stock in (emerald) / stock out (amber) per day */}
