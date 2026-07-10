@@ -32,8 +32,8 @@ const AssetAllocationPage: React.FC = () => {
   const { tenant } = useTenant();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { data: assets = [], isLoading: assetsLoading } = useAssets();
-  const { data: allocations = [], isLoading: allocLoading } = useAssetAllocations();
+  const { data: assets = [], isLoading: assetsLoading, isError: assetsError, error: assetsErrObj, refetch: refetchAssets } = useAssets();
+  const { data: allocations = [], isLoading: allocLoading, isError: allocError, error: allocErrObj, refetch: refetchAllocations } = useAssetAllocations();
   const createAllocation = useCreateAllocation();
 
   const [search, setSearch] = useState('');
