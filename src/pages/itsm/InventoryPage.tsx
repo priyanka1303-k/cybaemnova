@@ -209,26 +209,44 @@ const InventoryPage: React.FC = () => {
 
   const adjustMutation = useMutation({
     mutationFn: async () => {
-      if (!adjustRow) throw new Error('No row');
-      const delta = adjustMode === 'in' ? Math.abs(adjustDelta) : -Math.abs(adjustDelta);
-      const newQty = Number(adjustRow.quantity) + delta;
-      if (newQty < 0) throw new Error('Resulting quantity cannot be negative');
-      const notes = adjustNote
-        ? `${adjustRow.notes ? adjustRow.notes + '\n' : ''}[${format(new Date(), 'yyyy-MM-dd HH:mm')}] ${adjustMode === 'in' ? 'Stock In' : 'Stock Out'} ${Math.abs(delta)} ${adjustRow.unit} — ${adjustNote}`
-        : adjustRow.notes;
+      if (!adjustRow) throw new Error('No row selected');
+      const magnitude = Math.abs(Number(adjustDelta) || 0);
+      if (magnitude <= 0) throw new Error('Enter a quantity greater than zero');
+      const delta = adjustMode === 'in' ? magnitude : -magnitude;
+      const currentQty = Number(adjustRow.quantity) || 0;
+      const newQty = currentQty + delta;
+      if (newQty < 0) {
+        throw new Error(`Cannot remove ${magnitude} ${adjustRow.unit} — only ${currentQty} in stock.`);
+      }
+      const stamp = `[${format(new Date(), 'yyyy-MM-dd HH:mm')}] ${adjustMode === 'in' ? 'Stock In' : 'Stock Out'} ${magnitude} ${adjustRow.unit}${adjustNote ? ' — ' + adjustNote : ''}`;
+      const notes = adjustRow.notes ? `${adjustRow.notes}\n${stamp}` : stamp;
       const { error } = await supabase
         .from('procurement_inventory')
-        .update({ quantity: newQty, notes, status: newQty === 0 ? 'consumed' : (adjustRow.status === 'consumed' ? 'in_stock' : adjustRow.status) })
+        .update({
+          quantity: newQty,
+          notes,
+          status: newQty === 0 ? 'consumed' : (adjustRow.status === 'consumed' ? 'in_stock' : adjustRow.status),
+        })
         .eq('id', adjustRow.id);
-      if (error) throw error;
+      if (error) {
+        // Map server-side non-negative trigger error to a friendly message
+        if ((error as any).code === '23514' || /negative/i.test(error.message)) {
+          throw new Error('Server rejected: inventory quantity cannot go below zero.');
+        }
+        if ((error as any).code === '42501' || /row-level security/i.test(error.message)) {
+          throw new Error('You do not have permission to adjust stock.');
+        }
+        throw error;
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['itsm-inventory'] });
       qc.invalidateQueries({ queryKey: ['itsm-inventory-stats'] });
-      toast({ title: 'Stock adjusted' });
+      qc.invalidateQueries({ queryKey: ['itsm-inventory-activity'] });
+      toast({ title: 'Stock adjusted', description: `${adjustMode === 'in' ? '+' : '−'}${Math.abs(adjustDelta)} ${adjustRow?.unit || ''}` });
       setAdjustRow(null); setAdjustDelta(0); setAdjustNote('');
     },
-    onError: (e: any) => toast({ title: 'Adjustment failed', description: e?.message, variant: 'destructive' }),
+    onError: (e: any) => toast({ title: 'Adjustment blocked', description: e?.message || 'Please try again.', variant: 'destructive' }),
   });
 
   const deleteMutation = useMutation({
