@@ -13,6 +13,8 @@ import { AlertTriangle } from 'lucide-react';
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaultDepartment?: string;
+  lockDepartment?: boolean;
 }
 
 interface FormData {
