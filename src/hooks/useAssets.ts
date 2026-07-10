@@ -137,7 +137,7 @@ export const useAllocationsQuery = (params: AllocQueryParams) => {
       let q = supabase.from('asset_allocations').select('*', { count: 'exact' });
       if (status === 'active') q = q.eq('is_active', true);
       else if (status === 'returned') q = q.eq('is_active', false);
-      if (allocationType !== 'all') q = q.eq('allocation_type', allocationType);
+      if (allocationType !== 'all') q = q.eq('allocation_type', allocationType as any);
       if (assetIds && assetIds.length > 0) q = q.in('asset_id', assetIds);
       else if (assetIds && assetIds.length === 0) return { rows: [] as AssetAllocation[], count: 0 };
       q = q.order(sortKey, { ascending: sortDir === 'asc', nullsFirst: false });
