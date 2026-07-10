@@ -46,24 +46,40 @@ const AssetAllocationPage: React.FC = () => {
   const [form, setForm] = useState<Record<string, any>>({});
 
   // Fetch employees (for employee-type allocation)
-  const { data: employees = [] } = useQuery({
+  const { data: employees = [], isLoading: employeesLoading, isError: employeesError } = useQuery({
     queryKey: ['hr-employees-mini', tenant?.id],
     queryFn: async () => {
-      const { data } = await supabase.from('hr_employees').select('id, full_name, employee_code').order('full_name');
+      const { data, error } = await supabase.from('hr_employees').select('id, full_name, employee_code').order('full_name');
+      if (error) throw error;
       return data || [];
     },
     enabled: !!tenant?.id,
   });
 
   // Fetch clients (for client-type allocation)
-  const { data: clients = [] } = useQuery({
+  const { data: clients = [], isLoading: clientsLoading, isError: clientsError } = useQuery({
     queryKey: ['clients-mini', tenant?.id],
     queryFn: async () => {
-      const { data } = await supabase.from('clients').select('id, company_name').order('company_name');
+      const { data, error } = await supabase.from('clients').select('id, company_name').order('company_name');
+      if (error) throw error;
       return data || [];
     },
     enabled: !!tenant?.id,
   });
+
+  // Surface fetch errors once each
+  React.useEffect(() => {
+    if (assetsError) toast({ title: 'Failed to load assets', description: (assetsErrObj as any)?.message || 'Please retry.', variant: 'destructive' });
+  }, [assetsError, assetsErrObj, toast]);
+  React.useEffect(() => {
+    if (allocError) toast({ title: 'Failed to load allocations', description: (allocErrObj as any)?.message || 'Please retry.', variant: 'destructive' });
+  }, [allocError, allocErrObj, toast]);
+  React.useEffect(() => {
+    if (employeesError) toast({ title: 'Could not load employees', description: 'Employee list is unavailable.', variant: 'destructive' });
+  }, [employeesError, toast]);
+  React.useEffect(() => {
+    if (clientsError) toast({ title: 'Could not load clients', description: 'Client list is unavailable.', variant: 'destructive' });
+  }, [clientsError, toast]);
 
   const assetById = useMemo(() => new Map(assets.map(a => [a.id, a])), [assets]);
   const empById = useMemo(() => new Map((employees as any[]).map(e => [e.id, e])), [employees]);
