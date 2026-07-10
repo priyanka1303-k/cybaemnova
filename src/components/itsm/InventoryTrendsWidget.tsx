@@ -1,13 +1,14 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
-import { Warehouse, TrendingDown, DollarSign, Loader2, AlertTriangle, ArrowRight, Boxes } from 'lucide-react';
+import { Warehouse, TrendingDown, DollarSign, Loader2, AlertTriangle, ArrowRight, Boxes, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { format, subDays, startOfDay } from 'date-fns';
+import InventoryLowStockDrilldownDialog from './InventoryLowStockDrilldownDialog';
 
 export const LOW_STOCK_THRESHOLD = 5;
 const DAYS = 30;
