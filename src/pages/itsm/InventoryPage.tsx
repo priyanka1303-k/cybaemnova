@@ -116,6 +116,7 @@ const InventoryPage: React.FC = () => {
   const [adjustNote, setAdjustNote] = useState('');
 
   const [deleteRow, setDeleteRow] = useState<InvRow | null>(null);
+  const [historyRow, setHistoryRow] = useState<InvRow | null>(null);
 
   React.useEffect(() => {
     const t = setTimeout(() => { setDebouncedSearch(search.trim().toLowerCase()); setPage(0); }, 300);
