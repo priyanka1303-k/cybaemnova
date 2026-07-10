@@ -177,6 +177,9 @@ const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
 const AssigneesCard: React.FC<{ ticketId: string }> = ({ ticketId }) => {
   const [open, setOpen] = useState(false);
   const qc = useQueryClient();
+  const { isSuperAdmin, isItManager, isTeamLead } = useItsmRole();
+  const canAssign = isSuperAdmin || isItManager || isTeamLead;
+
   const { data: assignees = [] } = useQuery({
     queryKey: ['support_ticket_assignees-all', ticketId],
     queryFn: async () => {
@@ -209,10 +212,14 @@ const AssigneesCard: React.FC<{ ticketId: string }> = ({ ticketId }) => {
     <Card className="p-4 space-y-3">
       <div className="flex items-center justify-between">
         <div className="text-sm font-semibold flex items-center gap-2"><Users className="h-4 w-4" /> Assigned Engineers</div>
-        <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Assign</Button>
+        {canAssign && (
+          <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Assign</Button>
+        )}
       </div>
       {assignees.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No engineers assigned yet.</p>
+        <p className="text-xs text-muted-foreground">
+          {canAssign ? 'No engineers assigned yet.' : 'No engineers assigned.'}
+        </p>
       ) : (
         <div className="space-y-1.5">
           {assignees.map((a: any) => (
@@ -221,20 +228,24 @@ const AssigneesCard: React.FC<{ ticketId: string }> = ({ ticketId }) => {
                 <p className="truncate">{a.profiles?.full_name || 'Unnamed'}</p>
                 {a.profiles?.email && <p className="text-[10px] text-muted-foreground truncate">{a.profiles.email}</p>}
               </div>
-              <button onClick={() => remove.mutate(a.id)} className="text-muted-foreground hover:text-destructive" title="Remove">
-                <X className="h-3.5 w-3.5" />
-              </button>
+              {canAssign && (
+                <button onClick={() => remove.mutate(a.id)} className="text-muted-foreground hover:text-destructive" title="Remove">
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
           ))}
         </div>
       )}
-      <AssignEngineersDialog
-        ticketId={ticketId}
-        open={open}
-        onOpenChange={setOpen}
-        table="support_ticket_assignees"
-        parentTable="support_tickets"
-      />
+      {canAssign && (
+        <AssignEngineersDialog
+          ticketId={ticketId}
+          open={open}
+          onOpenChange={setOpen}
+          table="support_ticket_assignees"
+          parentTable="support_tickets"
+        />
+      )}
     </Card>
   );
 };
