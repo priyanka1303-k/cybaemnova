@@ -57,9 +57,18 @@ async function authSession(supabase: any, sessionToken: string | undefined, tena
 }
 
 const isPreviewOrigin = (o: string) => /lovableproject\.com|lovable\.app/i.test(o);
+const normalizePortalUrl = (value?: string | null) => {
+  if (!value) return '';
+  const trimmed = String(value).trim().replace(/\/$/, '');
+  if (!trimmed) return '';
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+};
+const usablePortalDomain = (value?: string | null) => {
+  const normalized = normalizePortalUrl(value);
+  return normalized && !isPreviewOrigin(normalized) ? normalized : '';
+};
 async function resolvePortalBaseUrl(req: Request, supabase: any, tenantId?: string | null): Promise<string> {
-  const envUrl = Deno.env.get('APP_BASE_URL');
-  if (envUrl) return envUrl.replace(/\/$/, '');
+  const envUrl = normalizePortalUrl(Deno.env.get('APP_BASE_URL'));
   if (tenantId) {
     try {
       const { data: dom } = await supabase
@@ -70,18 +79,31 @@ async function resolvePortalBaseUrl(req: Request, supabase: any, tenantId?: stri
         .order('verified_at', { ascending: false, nullsFirst: false })
         .limit(1)
         .maybeSingle();
-      if (dom?.domain) return `https://${dom.domain}`;
+      const customDomain = usablePortalDomain(dom?.domain);
+      if (customDomain) return customDomain;
+
+      const { data: tenant } = await supabase
+        .from('tenants')
+        .select('company_domain, subdomain')
+        .eq('id', tenantId)
+        .maybeSingle();
+      const tenantDomain = usablePortalDomain(tenant?.company_domain) || usablePortalDomain(tenant?.subdomain);
+      if (tenantDomain) return tenantDomain;
     } catch { /* ignore */ }
   }
+  if (envUrl && !isPreviewOrigin(envUrl)) return envUrl;
   const origin = req.headers.get('origin');
-  if (origin && /^https?:\/\//i.test(origin) && !isPreviewOrigin(origin)) return origin.replace(/\/$/, '');
+  const safeOrigin = usablePortalDomain(origin);
+  if (safeOrigin) return safeOrigin;
   const referer = req.headers.get('referer');
   if (referer) {
     try {
       const rOrigin = new URL(referer).origin;
-      if (!isPreviewOrigin(rOrigin)) return rOrigin;
+      const safeReferer = usablePortalDomain(rOrigin);
+      if (safeReferer) return safeReferer;
     } catch { /* ignore */ }
   }
+  if (envUrl) return envUrl;
   return 'https://7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app';
 }
 
