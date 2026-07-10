@@ -36,6 +36,7 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const itemId = body?.item_id as string | undefined;
+    const previousQty = typeof body?.previous_quantity === "number" ? body.previous_quantity : null;
     if (!itemId) return json({ error: "Missing item_id" }, 400);
 
     const { data: profile } = await admin
