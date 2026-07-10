@@ -713,7 +713,7 @@ const InventoryPage: React.FC = () => {
         open={asyncExportOpen}
         onClose={() => setAsyncExportOpen(false)}
         currentFilters={{ search: debouncedSearch, category: categoryFilter, status: statusFilter, lowOnly, lowThreshold: LOW_STOCK_THRESHOLD, sortKey, sortDir }}
-        userEmail={/* filled below */ ''}
+        userEmail={user?.email || ''}
       />
     </MainLayout>
   );
