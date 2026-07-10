@@ -543,6 +543,10 @@ export const UserManagementTab: React.FC = () => {
                           </>
                         ) : (
                           <>
+                            <DropdownMenuItem onClick={() => { setSelectedUser(user); setProfileDialogOpen(true); }}>
+                              <Eye className="h-4 w-4 mr-2" />
+                              View Profile
+                            </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => { setSelectedUser(user); setEditDialogOpen(true); }}>
                               <Edit className="h-4 w-4 mr-2" />
                               Edit User
