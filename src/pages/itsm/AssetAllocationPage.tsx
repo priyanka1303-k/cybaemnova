@@ -396,7 +396,7 @@ const AssetAllocationPage: React.FC = () => {
                     ) : (employees as any[]).length === 0 ? (
                       <div className="px-3 py-3 text-xs text-muted-foreground text-center">No employees available</div>
                     ) : (employees as any[]).map(e => (
-                      <SelectItem key={e.id} value={e.id}>{e.full_name}{e.employee_code ? ` (${e.employee_code})` : ''}</SelectItem>
+                      <SelectItem key={e.id} value={e.id}>{e.full_name}{e.email ? ` — ${e.email}` : ''}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
