@@ -52,6 +52,9 @@ const PurchaseRequestsTab: React.FC<PurchaseRequestsTabProps> = ({
   const [statusFilter, setStatusFilter] = useState('all');
   const [departmentFilter, setDepartmentFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
+  const [dateField, setDateField] = useState<'created_at' | 'required_date'>('created_at');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [selectedPR, setSelectedPR] = useState<PurchaseRequest | null>(null);
   const [editPR, setEditPR] = useState<PurchaseRequest | null>(null);
@@ -60,16 +63,39 @@ const PurchaseRequestsTab: React.FC<PurchaseRequestsTabProps> = ({
 
   const departments = [...new Set(requests.map(r => r.department).filter(Boolean))] as string[];
 
+  const clearFilters = () => {
+    setSearch(''); setStatusFilter('all'); setDepartmentFilter('all');
+    setPriorityFilter('all'); setDateFrom(''); setDateTo('');
+  };
+  const hasActiveFilters = search || statusFilter !== 'all' || departmentFilter !== 'all'
+    || priorityFilter !== 'all' || dateFrom || dateTo;
+
   const filtered = requests.filter(r => {
     if (statusFilter !== 'all' && r.status !== statusFilter) return false;
     if (departmentFilter !== 'all' && r.department !== departmentFilter) return false;
     if (priorityFilter !== 'all' && r.priority !== priorityFilter) return false;
+    if (dateFrom || dateTo) {
+      const raw = dateField === 'required_date' ? r.required_date : r.created_at;
+      if (!raw) return false;
+      const d = new Date(raw).getTime();
+      if (dateFrom && d < new Date(dateFrom).getTime()) return false;
+      // include the whole "to" day
+      if (dateTo && d > new Date(dateTo).getTime() + 24 * 60 * 60 * 1000 - 1) return false;
+    }
     if (search) {
       const s = search.toLowerCase();
-      if (!r.item_name.toLowerCase().includes(s) && !r.department?.toLowerCase().includes(s) && !(r as any).requester?.full_name?.toLowerCase().includes(s)) return false;
+      const num = `pr-${r.request_number}`;
+      if (
+        !r.item_name.toLowerCase().includes(s)
+        && !r.department?.toLowerCase().includes(s)
+        && !(r as any).requester?.full_name?.toLowerCase().includes(s)
+        && !num.includes(s)
+        && !r.item_description?.toLowerCase().includes(s)
+      ) return false;
     }
     return true;
   });
+
 
   const canEdit = (r: PurchaseRequest) => ['draft', 'requested', 'rejected'].includes(r.status);
   const canDelete = (r: PurchaseRequest) => ['draft', 'requested', 'rejected'].includes(r.status);
@@ -138,11 +164,39 @@ const PurchaseRequestsTab: React.FC<PurchaseRequestsTabProps> = ({
                 <SelectTrigger className="w-[120px] h-9 bg-muted/30 border-0 rounded-lg"><SelectValue placeholder="Priority" /></SelectTrigger>
                 <SelectContent><SelectItem value="all">All Priority</SelectItem>{Object.entries(PR_PRIORITY_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
               </Select>
+              <Select value={dateField} onValueChange={(v: 'created_at' | 'required_date') => setDateField(v)}>
+                <SelectTrigger className="w-[130px] h-9 bg-muted/30 border-0 rounded-lg"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="created_at">Created date</SelectItem>
+                  <SelectItem value="required_date">Required date</SelectItem>
+                </SelectContent>
+              </Select>
+              <Input
+                type="date"
+                value={dateFrom}
+                onChange={e => setDateFrom(e.target.value)}
+                className="w-[140px] h-9 bg-muted/30 border-0 rounded-lg"
+                aria-label="Date from"
+              />
+              <span className="text-xs text-muted-foreground">to</span>
+              <Input
+                type="date"
+                value={dateTo}
+                onChange={e => setDateTo(e.target.value)}
+                className="w-[140px] h-9 bg-muted/30 border-0 rounded-lg"
+                aria-label="Date to"
+              />
+              {hasActiveFilters && (
+                <Button variant="ghost" size="sm" onClick={clearFilters} className="h-9 rounded-lg text-xs">
+                  Clear
+                </Button>
+              )}
             </div>
             <p className="text-xs text-muted-foreground tabular-nums">{filtered.length} of {requests.length}</p>
           </div>
         </CardContent>
       </Card>
+
 
       {/* Table */}
       <Card className="border-0 shadow-sm overflow-hidden rounded-xl">

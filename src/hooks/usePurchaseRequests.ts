@@ -5,6 +5,62 @@ import { useToast } from '@/hooks/use-toast';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { notifyByRoles } from '@/lib/moduleNotifications';
 
+/**
+ * Insert in-app notifications into the shared `notifications` table for every
+ * user in the target roles + any explicit additional user IDs. Best-effort — never throws.
+ */
+async function insertPurchaseInAppNotifications(params: {
+  roles: string[];
+  additionalUserIds?: (string | null | undefined)[];
+  tenantId: string | null;
+  title: string;
+  message: string;
+  notificationType?: string;
+  priority?: 'low' | 'medium' | 'high';
+  entityId?: string;
+  entityType?: string;
+}) {
+  try {
+    if (!params.tenantId) return;
+    const userIds = new Set<string>();
+    (params.additionalUserIds || []).forEach(id => { if (id) userIds.add(id); });
+
+    if (params.roles.length > 0) {
+      const { data: roleUsers } = await supabase
+        .from('user_roles')
+        .select('user_id')
+        .in('role', params.roles as any);
+      (roleUsers || []).forEach(r => userIds.add(r.user_id));
+    }
+    if (userIds.size === 0) return;
+
+    // Only notify users that actually belong to this tenant
+    const { data: profs } = await supabase
+      .from('profiles')
+      .select('id')
+      .in('id', [...userIds])
+      .eq('tenant_id', params.tenantId);
+    const tenantUserIds = (profs || []).map(p => p.id);
+    if (tenantUserIds.length === 0) return;
+
+    const rows = tenantUserIds.map(uid => ({
+      user_id: uid,
+      tenant_id: params.tenantId!,
+      notification_type: (params.notificationType || 'general') as any,
+      title: params.title,
+      message: params.message,
+      module_source: 'purchase',
+      related_entity_type: params.entityType || 'purchase_request',
+      related_entity_id: params.entityId || null,
+      priority: params.priority || 'medium',
+    }));
+    await supabase.from('notifications').insert(rows as any);
+  } catch (err) {
+    console.warn('[purchase] in-app notification insert failed:', err);
+  }
+}
+
+
 export interface PurchaseRequest {
   id: string;
   tenant_id: string;
@@ -200,23 +256,54 @@ export const usePurchaseRequests = () => {
         performed_by: user!.id,
         comments: `Purchase request submitted for ${pr.item_name}`,
       }] as any);
+
+      return { id: pr.id, tenantId, assignTo, requestNumber: pr.request_number, itemName: pr.item_name };
     },
-    onSuccess: () => {
+    onSuccess: (ctx) => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
       qc.invalidateQueries({ queryKey: ['purchase_activities'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
       toast({ title: 'Purchase request created', description: '5 workflow tasks have been auto-generated.' });
       notifyByRoles({
         roles: ['admin', 'tenant_admin', 'purchase_manager'],
         additionalUserIds: [user?.id],
         eventType: 'purchase_request_created',
         title: 'New Purchase Request',
-        message: 'A new purchase request has been submitted for approval.',
+        message: `PR-${ctx?.requestNumber} for "${ctx?.itemName}" has been submitted.`,
         module: 'purchase',
+        entityId: ctx?.id,
+        entityType: 'purchase_request',
+        tenantId: ctx?.tenantId || undefined,
+      });
+      // In-app notifications for Purchase team + assignee
+      insertPurchaseInAppNotifications({
+        roles: ['admin', 'tenant_admin', 'purchase_manager', 'purchase_executive'],
+        additionalUserIds: [ctx?.assignTo],
+        tenantId: ctx?.tenantId || null,
+        title: 'New Purchase Request',
+        message: `PR-${ctx?.requestNumber} — ${ctx?.itemName} needs review.`,
+        notificationType: 'general',
+        priority: 'medium',
+        entityId: ctx?.id,
         entityType: 'purchase_request',
       });
+      if (ctx?.assignTo) {
+        insertPurchaseInAppNotifications({
+          roles: [],
+          additionalUserIds: [ctx.assignTo],
+          tenantId: ctx.tenantId || null,
+          title: 'Purchase Request Assigned',
+          message: `PR-${ctx.requestNumber} — ${ctx.itemName} has been assigned to you.`,
+          notificationType: 'task_assigned',
+          priority: 'high',
+          entityId: ctx.id,
+          entityType: 'purchase_request',
+        });
+      }
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
+
 
   // Approval action mutation
   const approvalAction = useMutation({
@@ -224,8 +311,9 @@ export const usePurchaseRequests = () => {
       id: string; action: string; toStatus: string; comments?: string;
     }) => {
       // Get current request
-      const { data: current } = await supabase.from('purchase_requests').select('status, tenant_id').eq('id', id).single() as any;
+      const { data: current } = await supabase.from('purchase_requests').select('status, tenant_id, requested_by, request_number, item_name').eq('id', id).single() as any;
       const fromStatus = current?.status;
+
 
       // Update request status
       const updatePayload: Record<string, any> = {
@@ -324,19 +412,39 @@ export const usePurchaseRequests = () => {
           status: 'on_hold', updated_at: new Date().toISOString(),
         } as any).eq('purchase_request_id', id).neq('status', 'completed');
       }
+      return {
+        tenantId: current?.tenant_id ?? null,
+        requestedBy: current?.requested_by ?? null,
+        requestNumber: current?.request_number ?? null,
+        itemName: current?.item_name ?? '',
+      };
     },
-    onSuccess: (_d: any, variables: { id: string; action: string; toStatus: string; comments?: string }) => {
+    onSuccess: (ctx, variables: { id: string; action: string; toStatus: string; comments?: string }) => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
       qc.invalidateQueries({ queryKey: ['purchase_activities'] });
       qc.invalidateQueries({ queryKey: ['purchase_approval_history'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
       toast({ title: 'Status updated successfully' });
+      const statusLabel = PR_STATUS_LABELS[variables.toStatus] || variables.toStatus;
       notifyByRoles({
         roles: ['admin', 'purchase_manager', 'purchase_executive'],
-        additionalUserIds: [user?.id],
+        additionalUserIds: [user?.id, ctx?.requestedBy],
         eventType: `purchase_request_${variables.toStatus}`,
-        title: `Purchase Request ${variables.toStatus.replace(/_/g, ' ').toUpperCase()}`,
-        message: `A purchase request has been ${variables.action}.`,
+        title: `Purchase Request ${statusLabel}`,
+        message: `PR-${ctx?.requestNumber} — ${ctx?.itemName} has been ${variables.action}.`,
         module: 'purchase',
+        entityId: variables.id,
+        entityType: 'purchase_request',
+        tenantId: ctx?.tenantId || undefined,
+      });
+      insertPurchaseInAppNotifications({
+        roles: ['admin', 'purchase_manager', 'purchase_executive'],
+        additionalUserIds: [ctx?.requestedBy],
+        tenantId: ctx?.tenantId || null,
+        title: `PR ${statusLabel}`,
+        message: `PR-${ctx?.requestNumber} — ${ctx?.itemName} has been ${variables.action}.`,
+        notificationType: 'general',
+        priority: variables.toStatus === 'rejected' ? 'high' : 'medium',
         entityId: variables.id,
         entityType: 'purchase_request',
       });
@@ -348,10 +456,26 @@ export const usePurchaseRequests = () => {
     mutationFn: async ({ id, ...payload }: { id: string } & Record<string, any>) => {
       const { error } = await supabase.from('purchase_requests').update({ ...payload, updated_at: new Date().toISOString() } as any).eq('id', id);
       if (error) throw error;
+      const { data: pr } = await supabase.from('purchase_requests')
+        .select('tenant_id, requested_by, request_number, item_name')
+        .eq('id', id).maybeSingle() as any;
+      return { id, tenantId: pr?.tenant_id ?? null, requestedBy: pr?.requested_by ?? null, requestNumber: pr?.request_number, itemName: pr?.item_name };
     },
-    onSuccess: () => {
+    onSuccess: (ctx) => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
       toast({ title: 'Request updated' });
+      insertPurchaseInAppNotifications({
+        roles: ['admin', 'purchase_manager', 'purchase_executive'],
+        additionalUserIds: [ctx?.requestedBy],
+        tenantId: ctx?.tenantId || null,
+        title: 'Purchase Request Updated',
+        message: `PR-${ctx?.requestNumber} — ${ctx?.itemName} was updated.`,
+        notificationType: 'general',
+        priority: 'low',
+        entityId: ctx?.id,
+        entityType: 'purchase_request',
+      });
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
