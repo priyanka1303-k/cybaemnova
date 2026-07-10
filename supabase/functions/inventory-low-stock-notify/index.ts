@@ -123,12 +123,32 @@ Deno.serve(async (req: Request) => {
     const sent = results.filter((r) => r.status === "fulfilled").length;
     const failed = results.length - sent;
 
+    // In-app notifications for tenant users whose emails are on the recipient list.
+    const inAppRows = Array.from(emailToUserId.values()).map((uid) => ({
+      user_id: uid,
+      tenant_id: tenantId,
+      notification_type: "general" as const,
+      module_source: "inventory",
+      title: `Low stock: ${it.item_name}`,
+      message: `${it.item_name} is at ${it.quantity} ${it.unit} (threshold ${threshold}).`,
+      priority: "high",
+      related_entity_id: it.id,
+      related_entity_type: "inventory_item",
+    }));
+    let inApp = 0;
+    if (inAppRows.length > 0) {
+      const { error: nErr, count } = await admin
+        .from("notifications")
+        .insert(inAppRows, { count: "exact" });
+      if (!nErr) inApp = count ?? inAppRows.length;
+    }
+
     await admin
       .from("inventory_alert_settings")
       .update({ last_notified_at: new Date().toISOString() })
       .eq("tenant_id", tenantId);
 
-    return json({ sent, failed, recipients: recipients.length });
+    return json({ sent, failed, in_app: inApp, recipients: recipients.length });
   } catch (e) {
     return json({ error: (e as Error).message }, 500);
   }
