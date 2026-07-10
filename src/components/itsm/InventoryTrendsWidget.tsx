@@ -26,6 +26,7 @@ const money = (n: number) => new Intl.NumberFormat(undefined, { style: 'currency
 
 const InventoryTrendsWidget: React.FC = () => {
   const { tenant } = useTenant();
+  const [drilldownOpen, setDrilldownOpen] = useState(false);
 
   const snapshot = useQuery({
     queryKey: ['inv-widget-snapshot', tenant?.id],
