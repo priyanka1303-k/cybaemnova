@@ -44,7 +44,7 @@ interface MainLayoutProps {
 }
 
 const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) => {
-  const { user, role, roles: authRoles, isActive, lifecycleState, loading } = useAuth();
+  const { user, role, roles: authRoles, isActive, lifecycleState, loading, signOut } = useAuth();
   const { helpModalOpen, setHelpModalOpen } = useKeyboardShortcuts();
   const [plannerOpen, setPlannerOpen] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -102,7 +102,10 @@ const MainLayoutInner: React.FC<MainLayoutProps> = ({ children, allowedRoles }) 
             <AlertTriangle className="w-6 h-6 text-destructive" />
           </div>
           <h1 className="text-xl font-bold text-foreground mb-2">Account Deactivated</h1>
-          <p className="text-sm text-muted-foreground">Your account has been deactivated. Please contact your administrator.</p>
+          <p className="text-sm text-muted-foreground mb-6">Your account has been deactivated. Please contact your administrator.</p>
+          <Button variant="outline" onClick={() => signOut()}>
+            Log Out
+          </Button>
         </div>
       </div>
     );
