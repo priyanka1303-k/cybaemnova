@@ -27,8 +27,27 @@ const priorityColors: Record<string, string> = {
   urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
 };
 
-const PurchaseRequestsTab: React.FC = () => {
-  const { requests, isLoading, deleteRequest, bulkDeleteRequests } = usePurchaseRequests();
+interface PurchaseRequestsTabProps {
+  title?: string;
+  subtitle?: string;
+  defaultDepartment?: string;
+  lockDepartment?: boolean;
+  filterDepartment?: string;
+  headerAction?: React.ReactNode;
+}
+
+const PurchaseRequestsTab: React.FC<PurchaseRequestsTabProps> = ({
+  title = 'Purchase Requests',
+  subtitle = 'Manage procurement requests and approvals',
+  defaultDepartment,
+  lockDepartment,
+  filterDepartment,
+  headerAction,
+}) => {
+  const { requests: allRequests, isLoading, deleteRequest, bulkDeleteRequests } = usePurchaseRequests();
+  const requests = filterDepartment
+    ? allRequests.filter(r => (r.department || '').toLowerCase() === filterDepartment.toLowerCase())
+    : allRequests;
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [departmentFilter, setDepartmentFilter] = useState('all');
