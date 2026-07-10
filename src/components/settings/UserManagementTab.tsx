@@ -518,7 +518,7 @@ export const UserManagementTab: React.FC = () => {
                     </Badge>
                   </TableCell>
                   <TableCell>{user.reports_to_name || '-'}</TableCell>
-                  <TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon">
