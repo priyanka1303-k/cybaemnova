@@ -704,6 +704,15 @@ const InventoryPage: React.FC = () => {
 
       {/* History Timeline */}
       <InventoryHistoryDialog row={historyRow} onClose={() => setHistoryRow(null)} />
+
+      {/* Alert settings & async export */}
+      <InventoryAlertSettingsDialog open={alertSettingsOpen} onClose={() => setAlertSettingsOpen(false)} canManage={canManage} />
+      <InventoryExportJobsDialog
+        open={asyncExportOpen}
+        onClose={() => setAsyncExportOpen(false)}
+        currentFilters={{ search: debouncedSearch, category: categoryFilter, status: statusFilter, lowOnly, lowThreshold: LOW_STOCK_THRESHOLD, sortKey, sortDir }}
+        userEmail={/* filled below */ ''}
+      />
     </MainLayout>
   );
 };
