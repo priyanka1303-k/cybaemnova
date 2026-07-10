@@ -796,8 +796,8 @@ const InventoryHistoryDialog: React.FC<{ row: InvRow | null; onClose: () => void
   );
 };
 
-const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: React.ReactNode; tone?: 'warn' }> = ({ icon, label, value, tone }) => (
-  <Card className={tone === 'warn' ? 'border-amber-300' : ''}>
+const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: React.ReactNode; tone?: 'warn'; active?: boolean }> = ({ icon, label, value, tone, active }) => (
+  <Card className={`${tone === 'warn' ? 'border-amber-300' : ''} ${active ? 'ring-2 ring-primary' : ''}`}>
     <CardContent className="p-4 flex items-center gap-3">
       <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">{icon}</div>
       <div>
