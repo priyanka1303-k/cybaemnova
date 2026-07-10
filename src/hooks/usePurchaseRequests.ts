@@ -412,19 +412,39 @@ export const usePurchaseRequests = () => {
           status: 'on_hold', updated_at: new Date().toISOString(),
         } as any).eq('purchase_request_id', id).neq('status', 'completed');
       }
+      return {
+        tenantId: current?.tenant_id ?? null,
+        requestedBy: current?.requested_by ?? null,
+        requestNumber: current?.request_number ?? null,
+        itemName: current?.item_name ?? '',
+      };
     },
-    onSuccess: (_d: any, variables: { id: string; action: string; toStatus: string; comments?: string }) => {
+    onSuccess: (ctx, variables: { id: string; action: string; toStatus: string; comments?: string }) => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
       qc.invalidateQueries({ queryKey: ['purchase_activities'] });
       qc.invalidateQueries({ queryKey: ['purchase_approval_history'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
       toast({ title: 'Status updated successfully' });
+      const statusLabel = PR_STATUS_LABELS[variables.toStatus] || variables.toStatus;
       notifyByRoles({
         roles: ['admin', 'purchase_manager', 'purchase_executive'],
-        additionalUserIds: [user?.id],
+        additionalUserIds: [user?.id, ctx?.requestedBy],
         eventType: `purchase_request_${variables.toStatus}`,
-        title: `Purchase Request ${variables.toStatus.replace(/_/g, ' ').toUpperCase()}`,
-        message: `A purchase request has been ${variables.action}.`,
+        title: `Purchase Request ${statusLabel}`,
+        message: `PR-${ctx?.requestNumber} — ${ctx?.itemName} has been ${variables.action}.`,
         module: 'purchase',
+        entityId: variables.id,
+        entityType: 'purchase_request',
+        tenantId: ctx?.tenantId || undefined,
+      });
+      insertPurchaseInAppNotifications({
+        roles: ['admin', 'purchase_manager', 'purchase_executive'],
+        additionalUserIds: [ctx?.requestedBy],
+        tenantId: ctx?.tenantId || null,
+        title: `PR ${statusLabel}`,
+        message: `PR-${ctx?.requestNumber} — ${ctx?.itemName} has been ${variables.action}.`,
+        notificationType: 'general',
+        priority: variables.toStatus === 'rejected' ? 'high' : 'medium',
         entityId: variables.id,
         entityType: 'purchase_request',
       });
@@ -436,10 +456,26 @@ export const usePurchaseRequests = () => {
     mutationFn: async ({ id, ...payload }: { id: string } & Record<string, any>) => {
       const { error } = await supabase.from('purchase_requests').update({ ...payload, updated_at: new Date().toISOString() } as any).eq('id', id);
       if (error) throw error;
+      const { data: pr } = await supabase.from('purchase_requests')
+        .select('tenant_id, requested_by, request_number, item_name')
+        .eq('id', id).maybeSingle() as any;
+      return { id, tenantId: pr?.tenant_id ?? null, requestedBy: pr?.requested_by ?? null, requestNumber: pr?.request_number, itemName: pr?.item_name };
     },
-    onSuccess: () => {
+    onSuccess: (ctx) => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
       toast({ title: 'Request updated' });
+      insertPurchaseInAppNotifications({
+        roles: ['admin', 'purchase_manager', 'purchase_executive'],
+        additionalUserIds: [ctx?.requestedBy],
+        tenantId: ctx?.tenantId || null,
+        title: 'Purchase Request Updated',
+        message: `PR-${ctx?.requestNumber} — ${ctx?.itemName} was updated.`,
+        notificationType: 'general',
+        priority: 'low',
+        entityId: ctx?.id,
+        entityType: 'purchase_request',
+      });
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
