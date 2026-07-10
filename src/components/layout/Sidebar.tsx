@@ -582,7 +582,20 @@ const Sidebar: React.FC = () => {
     if (item.moduleKey === 'hr') return isHRRole;
     if (item.moduleKey === 'purchase') return isPurchaseRole;
     if (item.moduleKey === 'marketing') return isMarketingRole;
-    if (item.moduleKey === 'it_assets') return isITRole;
+    if (item.moduleKey === 'it_assets') {
+      if (!isITRole) return false;
+      // IT Manager and Team Lead: restrict to their allowed ITSM routes only.
+      // Full admins already returned true above; other IT roles fall through
+      // to their existing whitelist behavior.
+      const restrictRoles = ['it_manager', 'itsm_team_lead'];
+      const activeRestrict = restrictRoles.filter(r => hasAnyRole(r as any));
+      if (activeRestrict.length > 0) {
+        const allowed = new Set<string>();
+        activeRestrict.forEach(r => (defaultNavByRole[r] || []).forEach(p => allowed.add(p)));
+        return allowed.has(item.path);
+      }
+      return true;
+    }
     if (item.moduleKey === 'finance') return hasAnyRole('finance', 'finance_manager', 'accounts_executive', 'sales_manager', 'admin', 'tenant_admin', 'founder');
     // Agreements module: strict — Admin / Founder / Tenant Admin / Legal only
     if (item.moduleKey === 'agreements') return hasAnyRole('admin', 'tenant_admin', 'founder', 'super_admin', 'legal');
