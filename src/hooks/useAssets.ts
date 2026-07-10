@@ -96,6 +96,75 @@ export const useAssetAllocations = (assetId?: string) => {
   });
 };
 
+// Server-side filtered + sorted allocations query
+export type AllocSortKey = 'allocation_date' | 'expected_return_date' | 'actual_return_date' | 'allocation_type' | 'is_active' | 'created_at';
+export interface AllocQueryParams {
+  status?: 'active' | 'returned' | 'all';
+  allocationType?: 'employee' | 'client' | 'department' | 'project' | 'all';
+  assetIds?: string[]; // pre-filtered from client-side search on asset names/tags
+  sortKey?: AllocSortKey;
+  sortDir?: 'asc' | 'desc';
+  page?: number;
+  pageSize?: number;
+}
+
+export interface AllocationActivity {
+  id: string;
+  tenant_id: string;
+  allocation_id: string;
+  asset_id: string;
+  action: string;
+  performed_by: string | null;
+  notes: string | null;
+  metadata: Record<string, any>;
+  created_at: string;
+}
+
+export const useAllocationsQuery = (params: AllocQueryParams) => {
+  const {
+    status = 'active',
+    allocationType = 'all',
+    assetIds,
+    sortKey = 'allocation_date',
+    sortDir = 'desc',
+    page = 0,
+    pageSize = 50,
+  } = params;
+
+  return useQuery({
+    queryKey: ['asset-allocations-query', status, allocationType, assetIds?.join(',') || 'all', sortKey, sortDir, page, pageSize],
+    queryFn: async () => {
+      let q = supabase.from('asset_allocations').select('*', { count: 'exact' });
+      if (status === 'active') q = q.eq('is_active', true);
+      else if (status === 'returned') q = q.eq('is_active', false);
+      if (allocationType !== 'all') q = q.eq('allocation_type', allocationType as any);
+      if (assetIds && assetIds.length > 0) q = q.in('asset_id', assetIds);
+      else if (assetIds && assetIds.length === 0) return { rows: [] as AssetAllocation[], count: 0 };
+      q = q.order(sortKey, { ascending: sortDir === 'asc', nullsFirst: false });
+      q = q.range(page * pageSize, page * pageSize + pageSize - 1);
+      const { data, error, count } = await q;
+      if (error) throw error;
+      return { rows: (data || []) as AssetAllocation[], count: count || 0 };
+    },
+  });
+};
+
+export const useAllocationActivity = (allocationId?: string) => {
+  return useQuery({
+    queryKey: ['allocation-activity', allocationId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('asset_allocation_activity' as any)
+        .select('*')
+        .eq('allocation_id', allocationId!)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data || []) as unknown as AllocationActivity[];
+    },
+    enabled: !!allocationId,
+  });
+};
+
 export const useMaintenanceLogs = (assetId?: string) => {
   return useQuery({
     queryKey: ['maintenance-logs', assetId],

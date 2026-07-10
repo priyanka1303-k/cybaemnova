@@ -6073,6 +6073,78 @@ export type Database = {
           },
         ]
       }
+      asset_allocation_activity: {
+        Row: {
+          action: string
+          allocation_id: string
+          asset_id: string
+          created_at: string
+          id: string
+          metadata: Json
+          notes: string | null
+          performed_by: string | null
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          allocation_id: string
+          asset_id: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          notes?: string | null
+          performed_by?: string | null
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          allocation_id?: string
+          asset_id?: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          notes?: string | null
+          performed_by?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asset_allocation_activity_allocation_id_fkey"
+            columns: ["allocation_id"]
+            isOneToOne: false
+            referencedRelation: "asset_allocations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "asset_allocation_activity_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "asset_allocation_activity_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "asset_allocation_activity_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "asset_allocation_activity_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       asset_allocations: {
         Row: {
           actual_return_date: string | null

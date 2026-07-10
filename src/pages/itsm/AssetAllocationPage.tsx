@@ -11,13 +11,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   Boxes, UserPlus, Search, Loader2, RotateCcw, Package, AlertTriangle, CheckCircle2, Share2, Users, Inbox, FilterX, PackageOpen,
+  ArrowUp, ArrowDown, ArrowUpDown, History, ShieldAlert, ChevronLeft, ChevronRight, Clock, LogIn, LogOut, Pencil,
 } from 'lucide-react';
-import { useAssets, useAssetAllocations, useCreateAllocation } from '@/hooks/useAssets';
+import { useAssets, useCreateAllocation, useAllocationsQuery, useAllocationActivity, type AllocSortKey } from '@/hooks/useAssets';
+import { useDeliveryRBAC } from '@/hooks/useDeliveryRBAC';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { useTenant } from '@/contexts/TenantContext';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { Link } from 'react-router-dom';
 import CustomerPortalLinkCard from '@/components/itsm/CustomerPortalLinkCard';
 import { filterActiveUsers } from '@/lib/itsm/filterDeletedUsers';
@@ -33,18 +35,61 @@ const AssetAllocationPage: React.FC = () => {
   const { tenant } = useTenant();
   const { toast } = useToast();
   const qc = useQueryClient();
+  const { canManage, role } = useDeliveryRBAC();
   const { data: assets = [], isLoading: assetsLoading, isError: assetsError, error: assetsErrObj, refetch: refetchAssets } = useAssets();
-  const { data: allocations = [], isLoading: allocLoading, isError: allocError, error: allocErrObj, refetch: refetchAllocations } = useAssetAllocations();
   const createAllocation = useCreateAllocation();
 
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'employee' | 'client' | 'department' | 'project'>('all');
   const [tab, setTab] = useState<'active' | 'history'>('active');
+  const [sortKey, setSortKey] = useState<AllocSortKey>('allocation_date');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [page, setPage] = useState(0);
+  const pageSize = 25;
   const [openShare, setOpenShare] = useState(false);
   const [openNew, setOpenNew] = useState(false);
   const [returnAlloc, setReturnAlloc] = useState<null | { id: string; asset_id: string }>(null);
   const [returnCondition, setReturnCondition] = useState('good');
+  const [historyAllocId, setHistoryAllocId] = useState<string | null>(null);
   const [form, setForm] = useState<Record<string, any>>({});
+
+  // Debounce search
+  React.useEffect(() => {
+    const t = setTimeout(() => { setDebouncedSearch(search.trim().toLowerCase()); setPage(0); }, 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  // Reset page when tab/type changes
+  React.useEffect(() => { setPage(0); }, [tab, typeFilter]);
+
+  // Client-side asset filter → drives server-side .in('asset_id', ...) when search present
+  const matchedAssetIds = useMemo(() => {
+    if (!debouncedSearch) return undefined;
+    return assets
+      .filter(a => a.name.toLowerCase().includes(debouncedSearch) || a.asset_tag.toLowerCase().includes(debouncedSearch))
+      .map(a => a.id);
+  }, [assets, debouncedSearch]);
+
+  // Server-side filtered + sorted allocations
+  const {
+    data: allocResult,
+    isLoading: allocLoading,
+    isError: allocError,
+    error: allocErrObj,
+    refetch: refetchAllocations,
+  } = useAllocationsQuery({
+    status: tab === 'active' ? 'active' : 'returned',
+    allocationType: typeFilter,
+    assetIds: matchedAssetIds,
+    sortKey,
+    sortDir,
+    page,
+    pageSize,
+  });
+  const allocations = allocResult?.rows || [];
+  const totalCount = allocResult?.count || 0;
+
 
   // Fetch employees from profiles (asset_allocations.allocated_to_employee_id FKs to profiles.id)
   const { data: employees = [], isLoading: employeesLoading, isError: employeesError } = useQuery({
@@ -102,31 +147,33 @@ const AssetAllocationPage: React.FC = () => {
     return { ...a, asset, allocatedToLabel: label, overdue };
   }), [allocations, assetById, empById, clientById]);
 
-  const filtered = enriched.filter(a => {
-    if (tab === 'active' && !a.is_active) return false;
-    if (tab === 'history' && a.is_active) return false;
-    if (typeFilter !== 'all' && a.allocation_type !== typeFilter) return false;
-    if (search) {
-      const s = search.toLowerCase();
-      if (!(
-        a.asset?.name?.toLowerCase().includes(s) ||
-        a.asset?.asset_tag?.toLowerCase().includes(s) ||
-        a.allocatedToLabel.toLowerCase().includes(s)
-      )) return false;
-    }
-    return true;
+  // Server-side stats (independent of pagination)
+  const { data: statsData } = useQuery({
+    queryKey: ['alloc-stats', tenant?.id],
+    queryFn: async () => {
+      const today = new Date().toISOString().split('T')[0];
+      const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+      const [active, overdue, returnedM] = await Promise.all([
+        supabase.from('asset_allocations').select('id', { count: 'exact', head: true }).eq('is_active', true),
+        supabase.from('asset_allocations').select('id', { count: 'exact', head: true }).eq('is_active', true).lt('expected_return_date', today),
+        supabase.from('asset_allocations').select('id', { count: 'exact', head: true }).eq('is_active', false).gte('actual_return_date', monthStart),
+      ]);
+      return { active: active.count || 0, overdue: overdue.count || 0, returnedThisMonth: returnedM.count || 0 };
+    },
+    enabled: !!tenant?.id,
   });
 
   const availableAssets = assets.filter(a => a.status === 'available');
   const stats = {
-    active: enriched.filter(a => a.is_active).length,
-    overdue: enriched.filter(a => a.overdue).length,
+    active: statsData?.active || 0,
+    overdue: statsData?.overdue || 0,
     available: availableAssets.length,
-    returnedThisMonth: enriched.filter(a => a.actual_return_date && new Date(a.actual_return_date).getMonth() === new Date().getMonth() && new Date(a.actual_return_date).getFullYear() === new Date().getFullYear()).length,
+    returnedThisMonth: statsData?.returnedThisMonth || 0,
   };
 
   const returnMutation = useMutation({
     mutationFn: async (input: { id: string; asset_id: string; condition: string }) => {
+      if (!canManage) throw new Error('Your role cannot return assets.');
       const { error } = await supabase.from('asset_allocations').update({
         is_active: false,
         actual_return_date: new Date().toISOString().split('T')[0],
@@ -136,26 +183,31 @@ const AssetAllocationPage: React.FC = () => {
       await supabase.from('assets').update({ status: 'available' } as any).eq('id', input.asset_id);
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['asset-allocations'] });
+      qc.invalidateQueries({ queryKey: ['asset-allocations-query'] });
       qc.invalidateQueries({ queryKey: ['assets'] });
+      qc.invalidateQueries({ queryKey: ['alloc-stats'] });
+      qc.invalidateQueries({ queryKey: ['allocation-activity'] });
       toast({ title: 'Asset Returned' });
       setReturnAlloc(null);
     },
     onError: (e: any) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
+    if (!canManage) { toast({ title: 'Not allowed', description: 'Your role cannot allocate assets.', variant: 'destructive' }); return; }
     if (!form.asset_id) { toast({ title: 'Pick an asset', variant: 'destructive' }); return; }
+    const { data: u } = await supabase.auth.getUser();
     createAllocation.mutate({
       asset_id: form.asset_id,
       allocation_type: form.allocation_type || 'employee',
       allocated_to_employee_id: form.allocation_type === 'employee' ? form.target_id : null,
       allocated_to_client_id: form.allocation_type === 'client' ? form.target_id : null,
+      allocated_by: u.user?.id || null,
       allocation_date: form.allocation_date || new Date().toISOString().split('T')[0],
       expected_return_date: form.expected_return_date || null,
       condition_at_allocation: form.condition || 'good',
       notes: form.notes || null,
-    }, { onSuccess: () => { setOpenNew(false); setForm({}); } });
+    } as any, { onSuccess: () => { setOpenNew(false); setForm({}); qc.invalidateQueries({ queryKey: ['allocation-activity'] }); qc.invalidateQueries({ queryKey: ['alloc-stats'] }); } });
   };
 
   return (
@@ -170,9 +222,15 @@ const AssetAllocationPage: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button size="sm" onClick={() => setOpenNew(true)}>
-              <UserPlus className="h-4 w-4 mr-1.5" /> New Allocation
-            </Button>
+            {canManage ? (
+              <Button size="sm" onClick={() => setOpenNew(true)}>
+                <UserPlus className="h-4 w-4 mr-1.5" /> New Allocation
+              </Button>
+            ) : (
+              <Badge variant="outline" className="text-[11px] gap-1 py-1.5 px-2">
+                <ShieldAlert className="h-3 w-3" /> Read-only ({role || 'user'})
+              </Badge>
+            )}
             <Button size="sm" variant="outline" onClick={() => setOpenShare(true)}>
               <Share2 className="h-4 w-4 mr-1.5" /> Share Customer Portal
             </Button>
@@ -208,7 +266,7 @@ const AssetAllocationPage: React.FC = () => {
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input className="pl-8 w-[220px]" placeholder="Search asset or holder..." value={search} onChange={e => setSearch(e.target.value)} />
               </div>
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
                 <SelectTrigger className="w-[140px]"><SelectValue placeholder="Type" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Types</SelectItem>
@@ -241,22 +299,25 @@ const AssetAllocationPage: React.FC = () => {
                     </Button>
                   </div>
                 ) : (
+                  <>
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>Asset</TableHead>
-                        <TableHead>Type</TableHead>
+                        <SortableHead label="Type" col="allocation_type" sortKey={sortKey} sortDir={sortDir} onSort={(k, d) => { setSortKey(k); setSortDir(d); }} />
                         <TableHead>Allocated To</TableHead>
-                        <TableHead>Allocation Date</TableHead>
-                        <TableHead>Expected Return</TableHead>
-                        {tab === 'history' && <TableHead>Returned On</TableHead>}
+                        <SortableHead label="Allocation Date" col="allocation_date" sortKey={sortKey} sortDir={sortDir} onSort={(k, d) => { setSortKey(k); setSortDir(d); }} />
+                        <SortableHead label="Expected Return" col="expected_return_date" sortKey={sortKey} sortDir={sortDir} onSort={(k, d) => { setSortKey(k); setSortDir(d); }} />
+                        {tab === 'history' && (
+                          <SortableHead label="Returned On" col="actual_return_date" sortKey={sortKey} sortDir={sortDir} onSort={(k, d) => { setSortKey(k); setSortDir(d); }} />
+                        )}
                         <TableHead>Condition</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {filtered.length === 0 ? (
+                      {enriched.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={tab === 'history' ? 9 : 8} className="py-14">
                             {(() => {
@@ -284,7 +345,7 @@ const AssetAllocationPage: React.FC = () => {
                                       ? 'Allocate an available asset to an employee or client to see it here.'
                                       : 'Returned allocations will appear here once assets are checked back in.'}
                                   </p>
-                                  {tab === 'active' && (
+                                  {tab === 'active' && canManage && (
                                     <Button size="sm" className="mt-2" onClick={() => setOpenNew(true)}>
                                       <UserPlus className="w-3.5 h-3.5 mr-1.5" /> New Allocation
                                     </Button>
@@ -294,7 +355,7 @@ const AssetAllocationPage: React.FC = () => {
                             })()}
                           </TableCell>
                         </TableRow>
-                      ) : filtered.map(a => (
+                      ) : enriched.map(a => (
                         <TableRow key={a.id}>
                           <TableCell>
                             {a.asset ? (
@@ -328,22 +389,45 @@ const AssetAllocationPage: React.FC = () => {
                             )}
                           </TableCell>
                           <TableCell className="text-right">
-                            {a.is_active && (
-                              <Button size="sm" variant="outline" onClick={() => { setReturnCondition('good'); setReturnAlloc({ id: a.id, asset_id: a.asset_id }); }}>
-                                <RotateCcw className="h-3 w-3 mr-1" /> Return
+                            <div className="flex justify-end gap-1">
+                              <Button size="sm" variant="ghost" title="View history" onClick={() => setHistoryAllocId(a.id)}>
+                                <History className="h-3.5 w-3.5" />
                               </Button>
-                            )}
+                              {a.is_active && canManage && (
+                                <Button size="sm" variant="outline" onClick={() => { setReturnCondition('good'); setReturnAlloc({ id: a.id, asset_id: a.asset_id }); }}>
+                                  <RotateCcw className="h-3 w-3 mr-1" /> Return
+                                </Button>
+                              )}
+                            </div>
                           </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
+                  {/* Pagination */}
+                  {totalCount > pageSize && (
+                    <div className="flex items-center justify-between px-4 py-3 border-t">
+                      <p className="text-xs text-muted-foreground">
+                        Showing {page * pageSize + 1}–{Math.min((page + 1) * pageSize, totalCount)} of {totalCount}
+                      </p>
+                      <div className="flex gap-1">
+                        <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage(p => Math.max(0, p - 1))}>
+                          <ChevronLeft className="h-3.5 w-3.5" />
+                        </Button>
+                        <Button size="sm" variant="outline" disabled={(page + 1) * pageSize >= totalCount} onClick={() => setPage(p => p + 1)}>
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  </>
                 )}
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
       </div>
+
 
       {/* New Allocation Dialog */}
       <Dialog open={openNew} onOpenChange={setOpenNew}>
@@ -489,7 +573,113 @@ const AssetAllocationPage: React.FC = () => {
           <CustomerPortalLinkCard />
         </DialogContent>
       </Dialog>
+
+      {/* Activity History Timeline */}
+      <AllocationHistoryDialog allocId={historyAllocId} onClose={() => setHistoryAllocId(null)} />
     </MainLayout>
+  );
+};
+
+// ---------- Sortable table head ----------
+interface SortableHeadProps {
+  label: string;
+  col: AllocSortKey;
+  sortKey: AllocSortKey;
+  sortDir: 'asc' | 'desc';
+  onSort: (k: AllocSortKey, d: 'asc' | 'desc') => void;
+}
+const SortableHead: React.FC<SortableHeadProps> = ({ label, col, sortKey, sortDir, onSort }) => {
+  const active = sortKey === col;
+  const toggle = () => {
+    if (!active) onSort(col, 'desc');
+    else onSort(col, sortDir === 'desc' ? 'asc' : 'desc');
+  };
+  return (
+    <TableHead>
+      <button type="button" onClick={toggle} className="inline-flex items-center gap-1 hover:text-foreground transition-colors">
+        {label}
+        {active
+          ? (sortDir === 'asc' ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)
+          : <ArrowUpDown className="h-3 w-3 opacity-40" />}
+      </button>
+    </TableHead>
+  );
+};
+
+// ---------- Activity/history timeline dialog ----------
+const AllocationHistoryDialog: React.FC<{ allocId: string | null; onClose: () => void }> = ({ allocId, onClose }) => {
+  const { data: activity = [], isLoading, isError } = useAllocationActivity(allocId || undefined);
+  const performerIds = useMemo(() => Array.from(new Set(activity.map(a => a.performed_by).filter(Boolean) as string[])), [activity]);
+  const { data: performers = [] } = useQuery({
+    queryKey: ['activity-performers', performerIds.join(',')],
+    queryFn: async () => {
+      if (performerIds.length === 0) return [] as { id: string; full_name: string }[];
+      const { data } = await supabase.from('profiles').select('id, full_name').in('id', performerIds);
+      return data || [];
+    },
+    enabled: performerIds.length > 0,
+  });
+  const nameById = new Map(performers.map(p => [p.id, p.full_name]));
+
+  const actionMeta: Record<string, { icon: React.ReactNode; color: string; label: string }> = {
+    allocated: { icon: <LogOut className="h-3.5 w-3.5" />, color: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400', label: 'Allocated' },
+    returned: { icon: <LogIn className="h-3.5 w-3.5" />, color: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400', label: 'Returned' },
+    updated: { icon: <Pencil className="h-3.5 w-3.5" />, color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400', label: 'Updated' },
+  };
+
+  return (
+    <Dialog open={!!allocId} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <History className="h-4 w-4" /> Allocation History
+          </DialogTitle>
+        </DialogHeader>
+        {isLoading ? (
+          <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
+        ) : isError ? (
+          <div className="text-center py-6 text-sm text-destructive">Failed to load history</div>
+        ) : activity.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 py-8 text-center">
+            <Clock className="h-8 w-8 text-muted-foreground/60" />
+            <p className="text-sm font-medium">No activity yet</p>
+            <p className="text-xs text-muted-foreground">Events will appear here as this allocation changes.</p>
+          </div>
+        ) : (
+          <div className="relative pl-6 max-h-[420px] overflow-y-auto">
+            <div className="absolute left-2 top-2 bottom-2 w-px bg-border" />
+            {activity.map((ev) => {
+              const meta = actionMeta[ev.action] || { icon: <Clock className="h-3.5 w-3.5" />, color: 'bg-muted text-muted-foreground', label: ev.action };
+              return (
+                <div key={ev.id} className="relative pb-4">
+                  <div className={`absolute -left-[18px] w-4 h-4 rounded-full flex items-center justify-center ${meta.color}`}>
+                    {meta.icon}
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge className={`text-[10px] ${meta.color}`}>{meta.label}</Badge>
+                    <span className="text-[11px] text-muted-foreground" title={format(new Date(ev.created_at), 'dd MMM yyyy, HH:mm')}>
+                      {formatDistanceToNow(new Date(ev.created_at), { addSuffix: true })}
+                    </span>
+                  </div>
+                  <p className="text-xs mt-1">
+                    <span className="text-muted-foreground">by</span>{' '}
+                    <span className="font-medium">{ev.performed_by ? (nameById.get(ev.performed_by) || 'Unknown user') : 'System'}</span>
+                  </p>
+                  {ev.notes && <p className="text-xs text-muted-foreground mt-1 italic">"{ev.notes}"</p>}
+                  {ev.metadata && Object.keys(ev.metadata).length > 0 && (
+                    <div className="mt-1 text-[11px] text-muted-foreground grid grid-cols-2 gap-x-3 gap-y-0.5">
+                      {Object.entries(ev.metadata).filter(([, v]) => v !== null && v !== '').slice(0, 6).map(([k, v]) => (
+                        <div key={k} className="truncate"><span className="capitalize">{k.replace(/_/g, ' ')}:</span> <span className="text-foreground">{String(v)}</span></div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 };
 
