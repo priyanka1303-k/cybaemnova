@@ -36,6 +36,7 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const itemId = body?.item_id as string | undefined;
+    const previousQty = typeof body?.previous_quantity === "number" ? body.previous_quantity : null;
     if (!itemId) return json({ error: "Missing item_id" }, 400);
 
     const { data: profile } = await admin
@@ -77,12 +78,20 @@ Deno.serve(async (req: Request) => {
     if (Number(it.quantity) > threshold) {
       return json({ skipped: true, reason: "above threshold" });
     }
-
-    // Simple debounce: skip if we notified within the last 30 minutes with same recipients
-    const last = (settings as any).last_notified_at as string | null;
-    if (last && Date.now() - new Date(last).getTime() < 30 * 60 * 1000) {
-      // still send, but you may want to skip; we choose to still fire so per-item alerts don't drop
+    // Crossing check: only alert when qty just crossed from above to at/below threshold.
+    if (previousQty !== null && Number(previousQty) <= threshold) {
+      return json({ skipped: true, reason: "already below threshold" });
     }
+
+    // Resolve tenant users matching recipient emails so we can write in-app notifications.
+    const { data: recipientProfiles } = await admin
+      .from("profiles")
+      .select("id, email")
+      .eq("tenant_id", tenantId)
+      .in("email", recipients);
+    const emailToUserId = new Map<string, string>(
+      (recipientProfiles ?? []).map((p: any) => [String(p.email).toLowerCase(), p.id as string]),
+    );
 
     const results = await Promise.allSettled(
       recipients.map((email) =>
@@ -114,12 +123,32 @@ Deno.serve(async (req: Request) => {
     const sent = results.filter((r) => r.status === "fulfilled").length;
     const failed = results.length - sent;
 
+    // In-app notifications for tenant users whose emails are on the recipient list.
+    const inAppRows = Array.from(emailToUserId.values()).map((uid) => ({
+      user_id: uid,
+      tenant_id: tenantId,
+      notification_type: "general" as const,
+      module_source: "inventory",
+      title: `Low stock: ${it.item_name}`,
+      message: `${it.item_name} is at ${it.quantity} ${it.unit} (threshold ${threshold}).`,
+      priority: "high",
+      related_entity_id: it.id,
+      related_entity_type: "inventory_item",
+    }));
+    let inApp = 0;
+    if (inAppRows.length > 0) {
+      const { error: nErr, count } = await admin
+        .from("notifications")
+        .insert(inAppRows, { count: "exact" });
+      if (!nErr) inApp = count ?? inAppRows.length;
+    }
+
     await admin
       .from("inventory_alert_settings")
       .update({ last_notified_at: new Date().toISOString() })
       .eq("tenant_id", tenantId);
 
-    return json({ sent, failed, recipients: recipients.length });
+    return json({ sent, failed, in_app: inApp, recipients: recipients.length });
   } catch (e) {
     return json({ error: (e as Error).message }, 500);
   }

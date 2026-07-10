@@ -254,17 +254,19 @@ const InventoryPage: React.FC = () => {
         }
         throw error;
       }
-      return { newQty, itemId: adjustRow.id };
+      return { newQty, prevQty: currentQty, itemId: adjustRow.id };
     },
     onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: ['itsm-inventory'] });
       qc.invalidateQueries({ queryKey: ['itsm-inventory-stats'] });
       qc.invalidateQueries({ queryKey: ['itsm-inventory-activity'] });
       toast({ title: 'Stock adjusted', description: `${adjustMode === 'in' ? '+' : '−'}${Math.abs(adjustDelta)} ${adjustRow?.unit || ''}` });
-      // Fire low-stock notification (fire-and-forget) when the new quantity is at/below threshold
-      if (result && result.newQty <= LOW_STOCK_THRESHOLD) {
-        supabase.functions.invoke('inventory-low-stock-notify', { body: { item_id: result.itemId } })
-          .catch((err) => console.error('low-stock notify failed:', err));
+      // Only notify when the item CROSSES from above threshold to at/below threshold.
+      // Prevents repeat alerts on each subsequent stock-out while already low.
+      if (result && result.prevQty > LOW_STOCK_THRESHOLD && result.newQty <= LOW_STOCK_THRESHOLD) {
+        supabase.functions.invoke('inventory-low-stock-notify', {
+          body: { item_id: result.itemId, previous_quantity: result.prevQty, new_quantity: result.newQty },
+        }).catch((err) => console.error('low-stock notify failed:', err));
       }
       setAdjustRow(null); setAdjustDelta(0); setAdjustNote('');
     },

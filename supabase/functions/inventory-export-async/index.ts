@@ -228,6 +228,23 @@ async function runExport(
     } catch (_) {
       // best-effort
     }
+
+    // In-app notification so the user doesn't need to poll the jobs dialog.
+    try {
+      await admin.from("notifications").insert({
+        user_id: userId,
+        tenant_id: tenantId,
+        notification_type: "general",
+        module_source: "inventory",
+        title: "Inventory export ready",
+        message: `Your CSV export with ${total.toLocaleString()} rows is ready to download.`,
+        priority: "normal",
+        related_entity_id: jobId,
+        related_entity_type: "inventory_export_job",
+      });
+    } catch (_) {
+      // best-effort
+    }
   } catch (err) {
     await admin
       .from("inventory_export_jobs")
@@ -237,6 +254,28 @@ async function runExport(
         completed_at: new Date().toISOString(),
       })
       .eq("id", jobId);
+    // Notify failure in-app too.
+    try {
+      const { data: jr } = await admin
+        .from("inventory_export_jobs")
+        .select("user_id, tenant_id")
+        .eq("id", jobId)
+        .single();
+      const j = jr as { user_id: string; tenant_id: string } | null;
+      if (j) {
+        await admin.from("notifications").insert({
+          user_id: j.user_id,
+          tenant_id: j.tenant_id,
+          notification_type: "general",
+          module_source: "inventory",
+          title: "Inventory export failed",
+          message: (err as Error).message || "Export failed. Please try again.",
+          priority: "high",
+          related_entity_id: jobId,
+          related_entity_type: "inventory_export_job",
+        });
+      }
+    } catch (_) { /* ignore */ }
   }
 }
 
