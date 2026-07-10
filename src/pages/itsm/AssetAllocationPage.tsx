@@ -173,6 +173,7 @@ const AssetAllocationPage: React.FC = () => {
 
   const returnMutation = useMutation({
     mutationFn: async (input: { id: string; asset_id: string; condition: string }) => {
+      if (!canManage) throw new Error('Your role cannot return assets.');
       const { error } = await supabase.from('asset_allocations').update({
         is_active: false,
         actual_return_date: new Date().toISOString().split('T')[0],
@@ -182,8 +183,10 @@ const AssetAllocationPage: React.FC = () => {
       await supabase.from('assets').update({ status: 'available' } as any).eq('id', input.asset_id);
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['asset-allocations'] });
+      qc.invalidateQueries({ queryKey: ['asset-allocations-query'] });
       qc.invalidateQueries({ queryKey: ['assets'] });
+      qc.invalidateQueries({ queryKey: ['alloc-stats'] });
+      qc.invalidateQueries({ queryKey: ['allocation-activity'] });
       toast({ title: 'Asset Returned' });
       setReturnAlloc(null);
     },
