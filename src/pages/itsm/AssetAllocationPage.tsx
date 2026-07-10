@@ -35,18 +35,61 @@ const AssetAllocationPage: React.FC = () => {
   const { tenant } = useTenant();
   const { toast } = useToast();
   const qc = useQueryClient();
+  const { canManage, role } = useDeliveryRBAC();
   const { data: assets = [], isLoading: assetsLoading, isError: assetsError, error: assetsErrObj, refetch: refetchAssets } = useAssets();
-  const { data: allocations = [], isLoading: allocLoading, isError: allocError, error: allocErrObj, refetch: refetchAllocations } = useAssetAllocations();
   const createAllocation = useCreateAllocation();
 
   const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'employee' | 'client' | 'department' | 'project'>('all');
   const [tab, setTab] = useState<'active' | 'history'>('active');
+  const [sortKey, setSortKey] = useState<AllocSortKey>('allocation_date');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
+  const [page, setPage] = useState(0);
+  const pageSize = 25;
   const [openShare, setOpenShare] = useState(false);
   const [openNew, setOpenNew] = useState(false);
   const [returnAlloc, setReturnAlloc] = useState<null | { id: string; asset_id: string }>(null);
   const [returnCondition, setReturnCondition] = useState('good');
+  const [historyAllocId, setHistoryAllocId] = useState<string | null>(null);
   const [form, setForm] = useState<Record<string, any>>({});
+
+  // Debounce search
+  React.useEffect(() => {
+    const t = setTimeout(() => { setDebouncedSearch(search.trim().toLowerCase()); setPage(0); }, 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  // Reset page when tab/type changes
+  React.useEffect(() => { setPage(0); }, [tab, typeFilter]);
+
+  // Client-side asset filter → drives server-side .in('asset_id', ...) when search present
+  const matchedAssetIds = useMemo(() => {
+    if (!debouncedSearch) return undefined;
+    return assets
+      .filter(a => a.name.toLowerCase().includes(debouncedSearch) || a.asset_tag.toLowerCase().includes(debouncedSearch))
+      .map(a => a.id);
+  }, [assets, debouncedSearch]);
+
+  // Server-side filtered + sorted allocations
+  const {
+    data: allocResult,
+    isLoading: allocLoading,
+    isError: allocError,
+    error: allocErrObj,
+    refetch: refetchAllocations,
+  } = useAllocationsQuery({
+    status: tab === 'active' ? 'active' : 'returned',
+    allocationType: typeFilter,
+    assetIds: matchedAssetIds,
+    sortKey,
+    sortDir,
+    page,
+    pageSize,
+  });
+  const allocations = allocResult?.rows || [];
+  const totalCount = allocResult?.count || 0;
+
 
   // Fetch employees from profiles (asset_allocations.allocated_to_employee_id FKs to profiles.id)
   const { data: employees = [], isLoading: employeesLoading, isError: employeesError } = useQuery({
