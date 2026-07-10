@@ -349,8 +349,16 @@ const AssetAllocationPage: React.FC = () => {
               <Select value={form.asset_id || ''} onValueChange={v => setForm(f => ({ ...f, asset_id: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select available asset" /></SelectTrigger>
                 <SelectContent>
-                  {availableAssets.length === 0 ? (
-                    <div className="px-3 py-2 text-xs text-muted-foreground">No available assets</div>
+                  {assetsLoading ? (
+                    <div className="px-3 py-3 flex items-center gap-2 text-xs text-muted-foreground">
+                      <Loader2 className="w-3 h-3 animate-spin" /> Loading assets…
+                    </div>
+                  ) : availableAssets.length === 0 ? (
+                    <div className="px-3 py-3 flex flex-col items-center gap-1 text-center">
+                      <PackageOpen className="w-5 h-5 text-muted-foreground/60" />
+                      <p className="text-xs text-muted-foreground">No available assets</p>
+                      <p className="text-[10px] text-muted-foreground/70">Add assets or return existing ones first.</p>
+                    </div>
                   ) : availableAssets.map(a => (
                     <SelectItem key={a.id} value={a.id}>{a.name} — {a.asset_tag}</SelectItem>
                   ))}
@@ -375,7 +383,13 @@ const AssetAllocationPage: React.FC = () => {
                 <Select value={form.target_id || ''} onValueChange={v => setForm(f => ({ ...f, target_id: v }))}>
                   <SelectTrigger><SelectValue placeholder="Select employee" /></SelectTrigger>
                   <SelectContent>
-                    {(employees as any[]).map(e => (
+                    {employeesLoading ? (
+                      <div className="px-3 py-3 flex items-center gap-2 text-xs text-muted-foreground">
+                        <Loader2 className="w-3 h-3 animate-spin" /> Loading employees…
+                      </div>
+                    ) : (employees as any[]).length === 0 ? (
+                      <div className="px-3 py-3 text-xs text-muted-foreground text-center">No employees available</div>
+                    ) : (employees as any[]).map(e => (
                       <SelectItem key={e.id} value={e.id}>{e.full_name}{e.employee_code ? ` (${e.employee_code})` : ''}</SelectItem>
                     ))}
                   </SelectContent>
@@ -388,7 +402,13 @@ const AssetAllocationPage: React.FC = () => {
                 <Select value={form.target_id || ''} onValueChange={v => setForm(f => ({ ...f, target_id: v }))}>
                   <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
                   <SelectContent>
-                    {(clients as any[]).map(c => (
+                    {clientsLoading ? (
+                      <div className="px-3 py-3 flex items-center gap-2 text-xs text-muted-foreground">
+                        <Loader2 className="w-3 h-3 animate-spin" /> Loading clients…
+                      </div>
+                    ) : (clients as any[]).length === 0 ? (
+                      <div className="px-3 py-3 text-xs text-muted-foreground text-center">No clients available</div>
+                    ) : (clients as any[]).map(c => (
                       <SelectItem key={c.id} value={c.id}>{c.company_name}</SelectItem>
                     ))}
                   </SelectContent>
