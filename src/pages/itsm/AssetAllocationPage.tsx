@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
-  Boxes, UserPlus, Search, Loader2, RotateCcw, Package, AlertTriangle, CheckCircle2, Share2, Users,
+  Boxes, UserPlus, Search, Loader2, RotateCcw, Package, AlertTriangle, CheckCircle2, Share2, Users, Inbox, FilterX, PackageOpen,
 } from 'lucide-react';
 import { useAssets, useAssetAllocations, useCreateAllocation } from '@/hooks/useAssets';
 import { supabase } from '@/integrations/supabase/client';
@@ -32,8 +32,8 @@ const AssetAllocationPage: React.FC = () => {
   const { tenant } = useTenant();
   const { toast } = useToast();
   const qc = useQueryClient();
-  const { data: assets = [], isLoading: assetsLoading } = useAssets();
-  const { data: allocations = [], isLoading: allocLoading } = useAssetAllocations();
+  const { data: assets = [], isLoading: assetsLoading, isError: assetsError, error: assetsErrObj, refetch: refetchAssets } = useAssets();
+  const { data: allocations = [], isLoading: allocLoading, isError: allocError, error: allocErrObj, refetch: refetchAllocations } = useAssetAllocations();
   const createAllocation = useCreateAllocation();
 
   const [search, setSearch] = useState('');
@@ -46,24 +46,40 @@ const AssetAllocationPage: React.FC = () => {
   const [form, setForm] = useState<Record<string, any>>({});
 
   // Fetch employees (for employee-type allocation)
-  const { data: employees = [] } = useQuery({
+  const { data: employees = [], isLoading: employeesLoading, isError: employeesError } = useQuery({
     queryKey: ['hr-employees-mini', tenant?.id],
     queryFn: async () => {
-      const { data } = await supabase.from('hr_employees').select('id, full_name, employee_code').order('full_name');
+      const { data, error } = await supabase.from('hr_employees').select('id, full_name, employee_code').order('full_name');
+      if (error) throw error;
       return data || [];
     },
     enabled: !!tenant?.id,
   });
 
   // Fetch clients (for client-type allocation)
-  const { data: clients = [] } = useQuery({
+  const { data: clients = [], isLoading: clientsLoading, isError: clientsError } = useQuery({
     queryKey: ['clients-mini', tenant?.id],
     queryFn: async () => {
-      const { data } = await supabase.from('clients').select('id, company_name').order('company_name');
+      const { data, error } = await supabase.from('clients').select('id, company_name').order('company_name');
+      if (error) throw error;
       return data || [];
     },
     enabled: !!tenant?.id,
   });
+
+  // Surface fetch errors once each
+  React.useEffect(() => {
+    if (assetsError) toast({ title: 'Failed to load assets', description: (assetsErrObj as any)?.message || 'Please retry.', variant: 'destructive' });
+  }, [assetsError, assetsErrObj, toast]);
+  React.useEffect(() => {
+    if (allocError) toast({ title: 'Failed to load allocations', description: (allocErrObj as any)?.message || 'Please retry.', variant: 'destructive' });
+  }, [allocError, allocErrObj, toast]);
+  React.useEffect(() => {
+    if (employeesError) toast({ title: 'Could not load employees', description: 'Employee list is unavailable.', variant: 'destructive' });
+  }, [employeesError, toast]);
+  React.useEffect(() => {
+    if (clientsError) toast({ title: 'Could not load clients', description: 'Client list is unavailable.', variant: 'destructive' });
+  }, [clientsError, toast]);
 
   const assetById = useMemo(() => new Map(assets.map(a => [a.id, a])), [assets]);
   const empById = useMemo(() => new Map((employees as any[]).map(e => [e.id, e])), [employees]);
@@ -203,7 +219,21 @@ const AssetAllocationPage: React.FC = () => {
             <Card>
               <CardContent className="p-0">
                 {allocLoading || assetsLoading ? (
-                  <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                  <div className="flex flex-col items-center justify-center py-16 gap-2">
+                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                    <p className="text-xs text-muted-foreground">Loading allocations…</p>
+                  </div>
+                ) : (assetsError || allocError) ? (
+                  <div className="flex flex-col items-center justify-center py-16 gap-3 text-center px-6">
+                    <AlertTriangle className="w-10 h-10 text-destructive" />
+                    <div>
+                      <p className="text-sm font-medium">Failed to load allocation data</p>
+                      <p className="text-xs text-muted-foreground mt-1">Check your connection and try again.</p>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={() => { refetchAssets(); refetchAllocations(); }}>
+                      <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Retry
+                    </Button>
+                  </div>
                 ) : (
                   <Table>
                     <TableHeader>
@@ -221,7 +251,43 @@ const AssetAllocationPage: React.FC = () => {
                     </TableHeader>
                     <TableBody>
                       {filtered.length === 0 ? (
-                        <TableRow><TableCell colSpan={tab === 'history' ? 9 : 8} className="text-center py-10 text-muted-foreground text-sm">No allocations found</TableCell></TableRow>
+                        <TableRow>
+                          <TableCell colSpan={tab === 'history' ? 9 : 8} className="py-14">
+                            {(() => {
+                              const filtersActive = search.trim() !== '' || typeFilter !== 'all';
+                              if (filtersActive) {
+                                return (
+                                  <div className="flex flex-col items-center gap-2 text-center">
+                                    <FilterX className="w-10 h-10 text-muted-foreground/60" />
+                                    <p className="text-sm font-medium">No results match your filters</p>
+                                    <p className="text-xs text-muted-foreground">Try clearing the search or type filter.</p>
+                                    <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setSearch(''); setTypeFilter('all'); }}>
+                                      Clear filters
+                                    </Button>
+                                  </div>
+                                );
+                              }
+                              return (
+                                <div className="flex flex-col items-center gap-2 text-center">
+                                  <Inbox className="w-10 h-10 text-muted-foreground/60" />
+                                  <p className="text-sm font-medium">
+                                    {tab === 'active' ? 'No active allocations yet' : 'No returned allocations yet'}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground max-w-xs">
+                                    {tab === 'active'
+                                      ? 'Allocate an available asset to an employee or client to see it here.'
+                                      : 'Returned allocations will appear here once assets are checked back in.'}
+                                  </p>
+                                  {tab === 'active' && (
+                                    <Button size="sm" className="mt-2" onClick={() => setOpenNew(true)}>
+                                      <UserPlus className="w-3.5 h-3.5 mr-1.5" /> New Allocation
+                                    </Button>
+                                  )}
+                                </div>
+                              );
+                            })()}
+                          </TableCell>
+                        </TableRow>
                       ) : filtered.map(a => (
                         <TableRow key={a.id}>
                           <TableCell>
@@ -283,8 +349,16 @@ const AssetAllocationPage: React.FC = () => {
               <Select value={form.asset_id || ''} onValueChange={v => setForm(f => ({ ...f, asset_id: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select available asset" /></SelectTrigger>
                 <SelectContent>
-                  {availableAssets.length === 0 ? (
-                    <div className="px-3 py-2 text-xs text-muted-foreground">No available assets</div>
+                  {assetsLoading ? (
+                    <div className="px-3 py-3 flex items-center gap-2 text-xs text-muted-foreground">
+                      <Loader2 className="w-3 h-3 animate-spin" /> Loading assets…
+                    </div>
+                  ) : availableAssets.length === 0 ? (
+                    <div className="px-3 py-3 flex flex-col items-center gap-1 text-center">
+                      <PackageOpen className="w-5 h-5 text-muted-foreground/60" />
+                      <p className="text-xs text-muted-foreground">No available assets</p>
+                      <p className="text-[10px] text-muted-foreground/70">Add assets or return existing ones first.</p>
+                    </div>
                   ) : availableAssets.map(a => (
                     <SelectItem key={a.id} value={a.id}>{a.name} — {a.asset_tag}</SelectItem>
                   ))}
@@ -309,7 +383,13 @@ const AssetAllocationPage: React.FC = () => {
                 <Select value={form.target_id || ''} onValueChange={v => setForm(f => ({ ...f, target_id: v }))}>
                   <SelectTrigger><SelectValue placeholder="Select employee" /></SelectTrigger>
                   <SelectContent>
-                    {(employees as any[]).map(e => (
+                    {employeesLoading ? (
+                      <div className="px-3 py-3 flex items-center gap-2 text-xs text-muted-foreground">
+                        <Loader2 className="w-3 h-3 animate-spin" /> Loading employees…
+                      </div>
+                    ) : (employees as any[]).length === 0 ? (
+                      <div className="px-3 py-3 text-xs text-muted-foreground text-center">No employees available</div>
+                    ) : (employees as any[]).map(e => (
                       <SelectItem key={e.id} value={e.id}>{e.full_name}{e.employee_code ? ` (${e.employee_code})` : ''}</SelectItem>
                     ))}
                   </SelectContent>
@@ -322,7 +402,13 @@ const AssetAllocationPage: React.FC = () => {
                 <Select value={form.target_id || ''} onValueChange={v => setForm(f => ({ ...f, target_id: v }))}>
                   <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
                   <SelectContent>
-                    {(clients as any[]).map(c => (
+                    {clientsLoading ? (
+                      <div className="px-3 py-3 flex items-center gap-2 text-xs text-muted-foreground">
+                        <Loader2 className="w-3 h-3 animate-spin" /> Loading clients…
+                      </div>
+                    ) : (clients as any[]).length === 0 ? (
+                      <div className="px-3 py-3 text-xs text-muted-foreground text-center">No clients available</div>
+                    ) : (clients as any[]).map(c => (
                       <SelectItem key={c.id} value={c.id}>{c.company_name}</SelectItem>
                     ))}
                   </SelectContent>
