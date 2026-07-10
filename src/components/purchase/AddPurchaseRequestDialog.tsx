@@ -13,6 +13,8 @@ import { AlertTriangle } from 'lucide-react';
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaultDepartment?: string;
+  lockDepartment?: boolean;
 }
 
 interface FormData {
@@ -26,11 +28,11 @@ interface FormData {
   required_date: string;
 }
 
-const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange }) => {
+const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange, defaultDepartment = '', lockDepartment = false }) => {
   const { createRequest } = usePurchaseRequests();
   const { validateBudget } = useDepartmentBudgets();
   const { register, handleSubmit, reset, setValue, watch, formState: { isSubmitting } } = useForm<FormData>({
-    defaultValues: { quantity: 1, estimated_budget: 0, priority: 'medium', department: '', item_name: '', item_description: '', reason: '', required_date: '' },
+    defaultValues: { quantity: 1, estimated_budget: 0, priority: 'medium', department: defaultDepartment, item_name: '', item_description: '', reason: '', required_date: '' },
   });
 
   const dept = watch('department');
@@ -48,12 +50,12 @@ const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange }) => {
       item_description: data.item_description || null,
       quantity: data.quantity,
       estimated_budget: data.estimated_budget,
-      department: data.department || null,
+      department: (lockDepartment ? defaultDepartment : data.department) || null,
       priority: data.priority,
       reason: data.reason || null,
       required_date: data.required_date || null,
     });
-    reset();
+    reset({ quantity: 1, estimated_budget: 0, priority: 'medium', department: defaultDepartment, item_name: '', item_description: '', reason: '', required_date: '' });
     onOpenChange(false);
   };
 
@@ -81,7 +83,7 @@ const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange }) => {
             </div>
             <div>
               <Label>Department</Label>
-              <Input {...register('department')} placeholder="e.g. Engineering" />
+              <Input {...register('department')} placeholder="e.g. Engineering" readOnly={lockDepartment} className={lockDepartment ? 'bg-muted cursor-not-allowed' : ''} />
             </div>
             <div>
               <Label>Priority</Label>

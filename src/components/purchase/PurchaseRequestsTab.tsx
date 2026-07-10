@@ -27,8 +27,27 @@ const priorityColors: Record<string, string> = {
   urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
 };
 
-const PurchaseRequestsTab: React.FC = () => {
-  const { requests, isLoading, deleteRequest, bulkDeleteRequests } = usePurchaseRequests();
+interface PurchaseRequestsTabProps {
+  title?: string;
+  subtitle?: string;
+  defaultDepartment?: string;
+  lockDepartment?: boolean;
+  filterDepartment?: string;
+  headerAction?: React.ReactNode;
+}
+
+const PurchaseRequestsTab: React.FC<PurchaseRequestsTabProps> = ({
+  title = 'Purchase Requests',
+  subtitle = 'Manage procurement requests and approvals',
+  defaultDepartment,
+  lockDepartment,
+  filterDepartment,
+  headerAction,
+}) => {
+  const { requests: allRequests, isLoading, deleteRequest, bulkDeleteRequests } = usePurchaseRequests();
+  const requests = filterDepartment
+    ? allRequests.filter(r => (r.department || '').toLowerCase() === filterDepartment.toLowerCase())
+    : allRequests;
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [departmentFilter, setDepartmentFilter] = useState('all');
@@ -70,12 +89,15 @@ const PurchaseRequestsTab: React.FC = () => {
 
   return (
     <div className="space-y-5 mt-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h2 className="text-xl font-bold tracking-tight">Purchase Requests</h2>
-          <p className="text-sm text-muted-foreground mt-0.5">Manage procurement requests and approvals</p>
+          <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">{subtitle}</p>
         </div>
-        <Button onClick={() => setShowAdd(true)} className="shadow-sm rounded-xl gap-2"><Plus className="w-4 h-4" />New Request</Button>
+        <div className="flex items-center gap-2">
+          {headerAction}
+          <Button onClick={() => setShowAdd(true)} className="shadow-sm rounded-xl gap-2"><Plus className="w-4 h-4" />New Request</Button>
+        </div>
       </div>
 
       {/* KPIs */}
@@ -203,7 +225,7 @@ const PurchaseRequestsTab: React.FC = () => {
         </AlertDialogContent>
       </AlertDialog>
 
-      <AddPurchaseRequestDialog open={showAdd} onOpenChange={setShowAdd} />
+      <AddPurchaseRequestDialog open={showAdd} onOpenChange={setShowAdd} defaultDepartment={defaultDepartment} lockDepartment={lockDepartment} />
       {editPR && <EditPurchaseRequestDialog request={editPR} open={!!editPR} onOpenChange={open => { if (!open) setEditPR(null); }} />}
       {selectedPR && <PurchaseRequestDetailDialog request={selectedPR} open={!!selectedPR} onOpenChange={open => { if (!open) setSelectedPR(null); }} />}
     </div>
