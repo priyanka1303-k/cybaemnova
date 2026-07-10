@@ -28,11 +28,11 @@ interface FormData {
   required_date: string;
 }
 
-const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange }) => {
+const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange, defaultDepartment = '', lockDepartment = false }) => {
   const { createRequest } = usePurchaseRequests();
   const { validateBudget } = useDepartmentBudgets();
   const { register, handleSubmit, reset, setValue, watch, formState: { isSubmitting } } = useForm<FormData>({
-    defaultValues: { quantity: 1, estimated_budget: 0, priority: 'medium', department: '', item_name: '', item_description: '', reason: '', required_date: '' },
+    defaultValues: { quantity: 1, estimated_budget: 0, priority: 'medium', department: defaultDepartment, item_name: '', item_description: '', reason: '', required_date: '' },
   });
 
   const dept = watch('department');
