@@ -1,0 +1,404 @@
+import React, { useMemo, useState } from 'react';
+import MainLayout from '@/components/layout/MainLayout';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import {
+  Boxes, UserPlus, Search, Loader2, RotateCcw, Package, AlertTriangle, CheckCircle2, Share2, Users,
+} from 'lucide-react';
+import { useAssets, useAssetAllocations, useCreateAllocation } from '@/hooks/useAssets';
+import { supabase } from '@/integrations/supabase/client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useToast } from '@/hooks/use-toast';
+import { useTenant } from '@/contexts/TenantContext';
+import { format } from 'date-fns';
+import { Link } from 'react-router-dom';
+import CustomerPortalLinkCard from '@/components/itsm/CustomerPortalLinkCard';
+
+const typeColors: Record<string, string> = {
+  employee: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+  client: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
+  department: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
+  project: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400',
+};
+
+const AssetAllocationPage: React.FC = () => {
+  const { tenant } = useTenant();
+  const { toast } = useToast();
+  const qc = useQueryClient();
+  const { data: assets = [], isLoading: assetsLoading } = useAssets();
+  const { data: allocations = [], isLoading: allocLoading } = useAssetAllocations();
+  const createAllocation = useCreateAllocation();
+
+  const [search, setSearch] = useState('');
+  const [typeFilter, setTypeFilter] = useState('all');
+  const [tab, setTab] = useState<'active' | 'history'>('active');
+  const [openShare, setOpenShare] = useState(false);
+  const [openNew, setOpenNew] = useState(false);
+  const [returnAlloc, setReturnAlloc] = useState<null | { id: string; asset_id: string }>(null);
+  const [returnCondition, setReturnCondition] = useState('good');
+  const [form, setForm] = useState<Record<string, any>>({});
+
+  // Fetch employees (for employee-type allocation)
+  const { data: employees = [] } = useQuery({
+    queryKey: ['hr-employees-mini', tenant?.id],
+    queryFn: async () => {
+      const { data } = await supabase.from('hr_employees').select('id, full_name, employee_code').order('full_name');
+      return data || [];
+    },
+    enabled: !!tenant?.id,
+  });
+
+  // Fetch clients (for client-type allocation)
+  const { data: clients = [] } = useQuery({
+    queryKey: ['clients-mini', tenant?.id],
+    queryFn: async () => {
+      const { data } = await supabase.from('clients').select('id, company_name').order('company_name');
+      return data || [];
+    },
+    enabled: !!tenant?.id,
+  });
+
+  const assetById = useMemo(() => new Map(assets.map(a => [a.id, a])), [assets]);
+  const empById = useMemo(() => new Map((employees as any[]).map(e => [e.id, e])), [employees]);
+  const clientById = useMemo(() => new Map((clients as any[]).map(c => [c.id, c])), [clients]);
+
+  const enriched = useMemo(() => (allocations || []).map(a => {
+    const asset = assetById.get(a.asset_id);
+    const label = a.allocation_type === 'employee'
+      ? (empById.get(a.allocated_to_employee_id || '')?.full_name || '—')
+      : a.allocation_type === 'client'
+      ? (clientById.get(a.allocated_to_client_id || '')?.company_name || '—')
+      : (a.notes?.split('\n')[0] || '—');
+    const overdue = a.is_active && a.expected_return_date && new Date(a.expected_return_date) < new Date();
+    return { ...a, asset, allocatedToLabel: label, overdue };
+  }), [allocations, assetById, empById, clientById]);
+
+  const filtered = enriched.filter(a => {
+    if (tab === 'active' && !a.is_active) return false;
+    if (tab === 'history' && a.is_active) return false;
+    if (typeFilter !== 'all' && a.allocation_type !== typeFilter) return false;
+    if (search) {
+      const s = search.toLowerCase();
+      if (!(
+        a.asset?.name?.toLowerCase().includes(s) ||
+        a.asset?.asset_tag?.toLowerCase().includes(s) ||
+        a.allocatedToLabel.toLowerCase().includes(s)
+      )) return false;
+    }
+    return true;
+  });
+
+  const availableAssets = assets.filter(a => a.status === 'available');
+  const stats = {
+    active: enriched.filter(a => a.is_active).length,
+    overdue: enriched.filter(a => a.overdue).length,
+    available: availableAssets.length,
+    returnedThisMonth: enriched.filter(a => a.actual_return_date && new Date(a.actual_return_date).getMonth() === new Date().getMonth() && new Date(a.actual_return_date).getFullYear() === new Date().getFullYear()).length,
+  };
+
+  const returnMutation = useMutation({
+    mutationFn: async (input: { id: string; asset_id: string; condition: string }) => {
+      const { error } = await supabase.from('asset_allocations').update({
+        is_active: false,
+        actual_return_date: new Date().toISOString().split('T')[0],
+        condition_at_return: input.condition,
+      } as any).eq('id', input.id);
+      if (error) throw error;
+      await supabase.from('assets').update({ status: 'available' } as any).eq('id', input.asset_id);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['asset-allocations'] });
+      qc.invalidateQueries({ queryKey: ['assets'] });
+      toast({ title: 'Asset Returned' });
+      setReturnAlloc(null);
+    },
+    onError: (e: any) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
+  });
+
+  const handleCreate = () => {
+    if (!form.asset_id) { toast({ title: 'Pick an asset', variant: 'destructive' }); return; }
+    createAllocation.mutate({
+      asset_id: form.asset_id,
+      allocation_type: form.allocation_type || 'employee',
+      allocated_to_employee_id: form.allocation_type === 'employee' ? form.target_id : null,
+      allocated_to_client_id: form.allocation_type === 'client' ? form.target_id : null,
+      allocation_date: form.allocation_date || new Date().toISOString().split('T')[0],
+      expected_return_date: form.expected_return_date || null,
+      condition_at_allocation: form.condition || 'good',
+      notes: form.notes || null,
+    }, { onSuccess: () => { setOpenNew(false); setForm({}); } });
+  };
+
+  return (
+    <MainLayout>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3">
+            <Boxes className="h-6 w-6 text-primary" />
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">Asset Allocation</h1>
+              <p className="text-sm text-muted-foreground">Allocate and track assets per employee or client</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => setOpenNew(true)}>
+              <UserPlus className="h-4 w-4 mr-1.5" /> New Allocation
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setOpenShare(true)}>
+              <Share2 className="h-4 w-4 mr-1.5" /> Share Customer Portal
+            </Button>
+          </div>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            { label: 'Active Allocations', value: stats.active, icon: <Users className="w-4 h-4 text-primary" /> },
+            { label: 'Overdue Returns', value: stats.overdue, icon: <AlertTriangle className="w-4 h-4 text-destructive" /> },
+            { label: 'Available Assets', value: stats.available, icon: <Package className="w-4 h-4 text-primary" /> },
+            { label: 'Returned (This Month)', value: stats.returnedThisMonth, icon: <CheckCircle2 className="w-4 h-4 text-primary" /> },
+          ].map(s => (
+            <Card key={s.label}>
+              <CardContent className="p-3 flex items-center gap-3">
+                {s.icon}
+                <div><p className="text-xs text-muted-foreground">{s.label}</p><p className="text-lg font-bold">{s.value}</p></div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Filters + Tabs */}
+        <Tabs value={tab} onValueChange={(v) => setTab(v as any)}>
+          <div className="flex gap-2 flex-wrap items-center justify-between">
+            <TabsList>
+              <TabsTrigger value="active">Active</TabsTrigger>
+              <TabsTrigger value="history">History</TabsTrigger>
+            </TabsList>
+            <div className="flex gap-2 flex-wrap">
+              <div className="relative">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input className="pl-8 w-[220px]" placeholder="Search asset or holder..." value={search} onChange={e => setSearch(e.target.value)} />
+              </div>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="w-[140px]"><SelectValue placeholder="Type" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Types</SelectItem>
+                  <SelectItem value="employee">Employee</SelectItem>
+                  <SelectItem value="client">Client</SelectItem>
+                  <SelectItem value="department">Department</SelectItem>
+                  <SelectItem value="project">Project</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <TabsContent value={tab} className="mt-3">
+            <Card>
+              <CardContent className="p-0">
+                {allocLoading || assetsLoading ? (
+                  <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Asset</TableHead>
+                        <TableHead>Type</TableHead>
+                        <TableHead>Allocated To</TableHead>
+                        <TableHead>Allocation Date</TableHead>
+                        <TableHead>Expected Return</TableHead>
+                        {tab === 'history' && <TableHead>Returned On</TableHead>}
+                        <TableHead>Condition</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filtered.length === 0 ? (
+                        <TableRow><TableCell colSpan={tab === 'history' ? 9 : 8} className="text-center py-10 text-muted-foreground text-sm">No allocations found</TableCell></TableRow>
+                      ) : filtered.map(a => (
+                        <TableRow key={a.id}>
+                          <TableCell>
+                            {a.asset ? (
+                              <Link to={`/assets/${a.asset.id}`} className="hover:text-primary">
+                                <div className="font-medium text-sm">{a.asset.name}</div>
+                                <div className="text-xs text-muted-foreground font-mono">{a.asset.asset_tag}</div>
+                              </Link>
+                            ) : <span className="text-muted-foreground text-xs">Unknown asset</span>}
+                          </TableCell>
+                          <TableCell><Badge className={`text-[10px] ${typeColors[a.allocation_type] || ''}`}>{a.allocation_type}</Badge></TableCell>
+                          <TableCell className="text-sm">{a.allocatedToLabel}</TableCell>
+                          <TableCell className="text-xs">{format(new Date(a.allocation_date), 'dd MMM yyyy')}</TableCell>
+                          <TableCell className="text-xs">
+                            {a.expected_return_date ? (
+                              <span className={a.overdue ? 'text-destructive font-medium' : ''}>
+                                {format(new Date(a.expected_return_date), 'dd MMM yyyy')}
+                              </span>
+                            ) : '—'}
+                          </TableCell>
+                          {tab === 'history' && (
+                            <TableCell className="text-xs">{a.actual_return_date ? format(new Date(a.actual_return_date), 'dd MMM yyyy') : '—'}</TableCell>
+                          )}
+                          <TableCell className="text-xs capitalize">{a.condition_at_return || a.condition_at_allocation}</TableCell>
+                          <TableCell>
+                            {a.is_active ? (
+                              a.overdue
+                                ? <Badge variant="destructive" className="text-[10px]">Overdue</Badge>
+                                : <Badge className="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400">Active</Badge>
+                            ) : (
+                              <Badge variant="outline" className="text-[10px]">Returned</Badge>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {a.is_active && (
+                              <Button size="sm" variant="outline" onClick={() => { setReturnCondition('good'); setReturnAlloc({ id: a.id, asset_id: a.asset_id }); }}>
+                                <RotateCcw className="h-3 w-3 mr-1" /> Return
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* New Allocation Dialog */}
+      <Dialog open={openNew} onOpenChange={setOpenNew}>
+        <DialogContent className="max-w-md">
+          <DialogHeader><DialogTitle>New Asset Allocation</DialogTitle></DialogHeader>
+          <div className="grid gap-3">
+            <div>
+              <Label className="text-xs">Asset *</Label>
+              <Select value={form.asset_id || ''} onValueChange={v => setForm(f => ({ ...f, asset_id: v }))}>
+                <SelectTrigger><SelectValue placeholder="Select available asset" /></SelectTrigger>
+                <SelectContent>
+                  {availableAssets.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-muted-foreground">No available assets</div>
+                  ) : availableAssets.map(a => (
+                    <SelectItem key={a.id} value={a.id}>{a.name} — {a.asset_tag}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs">Allocation Type</Label>
+              <Select value={form.allocation_type || 'employee'} onValueChange={v => setForm(f => ({ ...f, allocation_type: v, target_id: null }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="employee">Employee</SelectItem>
+                  <SelectItem value="client">Client</SelectItem>
+                  <SelectItem value="department">Department</SelectItem>
+                  <SelectItem value="project">Project</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {(form.allocation_type === 'employee' || !form.allocation_type) && (
+              <div>
+                <Label className="text-xs">Employee</Label>
+                <Select value={form.target_id || ''} onValueChange={v => setForm(f => ({ ...f, target_id: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Select employee" /></SelectTrigger>
+                  <SelectContent>
+                    {(employees as any[]).map(e => (
+                      <SelectItem key={e.id} value={e.id}>{e.full_name}{e.employee_code ? ` (${e.employee_code})` : ''}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            {form.allocation_type === 'client' && (
+              <div>
+                <Label className="text-xs">Client</Label>
+                <Select value={form.target_id || ''} onValueChange={v => setForm(f => ({ ...f, target_id: v }))}>
+                  <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
+                  <SelectContent>
+                    {(clients as any[]).map(c => (
+                      <SelectItem key={c.id} value={c.id}>{c.company_name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label className="text-xs">Allocation Date</Label>
+                <Input type="date" value={form.allocation_date || new Date().toISOString().split('T')[0]} onChange={e => setForm(f => ({ ...f, allocation_date: e.target.value }))} />
+              </div>
+              <div>
+                <Label className="text-xs">Expected Return</Label>
+                <Input type="date" value={form.expected_return_date || ''} onChange={e => setForm(f => ({ ...f, expected_return_date: e.target.value }))} />
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs">Condition at Allocation</Label>
+              <Select value={form.condition || 'good'} onValueChange={v => setForm(f => ({ ...f, condition: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="new">New</SelectItem>
+                  <SelectItem value="good">Good</SelectItem>
+                  <SelectItem value="fair">Fair</SelectItem>
+                  <SelectItem value="poor">Poor</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs">Notes</Label>
+              <Input value={form.notes || ''} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="Optional notes..." />
+            </div>
+            <Button onClick={handleCreate} disabled={createAllocation.isPending || !form.asset_id}>
+              {createAllocation.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <UserPlus className="w-4 h-4 mr-1" />} Allocate Asset
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Return Dialog */}
+      <Dialog open={!!returnAlloc} onOpenChange={(o) => !o && setReturnAlloc(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle>Return Asset</DialogTitle></DialogHeader>
+          <div className="grid gap-3">
+            <div>
+              <Label className="text-xs">Condition at Return</Label>
+              <Select value={returnCondition} onValueChange={setReturnCondition}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="new">New</SelectItem>
+                  <SelectItem value="good">Good</SelectItem>
+                  <SelectItem value="fair">Fair</SelectItem>
+                  <SelectItem value="poor">Poor</SelectItem>
+                  <SelectItem value="damaged">Damaged</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <Button
+              onClick={() => returnAlloc && returnMutation.mutate({ id: returnAlloc.id, asset_id: returnAlloc.asset_id, condition: returnCondition })}
+              disabled={returnMutation.isPending}
+            >
+              {returnMutation.isPending ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <RotateCcw className="w-4 h-4 mr-1" />} Confirm Return
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Share Portal */}
+      <Dialog open={openShare} onOpenChange={setOpenShare}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader><DialogTitle>Share Customer Portal</DialogTitle></DialogHeader>
+          <CustomerPortalLinkCard />
+        </DialogContent>
+      </Dialog>
+    </MainLayout>
+  );
+};
+
+export default AssetAllocationPage;
