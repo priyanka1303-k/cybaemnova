@@ -13,12 +13,15 @@ import {
   Warehouse, Plus, Search, Loader2, RotateCcw, AlertTriangle, Inbox, FilterX,
   ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight, Pencil, Trash2,
   PackageMinus, PackagePlus, ShieldAlert, Package, TrendingDown, DollarSign, Boxes,
-  History, Clock, LogIn, LogOut, Edit3, X, Download,
+  History, Clock, LogIn, LogOut, Edit3, X, Download, Bell, CloudDownload,
 } from 'lucide-react';
+import InventoryAlertSettingsDialog from '@/components/itsm/InventoryAlertSettingsDialog';
+import InventoryExportJobsDialog from '@/components/itsm/InventoryExportJobsDialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { useTenant } from '@/contexts/TenantContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useDeliveryRBAC } from '@/hooks/useDeliveryRBAC';
 import { format, formatDistanceToNow } from 'date-fns';
 
@@ -94,6 +97,7 @@ const emptyForm = {
 
 const InventoryPage: React.FC = () => {
   const { tenant } = useTenant();
+  const { user } = useAuth();
   const { toast } = useToast();
   const qc = useQueryClient();
   const { canManage, role } = useDeliveryRBAC();
@@ -119,6 +123,9 @@ const InventoryPage: React.FC = () => {
 
   const [deleteRow, setDeleteRow] = useState<InvRow | null>(null);
   const [historyRow, setHistoryRow] = useState<InvRow | null>(null);
+  const [alertSettingsOpen, setAlertSettingsOpen] = useState(false);
+  const [asyncExportOpen, setAsyncExportOpen] = useState(false);
+
 
   React.useEffect(() => {
     const t = setTimeout(() => { setDebouncedSearch(search.trim().toLowerCase()); setPage(0); }, 300);
@@ -247,12 +254,18 @@ const InventoryPage: React.FC = () => {
         }
         throw error;
       }
+      return { newQty, itemId: adjustRow.id };
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: ['itsm-inventory'] });
       qc.invalidateQueries({ queryKey: ['itsm-inventory-stats'] });
       qc.invalidateQueries({ queryKey: ['itsm-inventory-activity'] });
       toast({ title: 'Stock adjusted', description: `${adjustMode === 'in' ? '+' : '−'}${Math.abs(adjustDelta)} ${adjustRow?.unit || ''}` });
+      // Fire low-stock notification (fire-and-forget) when the new quantity is at/below threshold
+      if (result && result.newQty <= LOW_STOCK_THRESHOLD) {
+        supabase.functions.invoke('inventory-low-stock-notify', { body: { item_id: result.itemId } })
+          .catch((err) => console.error('low-stock notify failed:', err));
+      }
       setAdjustRow(null); setAdjustDelta(0); setAdjustNote('');
     },
     onError: (e: any) => toast({ title: 'Adjustment blocked', description: e?.message || 'Please try again.', variant: 'destructive' }),
@@ -371,9 +384,15 @@ const InventoryPage: React.FC = () => {
             {!canManage && (
               <Badge variant="outline" className="gap-1"><ShieldAlert className="h-3 w-3" /> Read-only ({role || 'user'})</Badge>
             )}
+            <Button variant="outline" onClick={() => setAlertSettingsOpen(true)} className="gap-2" aria-label="Alert settings">
+              <Bell className="h-4 w-4" /> Alerts
+            </Button>
             <Button variant="outline" onClick={exportCsv} disabled={exporting} className="gap-2" aria-label="Export CSV">
               {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
               Export CSV
+            </Button>
+            <Button variant="outline" onClick={() => setAsyncExportOpen(true)} className="gap-2" aria-label="Background export">
+              <CloudDownload className="h-4 w-4" /> Async Export
             </Button>
             <Button onClick={openCreate} disabled={!canManage} className="gap-2" aria-label="Add inventory item">
               <Plus className="h-4 w-4" /> Add Item
@@ -687,6 +706,15 @@ const InventoryPage: React.FC = () => {
 
       {/* History Timeline */}
       <InventoryHistoryDialog row={historyRow} onClose={() => setHistoryRow(null)} />
+
+      {/* Alert settings & async export */}
+      <InventoryAlertSettingsDialog open={alertSettingsOpen} onClose={() => setAlertSettingsOpen(false)} canManage={canManage} />
+      <InventoryExportJobsDialog
+        open={asyncExportOpen}
+        onClose={() => setAsyncExportOpen(false)}
+        currentFilters={{ search: debouncedSearch, category: categoryFilter, status: statusFilter, lowOnly, lowThreshold: LOW_STOCK_THRESHOLD, sortKey, sortDir }}
+        userEmail={user?.email || ''}
+      />
     </MainLayout>
   );
 };

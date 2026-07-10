@@ -1,13 +1,14 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
-import { Warehouse, TrendingDown, DollarSign, Loader2, AlertTriangle, ArrowRight, Boxes } from 'lucide-react';
+import { Warehouse, TrendingDown, DollarSign, Loader2, AlertTriangle, ArrowRight, Boxes, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { format, subDays, startOfDay } from 'date-fns';
+import InventoryLowStockDrilldownDialog from './InventoryLowStockDrilldownDialog';
 
 export const LOW_STOCK_THRESHOLD = 5;
 const DAYS = 30;
@@ -25,6 +26,7 @@ const money = (n: number) => new Intl.NumberFormat(undefined, { style: 'currency
 
 const InventoryTrendsWidget: React.FC = () => {
   const { tenant } = useTenant();
+  const [drilldownOpen, setDrilldownOpen] = useState(false);
 
   const snapshot = useQuery({
     queryKey: ['inv-widget-snapshot', tenant?.id],
@@ -104,9 +106,14 @@ const InventoryTrendsWidget: React.FC = () => {
             <p className="text-[11px] text-muted-foreground">Value & low-stock over last {DAYS} days</p>
           </div>
         </div>
-        <Button asChild size="sm" variant="ghost" className="gap-1 text-xs">
-          <Link to="/itsm/assets/inventory">View <ArrowRight className="h-3 w-3" /></Link>
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button size="sm" variant="ghost" onClick={() => setDrilldownOpen(true)} className="gap-1 text-xs" title="Drill down into low-stock items">
+            <Search className="h-3 w-3" /> Drilldown
+          </Button>
+          <Button asChild size="sm" variant="ghost" className="gap-1 text-xs">
+            <Link to="/itsm/assets/inventory">View <ArrowRight className="h-3 w-3" /></Link>
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -123,12 +130,14 @@ const InventoryTrendsWidget: React.FC = () => {
           <div className="grid grid-cols-3 gap-2 mb-4">
             <MiniStat icon={<DollarSign className="h-3.5 w-3.5 text-primary" />} label="Total Value" value={money(stats.totalValue)} />
             <MiniStat icon={<Boxes className="h-3.5 w-3.5 text-blue-500" />} label="Items" value={stats.total} />
-            <MiniStat
-              icon={<TrendingDown className="h-3.5 w-3.5 text-amber-500" />}
-              label={`Low Stock`}
-              value={stats.low}
-              tone={stats.low > 0 ? 'warn' : undefined}
-            />
+            <button type="button" onClick={() => setDrilldownOpen(true)} className="text-left rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Open low-stock drilldown">
+              <MiniStat
+                icon={<TrendingDown className="h-3.5 w-3.5 text-amber-500" />}
+                label={`Low Stock`}
+                value={stats.low}
+                tone={stats.low > 0 ? 'warn' : undefined}
+              />
+            </button>
           </div>
 
           {/* Stacked bar sparkline: stock in (emerald) / stock out (amber) per day */}
@@ -159,6 +168,7 @@ const InventoryTrendsWidget: React.FC = () => {
           </div>
         </>
       )}
+      <InventoryLowStockDrilldownDialog open={drilldownOpen} onClose={() => setDrilldownOpen(false)} />
     </Card>
   );
 };
