@@ -608,7 +608,115 @@ const InventoryPage: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* History Timeline */}
+      <InventoryHistoryDialog row={historyRow} onClose={() => setHistoryRow(null)} />
     </MainLayout>
+  );
+};
+
+const ACTION_META: Record<string, { icon: any; color: string; label: string }> = {
+  created:        { icon: Plus,        color: 'text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30', label: 'Created' },
+  stock_in:       { icon: LogIn,       color: 'text-blue-600 bg-blue-100 dark:bg-blue-900/30',           label: 'Stock In' },
+  stock_out:      { icon: LogOut,      color: 'text-amber-600 bg-amber-100 dark:bg-amber-900/30',        label: 'Stock Out' },
+  updated:        { icon: Edit3,       color: 'text-slate-600 bg-slate-100 dark:bg-slate-800',           label: 'Updated' },
+  status_changed: { icon: RotateCcw,   color: 'text-purple-600 bg-purple-100 dark:bg-purple-900/30',    label: 'Status Changed' },
+  deleted:        { icon: X,           color: 'text-red-600 bg-red-100 dark:bg-red-900/30',              label: 'Deleted' },
+};
+
+const InventoryHistoryDialog: React.FC<{ row: InvRow | null; onClose: () => void }> = ({ row, onClose }) => {
+  const { toast } = useToast();
+  const q = useQuery({
+    queryKey: ['itsm-inventory-activity', row?.id],
+    queryFn: async () => {
+      if (!row) return [];
+      const { data, error } = await supabase
+        .from('procurement_inventory_activity')
+        .select('id, action, quantity_before, quantity_after, delta, performed_by, notes, metadata, created_at')
+        .eq('inventory_id', row.id)
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      const performerIds = Array.from(new Set((data || []).map((r: any) => r.performed_by).filter(Boolean)));
+      let perfMap = new Map<string, string>();
+      if (performerIds.length) {
+        const { data: profs } = await supabase.from('profiles').select('id, full_name, email').in('id', performerIds);
+        perfMap = new Map((profs || []).map((p: any) => [p.id, p.full_name || p.email || 'Unknown']));
+      }
+      return (data || []).map((e: any) => ({ ...e, performer: e.performed_by ? (perfMap.get(e.performed_by) || 'Unknown') : 'System' }));
+    },
+    enabled: !!row,
+  });
+
+  React.useEffect(() => {
+    if (q.isError) toast({ title: 'Failed to load history', description: (q.error as any)?.message, variant: 'destructive' });
+  }, [q.isError, q.error, toast]);
+
+  return (
+    <Dialog open={!!row} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg max-h-[80vh] overflow-hidden flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <History className="h-4 w-4" /> Activity — {row?.item_name}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="flex-1 overflow-y-auto -mx-2 px-2">
+          {q.isLoading ? (
+            <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              <span className="text-xs">Loading history…</span>
+            </div>
+          ) : q.isError ? (
+            <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
+              <AlertTriangle className="h-6 w-6 text-destructive" />
+              <span className="text-xs">Could not load history.</span>
+              <Button size="sm" variant="outline" onClick={() => q.refetch()} className="gap-2">
+                <RotateCcw className="h-3.5 w-3.5" /> Retry
+              </Button>
+            </div>
+          ) : (q.data || []).length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
+              <Inbox className="h-6 w-6 opacity-50" />
+              <span className="text-xs">No activity yet.</span>
+            </div>
+          ) : (
+            <ol className="relative border-l border-border ml-3 py-2 space-y-4">
+              {(q.data || []).map((e: any) => {
+                const meta = ACTION_META[e.action] || ACTION_META.updated;
+                const Icon = meta.icon;
+                return (
+                  <li key={e.id} className="ml-4">
+                    <span className={`absolute -left-3 flex h-6 w-6 items-center justify-center rounded-full ring-4 ring-background ${meta.color}`}>
+                      <Icon className="h-3 w-3" />
+                    </span>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-medium">{meta.label}</span>
+                      {e.delta != null && Number(e.delta) !== 0 && (
+                        <Badge variant="outline" className={Number(e.delta) > 0 ? 'text-emerald-600 border-emerald-300' : 'text-amber-600 border-amber-300'}>
+                          {Number(e.delta) > 0 ? '+' : ''}{Number(e.delta)} {row?.unit}
+                        </Badge>
+                      )}
+                      {e.quantity_before != null && e.quantity_after != null && (
+                        <span className="text-xs text-muted-foreground">{Number(e.quantity_before)} → {Number(e.quantity_after)}</span>
+                      )}
+                    </div>
+                    {e.notes && <p className="text-xs text-muted-foreground mt-1">{e.notes}</p>}
+                    <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      <span title={format(new Date(e.created_at), 'PPpp')}>
+                        {formatDistanceToNow(new Date(e.created_at), { addSuffix: true })}
+                      </span>
+                      <span>·</span>
+                      <span>by {e.performer}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 
