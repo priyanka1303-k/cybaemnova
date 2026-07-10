@@ -288,10 +288,12 @@ Deno.serve(async (req) => {
     }
     const envBaseUrl = normalizeUrl(Deno.env.get('APP_BASE_URL'));
     const extraBaseUrlSafe = normalizeUrl(extraBaseUrl);
+    // Priority: verified tenant support domain > tenant configured domain (already folded into tenantDomain)
+    // > non-preview env/extra/origin > non-preview referer. Preview origins are used only as last resort.
     const APP_BASE_URL = (
       tenantDomain
-      || (!isPreviewOrigin(envBaseUrl) ? envBaseUrl : '')
-      || (!isPreviewOrigin(extraBaseUrlSafe) ? extraBaseUrlSafe : '')
+      || (envBaseUrl && !isPreviewOrigin(envBaseUrl) ? envBaseUrl : '')
+      || (extraBaseUrlSafe && !isPreviewOrigin(extraBaseUrlSafe) ? extraBaseUrlSafe : '')
       || usableNonPreview(reqOrigin)
       || usableNonPreview(refererOrigin)
       || envBaseUrl
