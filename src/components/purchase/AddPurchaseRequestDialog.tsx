@@ -83,7 +83,7 @@ const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange, default
             </div>
             <div>
               <Label>Department</Label>
-              <Input {...register('department')} placeholder="e.g. Engineering" />
+              <Input {...register('department')} placeholder="e.g. Engineering" readOnly={lockDepartment} className={lockDepartment ? 'bg-muted cursor-not-allowed' : ''} />
             </div>
             <div>
               <Label>Priority</Label>
