@@ -20,6 +20,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import CustomerPortalLinkCard from '@/components/itsm/CustomerPortalLinkCard';
+import { filterActiveUsers } from '@/lib/itsm/filterDeletedUsers';
 
 const typeColors: Record<string, string> = {
   employee: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
@@ -45,13 +46,18 @@ const AssetAllocationPage: React.FC = () => {
   const [returnCondition, setReturnCondition] = useState('good');
   const [form, setForm] = useState<Record<string, any>>({});
 
-  // Fetch employees (for employee-type allocation)
+  // Fetch employees from profiles (asset_allocations.allocated_to_employee_id FKs to profiles.id)
   const { data: employees = [], isLoading: employeesLoading, isError: employeesError } = useQuery({
-    queryKey: ['hr-employees-mini', tenant?.id],
+    queryKey: ['alloc-employees-profiles', tenant?.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('hr_employees').select('id, full_name, employee_code').order('full_name');
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .eq('is_active', true)
+        .is('deleted_at', null)
+        .order('full_name');
       if (error) throw error;
-      return data || [];
+      return filterActiveUsers(data || []);
     },
     enabled: !!tenant?.id,
   });
@@ -390,7 +396,7 @@ const AssetAllocationPage: React.FC = () => {
                     ) : (employees as any[]).length === 0 ? (
                       <div className="px-3 py-3 text-xs text-muted-foreground text-center">No employees available</div>
                     ) : (employees as any[]).map(e => (
-                      <SelectItem key={e.id} value={e.id}>{e.full_name}{e.employee_code ? ` (${e.employee_code})` : ''}</SelectItem>
+                      <SelectItem key={e.id} value={e.id}>{e.full_name}{e.email ? ` — ${e.email}` : ''}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
