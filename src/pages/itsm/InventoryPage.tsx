@@ -105,6 +105,8 @@ const InventoryPage: React.FC = () => {
   const [sortKey, setSortKey] = useState<SortKey>('updated_at');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(0);
+  const [lowOnly, setLowOnly] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const [openForm, setOpenForm] = useState(false);
   const [editing, setEditing] = useState<InvRow | null>(null);
