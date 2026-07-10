@@ -45,13 +45,18 @@ const AssetAllocationPage: React.FC = () => {
   const [returnCondition, setReturnCondition] = useState('good');
   const [form, setForm] = useState<Record<string, any>>({});
 
-  // Fetch employees (for employee-type allocation)
+  // Fetch employees from profiles (asset_allocations.allocated_to_employee_id FKs to profiles.id)
   const { data: employees = [], isLoading: employeesLoading, isError: employeesError } = useQuery({
-    queryKey: ['hr-employees-mini', tenant?.id],
+    queryKey: ['alloc-employees-profiles', tenant?.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('hr_employees').select('id, full_name, employee_code').order('full_name');
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name, email')
+        .eq('is_active', true)
+        .is('deleted_at', null)
+        .order('full_name');
       if (error) throw error;
-      return data || [];
+      return filterActiveUsers(data || []);
     },
     enabled: !!tenant?.id,
   });
