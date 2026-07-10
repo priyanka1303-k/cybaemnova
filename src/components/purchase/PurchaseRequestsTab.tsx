@@ -89,12 +89,15 @@ const PurchaseRequestsTab: React.FC<PurchaseRequestsTabProps> = ({
 
   return (
     <div className="space-y-5 mt-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <div>
-          <h2 className="text-xl font-bold tracking-tight">Purchase Requests</h2>
-          <p className="text-sm text-muted-foreground mt-0.5">Manage procurement requests and approvals</p>
+          <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">{subtitle}</p>
         </div>
-        <Button onClick={() => setShowAdd(true)} className="shadow-sm rounded-xl gap-2"><Plus className="w-4 h-4" />New Request</Button>
+        <div className="flex items-center gap-2">
+          {headerAction}
+          <Button onClick={() => setShowAdd(true)} className="shadow-sm rounded-xl gap-2"><Plus className="w-4 h-4" />New Request</Button>
+        </div>
       </div>
 
       {/* KPIs */}
