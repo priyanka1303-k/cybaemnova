@@ -367,6 +367,14 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Public: return canonical hosted domain for this tenant so browsers can
+    // redirect away from Lovable preview origins to the tenant's support domain.
+    if (action === 'resolve_domain') {
+      const canonical = await resolvePortalBaseUrl(req, supabase, tenant.id);
+      const safe = canonical && !isPreviewOrigin(canonical) ? canonical : '';
+      return json({ slug: tenant.slug, domain: safe });
+    }
+
     // Public: search existing companies for "join existing" flow
     if (action === 'companies_search') {
       const term = (payload?.search || '').toString().trim().toLowerCase();
