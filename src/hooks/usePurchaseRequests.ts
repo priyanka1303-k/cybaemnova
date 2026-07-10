@@ -256,23 +256,54 @@ export const usePurchaseRequests = () => {
         performed_by: user!.id,
         comments: `Purchase request submitted for ${pr.item_name}`,
       }] as any);
+
+      return { id: pr.id, tenantId, assignTo, requestNumber: pr.request_number, itemName: pr.item_name };
     },
-    onSuccess: () => {
+    onSuccess: (ctx) => {
       qc.invalidateQueries({ queryKey: ['purchase_requests'] });
       qc.invalidateQueries({ queryKey: ['purchase_activities'] });
+      qc.invalidateQueries({ queryKey: ['notifications'] });
       toast({ title: 'Purchase request created', description: '5 workflow tasks have been auto-generated.' });
       notifyByRoles({
         roles: ['admin', 'tenant_admin', 'purchase_manager'],
         additionalUserIds: [user?.id],
         eventType: 'purchase_request_created',
         title: 'New Purchase Request',
-        message: 'A new purchase request has been submitted for approval.',
+        message: `PR-${ctx?.requestNumber} for "${ctx?.itemName}" has been submitted.`,
         module: 'purchase',
+        entityId: ctx?.id,
+        entityType: 'purchase_request',
+        tenantId: ctx?.tenantId || undefined,
+      });
+      // In-app notifications for Purchase team + assignee
+      insertPurchaseInAppNotifications({
+        roles: ['admin', 'tenant_admin', 'purchase_manager', 'purchase_executive'],
+        additionalUserIds: [ctx?.assignTo],
+        tenantId: ctx?.tenantId || null,
+        title: 'New Purchase Request',
+        message: `PR-${ctx?.requestNumber} — ${ctx?.itemName} needs review.`,
+        notificationType: 'general',
+        priority: 'medium',
+        entityId: ctx?.id,
         entityType: 'purchase_request',
       });
+      if (ctx?.assignTo) {
+        insertPurchaseInAppNotifications({
+          roles: [],
+          additionalUserIds: [ctx.assignTo],
+          tenantId: ctx.tenantId || null,
+          title: 'Purchase Request Assigned',
+          message: `PR-${ctx.requestNumber} — ${ctx.itemName} has been assigned to you.`,
+          notificationType: 'task_assigned',
+          priority: 'high',
+          entityId: ctx.id,
+          entityType: 'purchase_request',
+        });
+      }
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
   });
+
 
   // Approval action mutation
   const approvalAction = useMutation({
