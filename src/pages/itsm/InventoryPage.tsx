@@ -252,12 +252,18 @@ const InventoryPage: React.FC = () => {
         }
         throw error;
       }
+      return { newQty, itemId: adjustRow.id };
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: ['itsm-inventory'] });
       qc.invalidateQueries({ queryKey: ['itsm-inventory-stats'] });
       qc.invalidateQueries({ queryKey: ['itsm-inventory-activity'] });
       toast({ title: 'Stock adjusted', description: `${adjustMode === 'in' ? '+' : '−'}${Math.abs(adjustDelta)} ${adjustRow?.unit || ''}` });
+      // Fire low-stock notification (fire-and-forget) when the new quantity is at/below threshold
+      if (result && result.newQty <= LOW_STOCK_THRESHOLD) {
+        supabase.functions.invoke('inventory-low-stock-notify', { body: { item_id: result.itemId } })
+          .catch((err) => console.error('low-stock notify failed:', err));
+      }
       setAdjustRow(null); setAdjustDelta(0); setAdjustNote('');
     },
     onError: (e: any) => toast({ title: 'Adjustment blocked', description: e?.message || 'Please try again.', variant: 'destructive' }),
