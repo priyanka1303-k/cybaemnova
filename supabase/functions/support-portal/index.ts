@@ -57,11 +57,9 @@ async function authSession(supabase: any, sessionToken: string | undefined, tena
 }
 
 const isPreviewOrigin = (o: string) => /lovableproject\.com|lovable\.app/i.test(o);
-async function resolvePortalBaseUrl(req: Request, tenantId?: string | null): Promise<string> {
-  // 1. Explicit env override wins (e.g. production custom domain configured for the whole app)
+async function resolvePortalBaseUrl(req: Request, supabase: any, tenantId?: string | null): Promise<string> {
   const envUrl = Deno.env.get('APP_BASE_URL');
   if (envUrl) return envUrl.replace(/\/$/, '');
-  // 2. Prefer a verified custom domain configured for this tenant
   if (tenantId) {
     try {
       const { data: dom } = await supabase
@@ -73,9 +71,8 @@ async function resolvePortalBaseUrl(req: Request, tenantId?: string | null): Pro
         .limit(1)
         .maybeSingle();
       if (dom?.domain) return `https://${dom.domain}`;
-    } catch { /* ignore, fall through */ }
+    } catch { /* ignore */ }
   }
-  // 3. Caller origin — but only if it is NOT a Lovable preview
   const origin = req.headers.get('origin');
   if (origin && /^https?:\/\//i.test(origin) && !isPreviewOrigin(origin)) return origin.replace(/\/$/, '');
   const referer = req.headers.get('referer');
@@ -85,9 +82,9 @@ async function resolvePortalBaseUrl(req: Request, tenantId?: string | null): Pro
       if (!isPreviewOrigin(rOrigin)) return rOrigin;
     } catch { /* ignore */ }
   }
-  // 4. Last resort: preview URL (used only when no verified domain and no non-preview caller)
   return 'https://7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app';
 }
+
 
 
 Deno.serve(async (req) => {
