@@ -27,10 +27,13 @@ const FounderLayout: React.FC<FounderLayoutProps> = ({ children }) => {
   // Block deactivated users
   if (!isActive) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center p-8">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <div className="text-center p-8 bg-card rounded-2xl border border-border shadow-lg max-w-md">
           <h1 className="text-2xl font-bold text-destructive mb-2">Account Deactivated</h1>
-          <p className="text-muted-foreground">Your account has been deactivated. Please contact your administrator.</p>
+          <p className="text-muted-foreground mb-6">Your account has been deactivated. Please contact your administrator.</p>
+          <Button variant="outline" onClick={() => signOut()}>
+            Log Out
+          </Button>
         </div>
       </div>
     );
