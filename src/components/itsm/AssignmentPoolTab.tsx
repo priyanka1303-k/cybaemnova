@@ -42,7 +42,8 @@ const AssignmentPoolTab: React.FC = () => {
     queryFn: async () => {
       const { data, error } = await supabase.from('profiles').select('id,full_name,email').limit(500);
       if (error) throw error;
-      return data || [];
+      const { filterActiveUsers } = await import('@/lib/itsm/filterDeletedUsers');
+      return filterActiveUsers(data);
     },
   });
 
