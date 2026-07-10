@@ -132,20 +132,27 @@ const InventoryPage: React.FC = () => {
     else { setSortKey(k); setSortDir('asc'); }
   };
 
+  const buildFilteredQuery = (opts?: { forExport?: boolean }) => {
+    let q = supabase
+      .from('procurement_inventory')
+      .select(
+        'id, tenant_id, item_name, item_description, category, sku, quantity, unit, unit_cost, total_value, location, status, notes, updated_at, created_at',
+        opts?.forExport ? {} : { count: 'exact' }
+      );
+    if (categoryFilter !== 'all') q = q.eq('category', categoryFilter);
+    if (statusFilter !== 'all') q = q.eq('status', statusFilter);
+    if (lowOnly) q = q.lte('quantity', LOW_STOCK_THRESHOLD);
+    if (debouncedSearch) q = q.or(`item_name.ilike.%${debouncedSearch}%,sku.ilike.%${debouncedSearch}%,location.ilike.%${debouncedSearch}%`);
+    q = q.order(sortKey, { ascending: sortDir === 'asc' });
+    return q;
+  };
+
   const listQuery = useQuery({
-    queryKey: ['itsm-inventory', tenant?.id, debouncedSearch, categoryFilter, statusFilter, sortKey, sortDir, page],
+    queryKey: ['itsm-inventory', tenant?.id, debouncedSearch, categoryFilter, statusFilter, lowOnly, sortKey, sortDir, page],
     queryFn: async () => {
-      let q = supabase
-        .from('procurement_inventory')
-        .select('id, tenant_id, item_name, item_description, category, sku, quantity, unit, unit_cost, total_value, location, status, notes, updated_at, created_at', { count: 'exact' });
-      if (categoryFilter !== 'all') q = q.eq('category', categoryFilter);
-      if (statusFilter !== 'all') q = q.eq('status', statusFilter);
-      if (debouncedSearch) q = q.or(`item_name.ilike.%${debouncedSearch}%,sku.ilike.%${debouncedSearch}%,location.ilike.%${debouncedSearch}%`);
-      q = q.order(sortKey, { ascending: sortDir === 'asc' });
       const from = page * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
-      q = q.range(from, to);
-      const { data, error, count } = await q;
+      const { data, error, count } = await buildFilteredQuery().range(from, to);
       if (error) throw error;
       return { rows: (data || []) as InvRow[], count: count || 0 };
     },
