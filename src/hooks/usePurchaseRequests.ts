@@ -5,6 +5,62 @@ import { useToast } from '@/hooks/use-toast';
 import { useRealtimeSync } from '@/hooks/useRealtimeSync';
 import { notifyByRoles } from '@/lib/moduleNotifications';
 
+/**
+ * Insert in-app notifications into the shared `notifications` table for every
+ * user in the target roles + any explicit additional user IDs. Best-effort — never throws.
+ */
+async function insertPurchaseInAppNotifications(params: {
+  roles: string[];
+  additionalUserIds?: (string | null | undefined)[];
+  tenantId: string | null;
+  title: string;
+  message: string;
+  notificationType?: string;
+  priority?: 'low' | 'medium' | 'high';
+  entityId?: string;
+  entityType?: string;
+}) {
+  try {
+    if (!params.tenantId) return;
+    const userIds = new Set<string>();
+    (params.additionalUserIds || []).forEach(id => { if (id) userIds.add(id); });
+
+    if (params.roles.length > 0) {
+      const { data: roleUsers } = await supabase
+        .from('user_roles')
+        .select('user_id')
+        .in('role', params.roles as any);
+      (roleUsers || []).forEach(r => userIds.add(r.user_id));
+    }
+    if (userIds.size === 0) return;
+
+    // Only notify users that actually belong to this tenant
+    const { data: profs } = await supabase
+      .from('profiles')
+      .select('id')
+      .in('id', [...userIds])
+      .eq('tenant_id', params.tenantId);
+    const tenantUserIds = (profs || []).map(p => p.id);
+    if (tenantUserIds.length === 0) return;
+
+    const rows = tenantUserIds.map(uid => ({
+      user_id: uid,
+      tenant_id: params.tenantId!,
+      notification_type: (params.notificationType || 'general') as any,
+      title: params.title,
+      message: params.message,
+      module_source: 'purchase',
+      related_entity_type: params.entityType || 'purchase_request',
+      related_entity_id: params.entityId || null,
+      priority: params.priority || 'medium',
+    }));
+    await supabase.from('notifications').insert(rows as any);
+  } catch (err) {
+    console.warn('[purchase] in-app notification insert failed:', err);
+  }
+}
+
+
 export interface PurchaseRequest {
   id: string;
   tenant_id: string;
