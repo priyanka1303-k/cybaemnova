@@ -446,7 +446,7 @@ const InventoryPage: React.FC = () => {
               </SelectContent>
             </Select>
             {filtersActive && (
-              <Button variant="ghost" onClick={() => { setSearch(''); setCategoryFilter('all'); setStatusFilter('all'); }} className="gap-2">
+              <Button variant="ghost" onClick={() => { setSearch(''); setCategoryFilter('all'); setStatusFilter('all'); setLowOnly(false); }} className="gap-2">
                 <FilterX className="h-4 w-4" /> Clear
               </Button>
             )}
