@@ -225,7 +225,7 @@ const PurchaseRequestsTab: React.FC<PurchaseRequestsTabProps> = ({
         </AlertDialogContent>
       </AlertDialog>
 
-      <AddPurchaseRequestDialog open={showAdd} onOpenChange={setShowAdd} />
+      <AddPurchaseRequestDialog open={showAdd} onOpenChange={setShowAdd} defaultDepartment={defaultDepartment} lockDepartment={lockDepartment} />
       {editPR && <EditPurchaseRequestDialog request={editPR} open={!!editPR} onOpenChange={open => { if (!open) setEditPR(null); }} />}
       {selectedPR && <PurchaseRequestDetailDialog request={selectedPR} open={!!selectedPR} onOpenChange={open => { if (!open) setSelectedPR(null); }} />}
     </div>
