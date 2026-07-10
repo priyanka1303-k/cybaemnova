@@ -367,11 +367,15 @@ const InventoryPage: React.FC = () => {
               <p className="text-sm text-muted-foreground">Stock levels, consumables and spare parts</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {!canManage && (
               <Badge variant="outline" className="gap-1"><ShieldAlert className="h-3 w-3" /> Read-only ({role || 'user'})</Badge>
             )}
-            <Button onClick={openCreate} disabled={!canManage} className="gap-2">
+            <Button variant="outline" onClick={exportCsv} disabled={exporting} className="gap-2" aria-label="Export CSV">
+              {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              Export CSV
+            </Button>
+            <Button onClick={openCreate} disabled={!canManage} className="gap-2" aria-label="Add inventory item">
               <Plus className="h-4 w-4" /> Add Item
             </Button>
           </div>
