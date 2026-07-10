@@ -147,27 +147,28 @@ const AssetAllocationPage: React.FC = () => {
     return { ...a, asset, allocatedToLabel: label, overdue };
   }), [allocations, assetById, empById, clientById]);
 
-  const filtered = enriched.filter(a => {
-    if (tab === 'active' && !a.is_active) return false;
-    if (tab === 'history' && a.is_active) return false;
-    if (typeFilter !== 'all' && a.allocation_type !== typeFilter) return false;
-    if (search) {
-      const s = search.toLowerCase();
-      if (!(
-        a.asset?.name?.toLowerCase().includes(s) ||
-        a.asset?.asset_tag?.toLowerCase().includes(s) ||
-        a.allocatedToLabel.toLowerCase().includes(s)
-      )) return false;
-    }
-    return true;
+  // Server-side stats (independent of pagination)
+  const { data: statsData } = useQuery({
+    queryKey: ['alloc-stats', tenant?.id],
+    queryFn: async () => {
+      const today = new Date().toISOString().split('T')[0];
+      const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
+      const [active, overdue, returnedM] = await Promise.all([
+        supabase.from('asset_allocations').select('id', { count: 'exact', head: true }).eq('is_active', true),
+        supabase.from('asset_allocations').select('id', { count: 'exact', head: true }).eq('is_active', true).lt('expected_return_date', today),
+        supabase.from('asset_allocations').select('id', { count: 'exact', head: true }).eq('is_active', false).gte('actual_return_date', monthStart),
+      ]);
+      return { active: active.count || 0, overdue: overdue.count || 0, returnedThisMonth: returnedM.count || 0 };
+    },
+    enabled: !!tenant?.id,
   });
 
   const availableAssets = assets.filter(a => a.status === 'available');
   const stats = {
-    active: enriched.filter(a => a.is_active).length,
-    overdue: enriched.filter(a => a.overdue).length,
+    active: statsData?.active || 0,
+    overdue: statsData?.overdue || 0,
     available: availableAssets.length,
-    returnedThisMonth: enriched.filter(a => a.actual_return_date && new Date(a.actual_return_date).getMonth() === new Date().getMonth() && new Date(a.actual_return_date).getFullYear() === new Date().getFullYear()).length,
+    returnedThisMonth: statsData?.returnedThisMonth || 0,
   };
 
   const returnMutation = useMutation({
