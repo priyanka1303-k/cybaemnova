@@ -21,6 +21,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { AiAssistPanel } from '@/components/itsm/AiAssistPanel';
 import { AssignEngineersDialog } from '@/components/itsm/AssignEngineersDialog';
 import { EditTicketDialog } from '@/components/itsm/EditTicketDialog';
+import { useItsmRole } from '@/hooks/useItsmRole';
 
 const TicketDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
