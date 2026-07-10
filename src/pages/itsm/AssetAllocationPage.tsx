@@ -219,7 +219,21 @@ const AssetAllocationPage: React.FC = () => {
             <Card>
               <CardContent className="p-0">
                 {allocLoading || assetsLoading ? (
-                  <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+                  <div className="flex flex-col items-center justify-center py-16 gap-2">
+                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                    <p className="text-xs text-muted-foreground">Loading allocations…</p>
+                  </div>
+                ) : (assetsError || allocError) ? (
+                  <div className="flex flex-col items-center justify-center py-16 gap-3 text-center px-6">
+                    <AlertTriangle className="w-10 h-10 text-destructive" />
+                    <div>
+                      <p className="text-sm font-medium">Failed to load allocation data</p>
+                      <p className="text-xs text-muted-foreground mt-1">Check your connection and try again.</p>
+                    </div>
+                    <Button size="sm" variant="outline" onClick={() => { refetchAssets(); refetchAllocations(); }}>
+                      <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Retry
+                    </Button>
+                  </div>
                 ) : (
                   <Table>
                     <TableHeader>
@@ -237,7 +251,43 @@ const AssetAllocationPage: React.FC = () => {
                     </TableHeader>
                     <TableBody>
                       {filtered.length === 0 ? (
-                        <TableRow><TableCell colSpan={tab === 'history' ? 9 : 8} className="text-center py-10 text-muted-foreground text-sm">No allocations found</TableCell></TableRow>
+                        <TableRow>
+                          <TableCell colSpan={tab === 'history' ? 9 : 8} className="py-14">
+                            {(() => {
+                              const filtersActive = search.trim() !== '' || typeFilter !== 'all';
+                              if (filtersActive) {
+                                return (
+                                  <div className="flex flex-col items-center gap-2 text-center">
+                                    <FilterX className="w-10 h-10 text-muted-foreground/60" />
+                                    <p className="text-sm font-medium">No results match your filters</p>
+                                    <p className="text-xs text-muted-foreground">Try clearing the search or type filter.</p>
+                                    <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setSearch(''); setTypeFilter('all'); }}>
+                                      Clear filters
+                                    </Button>
+                                  </div>
+                                );
+                              }
+                              return (
+                                <div className="flex flex-col items-center gap-2 text-center">
+                                  <Inbox className="w-10 h-10 text-muted-foreground/60" />
+                                  <p className="text-sm font-medium">
+                                    {tab === 'active' ? 'No active allocations yet' : 'No returned allocations yet'}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground max-w-xs">
+                                    {tab === 'active'
+                                      ? 'Allocate an available asset to an employee or client to see it here.'
+                                      : 'Returned allocations will appear here once assets are checked back in.'}
+                                  </p>
+                                  {tab === 'active' && (
+                                    <Button size="sm" className="mt-2" onClick={() => setOpenNew(true)}>
+                                      <UserPlus className="w-3.5 h-3.5 mr-1.5" /> New Allocation
+                                    </Button>
+                                  )}
+                                </div>
+                              );
+                            })()}
+                          </TableCell>
+                        </TableRow>
                       ) : filtered.map(a => (
                         <TableRow key={a.id}>
                           <TableCell>
