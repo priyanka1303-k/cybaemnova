@@ -13,7 +13,7 @@ import {
   Warehouse, Plus, Search, Loader2, RotateCcw, AlertTriangle, Inbox, FilterX,
   ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight, Pencil, Trash2,
   PackageMinus, PackagePlus, ShieldAlert, Package, TrendingDown, DollarSign, Boxes,
-  History, Clock, LogIn, LogOut, Edit3, X,
+  History, Clock, LogIn, LogOut, Edit3, X, Download,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -105,6 +105,8 @@ const InventoryPage: React.FC = () => {
   const [sortKey, setSortKey] = useState<SortKey>('updated_at');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(0);
+  const [lowOnly, setLowOnly] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const [openForm, setOpenForm] = useState(false);
   const [editing, setEditing] = useState<InvRow | null>(null);
@@ -123,27 +125,34 @@ const InventoryPage: React.FC = () => {
     return () => clearTimeout(t);
   }, [search]);
 
-  React.useEffect(() => { setPage(0); }, [categoryFilter, statusFilter, sortKey, sortDir]);
+  React.useEffect(() => { setPage(0); }, [categoryFilter, statusFilter, sortKey, sortDir, lowOnly]);
 
   const onSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(d => (d === 'asc' ? 'desc' : 'asc'));
     else { setSortKey(k); setSortDir('asc'); }
   };
 
+  const buildFilteredQuery = (opts?: { forExport?: boolean }) => {
+    let q = supabase
+      .from('procurement_inventory')
+      .select(
+        'id, tenant_id, item_name, item_description, category, sku, quantity, unit, unit_cost, total_value, location, status, notes, updated_at, created_at',
+        opts?.forExport ? {} : { count: 'exact' }
+      );
+    if (categoryFilter !== 'all') q = q.eq('category', categoryFilter);
+    if (statusFilter !== 'all') q = q.eq('status', statusFilter);
+    if (lowOnly) q = q.lte('quantity', LOW_STOCK_THRESHOLD);
+    if (debouncedSearch) q = q.or(`item_name.ilike.%${debouncedSearch}%,sku.ilike.%${debouncedSearch}%,location.ilike.%${debouncedSearch}%`);
+    q = q.order(sortKey, { ascending: sortDir === 'asc' });
+    return q;
+  };
+
   const listQuery = useQuery({
-    queryKey: ['itsm-inventory', tenant?.id, debouncedSearch, categoryFilter, statusFilter, sortKey, sortDir, page],
+    queryKey: ['itsm-inventory', tenant?.id, debouncedSearch, categoryFilter, statusFilter, lowOnly, sortKey, sortDir, page],
     queryFn: async () => {
-      let q = supabase
-        .from('procurement_inventory')
-        .select('id, tenant_id, item_name, item_description, category, sku, quantity, unit, unit_cost, total_value, location, status, notes, updated_at, created_at', { count: 'exact' });
-      if (categoryFilter !== 'all') q = q.eq('category', categoryFilter);
-      if (statusFilter !== 'all') q = q.eq('status', statusFilter);
-      if (debouncedSearch) q = q.or(`item_name.ilike.%${debouncedSearch}%,sku.ilike.%${debouncedSearch}%,location.ilike.%${debouncedSearch}%`);
-      q = q.order(sortKey, { ascending: sortDir === 'asc' });
       const from = page * PAGE_SIZE;
       const to = from + PAGE_SIZE - 1;
-      q = q.range(from, to);
-      const { data, error, count } = await q;
+      const { data, error, count } = await buildFilteredQuery().range(from, to);
       if (error) throw error;
       return { rows: (data || []) as InvRow[], count: count || 0 };
     },
@@ -308,7 +317,37 @@ const InventoryPage: React.FC = () => {
   const from = totalCount === 0 ? 0 : page * PAGE_SIZE + 1;
   const to = Math.min(totalCount, (page + 1) * PAGE_SIZE);
 
-  const filtersActive = !!debouncedSearch || categoryFilter !== 'all' || statusFilter !== 'all';
+  const filtersActive = !!debouncedSearch || categoryFilter !== 'all' || statusFilter !== 'all' || lowOnly;
+
+  const exportCsv = async () => {
+    try {
+      setExporting(true);
+      const { data, error } = await buildFilteredQuery({ forExport: true }).limit(10000);
+      if (error) throw error;
+      const rows = (data || []) as InvRow[];
+      if (!rows.length) { toast({ title: 'Nothing to export', description: 'No rows match current filters.' }); return; }
+      const headers = ['Item Name','SKU','Category','Quantity','Unit','Unit Cost','Total Value','Location','Status','Description','Notes','Updated At'];
+      const esc = (v: any) => {
+        const s = v == null ? '' : String(v);
+        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const lines = [headers.join(',')].concat(
+        rows.map(r => [r.item_name, r.sku, r.category, r.quantity, r.unit, r.unit_cost, r.total_value, r.location, r.status, r.item_description, r.notes, r.updated_at].map(esc).join(','))
+      );
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `inventory-${format(new Date(), 'yyyyMMdd-HHmm')}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+      toast({ title: 'Exported', description: `${rows.length} row${rows.length === 1 ? '' : 's'} downloaded.` });
+    } catch (e: any) {
+      toast({ title: 'Export failed', description: e?.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const money = (n: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
 
@@ -328,11 +367,15 @@ const InventoryPage: React.FC = () => {
               <p className="text-sm text-muted-foreground">Stock levels, consumables and spare parts</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {!canManage && (
               <Badge variant="outline" className="gap-1"><ShieldAlert className="h-3 w-3" /> Read-only ({role || 'user'})</Badge>
             )}
-            <Button onClick={openCreate} disabled={!canManage} className="gap-2">
+            <Button variant="outline" onClick={exportCsv} disabled={exporting} className="gap-2" aria-label="Export CSV">
+              {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              Export CSV
+            </Button>
+            <Button onClick={openCreate} disabled={!canManage} className="gap-2" aria-label="Add inventory item">
               <Plus className="h-4 w-4" /> Add Item
             </Button>
           </div>
@@ -342,9 +385,42 @@ const InventoryPage: React.FC = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <StatCard icon={<Boxes className="h-5 w-5 text-blue-500" />} label="Total Items" value={stats.total} />
           <StatCard icon={<Package className="h-5 w-5 text-emerald-500" />} label="In Stock" value={stats.inStock} />
-          <StatCard icon={<TrendingDown className="h-5 w-5 text-amber-500" />} label={`Low Stock (≤${LOW_STOCK_THRESHOLD})`} value={stats.low} tone={stats.low > 0 ? 'warn' : undefined} />
+          <button type="button" onClick={() => setLowOnly(v => !v)} className="text-left focus:outline-none focus:ring-2 focus:ring-primary rounded-lg" aria-pressed={lowOnly} aria-label="Filter low stock items">
+            <StatCard icon={<TrendingDown className="h-5 w-5 text-amber-500" />} label={`Low Stock (≤${LOW_STOCK_THRESHOLD})`} value={stats.low} tone={stats.low > 0 ? 'warn' : undefined} active={lowOnly} />
+          </button>
           <StatCard icon={<DollarSign className="h-5 w-5 text-primary" />} label="Total Value" value={money(stats.totalValue)} />
         </div>
+
+        {/* Active Filter Chips */}
+        {(lowOnly || categoryFilter !== 'all' || statusFilter !== 'all' || debouncedSearch) && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs text-muted-foreground">Filters:</span>
+            {lowOnly && (
+              <Badge variant="secondary" className="gap-1 border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
+                <TrendingDown className="h-3 w-3" /> Low Stock ≤ {LOW_STOCK_THRESHOLD}
+                <button onClick={() => setLowOnly(false)} className="ml-1 hover:opacity-70" aria-label="Remove low-stock filter"><X className="h-3 w-3" /></button>
+              </Badge>
+            )}
+            {categoryFilter !== 'all' && (
+              <Badge variant="secondary" className="gap-1 capitalize">
+                {categoryFilter.replace(/_/g, ' ')}
+                <button onClick={() => setCategoryFilter('all')} className="ml-1 hover:opacity-70" aria-label="Remove category filter"><X className="h-3 w-3" /></button>
+              </Badge>
+            )}
+            {statusFilter !== 'all' && (
+              <Badge variant="secondary" className="gap-1">
+                {statusFilter.replace('_', ' ')}
+                <button onClick={() => setStatusFilter('all')} className="ml-1 hover:opacity-70" aria-label="Remove status filter"><X className="h-3 w-3" /></button>
+              </Badge>
+            )}
+            {debouncedSearch && (
+              <Badge variant="secondary" className="gap-1">
+                “{debouncedSearch}”
+                <button onClick={() => setSearch('')} className="ml-1 hover:opacity-70" aria-label="Remove search filter"><X className="h-3 w-3" /></button>
+              </Badge>
+            )}
+          </div>
+        )}
 
         {/* Filters */}
         <Card>
@@ -370,7 +446,7 @@ const InventoryPage: React.FC = () => {
               </SelectContent>
             </Select>
             {filtersActive && (
-              <Button variant="ghost" onClick={() => { setSearch(''); setCategoryFilter('all'); setStatusFilter('all'); }} className="gap-2">
+              <Button variant="ghost" onClick={() => { setSearch(''); setCategoryFilter('all'); setStatusFilter('all'); setLowOnly(false); }} className="gap-2">
                 <FilterX className="h-4 w-4" /> Clear
               </Button>
             )}
@@ -720,8 +796,8 @@ const InventoryHistoryDialog: React.FC<{ row: InvRow | null; onClose: () => void
   );
 };
 
-const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: React.ReactNode; tone?: 'warn' }> = ({ icon, label, value, tone }) => (
-  <Card className={tone === 'warn' ? 'border-amber-300' : ''}>
+const StatCard: React.FC<{ icon: React.ReactNode; label: string; value: React.ReactNode; tone?: 'warn'; active?: boolean }> = ({ icon, label, value, tone, active }) => (
+  <Card className={`${tone === 'warn' ? 'border-amber-300' : ''} ${active ? 'ring-2 ring-primary' : ''}`}>
     <CardContent className="p-4 flex items-center gap-3">
       <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">{icon}</div>
       <div>

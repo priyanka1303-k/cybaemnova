@@ -2,6 +2,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { LayoutDashboard, AlertTriangle, Clock, CheckCircle2, MapPin, Server, FileWarning, TrendingUp } from 'lucide-react';
 import ItsmPageShell from '@/components/itsm/ItsmPageShell';
+import InventoryTrendsWidget from '@/components/itsm/InventoryTrendsWidget';
 import CustomerPortalLinkCard from '@/components/itsm/CustomerPortalLinkCard';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -102,6 +103,8 @@ const SupportDeskDashboard: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {kpis.map(k => <KpiCard key={k.label} k={k} />)}
       </div>
+
+      <InventoryTrendsWidget />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card className="p-4">
