@@ -11,13 +11,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   Boxes, UserPlus, Search, Loader2, RotateCcw, Package, AlertTriangle, CheckCircle2, Share2, Users, Inbox, FilterX, PackageOpen,
+  ArrowUp, ArrowDown, ArrowUpDown, History, ShieldAlert, ChevronLeft, ChevronRight, Clock, LogIn, LogOut, Pencil,
 } from 'lucide-react';
-import { useAssets, useAssetAllocations, useCreateAllocation } from '@/hooks/useAssets';
+import { useAssets, useCreateAllocation, useAllocationsQuery, useAllocationActivity, type AllocSortKey } from '@/hooks/useAssets';
+import { useDeliveryRBAC } from '@/hooks/useDeliveryRBAC';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { useTenant } from '@/contexts/TenantContext';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow } from 'date-fns';
 import { Link } from 'react-router-dom';
 import CustomerPortalLinkCard from '@/components/itsm/CustomerPortalLinkCard';
 import { filterActiveUsers } from '@/lib/itsm/filterDeletedUsers';
