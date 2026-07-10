@@ -168,6 +168,7 @@ const InventoryTrendsWidget: React.FC = () => {
           </div>
         </>
       )}
+      <InventoryLowStockDrilldownDialog open={drilldownOpen} onClose={() => setDrilldownOpen(false)} />
     </Card>
   );
 };
