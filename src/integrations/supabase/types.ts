@@ -29856,6 +29856,77 @@ export type Database = {
           },
         ]
       }
+      procurement_inventory_activity: {
+        Row: {
+          action: string
+          created_at: string
+          delta: number | null
+          id: string
+          inventory_id: string
+          metadata: Json | null
+          notes: string | null
+          performed_by: string | null
+          quantity_after: number | null
+          quantity_before: number | null
+          tenant_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          delta?: number | null
+          id?: string
+          inventory_id: string
+          metadata?: Json | null
+          notes?: string | null
+          performed_by?: string | null
+          quantity_after?: number | null
+          quantity_before?: number | null
+          tenant_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          delta?: number | null
+          id?: string
+          inventory_id?: string
+          metadata?: Json | null
+          notes?: string | null
+          performed_by?: string | null
+          quantity_after?: number | null
+          quantity_before?: number | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "procurement_inventory_activity_inventory_id_fkey"
+            columns: ["inventory_id"]
+            isOneToOne: false
+            referencedRelation: "procurement_inventory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "procurement_inventory_activity_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "performance_leaderboard"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "procurement_inventory_activity_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "procurement_inventory_activity_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_audit_logs: {
         Row: {
           action: string
