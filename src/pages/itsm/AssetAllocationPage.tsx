@@ -190,18 +190,21 @@ const AssetAllocationPage: React.FC = () => {
     onError: (e: any) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
   });
 
-  const handleCreate = () => {
+  const handleCreate = async () => {
+    if (!canManage) { toast({ title: 'Not allowed', description: 'Your role cannot allocate assets.', variant: 'destructive' }); return; }
     if (!form.asset_id) { toast({ title: 'Pick an asset', variant: 'destructive' }); return; }
+    const { data: u } = await supabase.auth.getUser();
     createAllocation.mutate({
       asset_id: form.asset_id,
       allocation_type: form.allocation_type || 'employee',
       allocated_to_employee_id: form.allocation_type === 'employee' ? form.target_id : null,
       allocated_to_client_id: form.allocation_type === 'client' ? form.target_id : null,
+      allocated_by: u.user?.id || null,
       allocation_date: form.allocation_date || new Date().toISOString().split('T')[0],
       expected_return_date: form.expected_return_date || null,
       condition_at_allocation: form.condition || 'good',
       notes: form.notes || null,
-    }, { onSuccess: () => { setOpenNew(false); setForm({}); } });
+    } as any, { onSuccess: () => { setOpenNew(false); setForm({}); qc.invalidateQueries({ queryKey: ['allocation-activity'] }); qc.invalidateQueries({ queryKey: ['alloc-stats'] }); } });
   };
 
   return (
