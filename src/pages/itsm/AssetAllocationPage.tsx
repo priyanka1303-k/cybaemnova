@@ -216,9 +216,15 @@ const AssetAllocationPage: React.FC = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Button size="sm" onClick={() => setOpenNew(true)}>
-              <UserPlus className="h-4 w-4 mr-1.5" /> New Allocation
-            </Button>
+            {canManage ? (
+              <Button size="sm" onClick={() => setOpenNew(true)}>
+                <UserPlus className="h-4 w-4 mr-1.5" /> New Allocation
+              </Button>
+            ) : (
+              <Badge variant="outline" className="text-[11px] gap-1 py-1.5 px-2">
+                <ShieldAlert className="h-3 w-3" /> Read-only ({role || 'user'})
+              </Badge>
+            )}
             <Button size="sm" variant="outline" onClick={() => setOpenShare(true)}>
               <Share2 className="h-4 w-4 mr-1.5" /> Share Customer Portal
             </Button>
