@@ -78,12 +78,20 @@ Deno.serve(async (req: Request) => {
     if (Number(it.quantity) > threshold) {
       return json({ skipped: true, reason: "above threshold" });
     }
-
-    // Simple debounce: skip if we notified within the last 30 minutes with same recipients
-    const last = (settings as any).last_notified_at as string | null;
-    if (last && Date.now() - new Date(last).getTime() < 30 * 60 * 1000) {
-      // still send, but you may want to skip; we choose to still fire so per-item alerts don't drop
+    // Crossing check: only alert when qty just crossed from above to at/below threshold.
+    if (previousQty !== null && Number(previousQty) <= threshold) {
+      return json({ skipped: true, reason: "already below threshold" });
     }
+
+    // Resolve tenant users matching recipient emails so we can write in-app notifications.
+    const { data: recipientProfiles } = await admin
+      .from("profiles")
+      .select("id, email")
+      .eq("tenant_id", tenantId)
+      .in("email", recipients);
+    const emailToUserId = new Map<string, string>(
+      (recipientProfiles ?? []).map((p: any) => [String(p.email).toLowerCase(), p.id as string]),
+    );
 
     const results = await Promise.allSettled(
       recipients.map((email) =>
