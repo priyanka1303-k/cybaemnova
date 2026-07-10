@@ -102,6 +102,7 @@ export const UserManagementTab: React.FC = () => {
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [selectedUser, setSelectedUser] = useState<EnhancedUser | null>(null);
   const [viewMode, setViewMode] = useState<'active' | 'deleted'>('active');
+  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   
   const [newUser, setNewUser] = useState({
