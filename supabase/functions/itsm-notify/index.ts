@@ -253,9 +253,26 @@ Deno.serve(async (req) => {
     const reqOrigin = req.headers.get('origin');
     let refererOrigin = '';
     try { const r = req.headers.get('referer'); if (r) refererOrigin = new URL(r).origin; } catch { /* ignore */ }
+    // Look up a verified custom domain for this tenant (preferred over preview URLs)
+    let tenantDomain = '';
+    if (tenantId) {
+      const { data: dom } = await supabase
+        .from('client_brand_domains')
+        .select('domain, verified_at')
+        .eq('tenant_id', tenantId)
+        .eq('dns_status', 'verified')
+        .order('verified_at', { ascending: false, nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
+      if (dom?.domain) tenantDomain = `https://${dom.domain}`;
+    }
+    const isPreviewOrigin = (o: string) => /lovableproject\.com|lovable\.app/i.test(o);
     const APP_BASE_URL = (
       Deno.env.get('APP_BASE_URL')
+      || tenantDomain
       || extraBaseUrl
+      || (reqOrigin && /^https?:\/\//i.test(reqOrigin) && !isPreviewOrigin(reqOrigin) ? reqOrigin : '')
+      || (refererOrigin && !isPreviewOrigin(refererOrigin) ? refererOrigin : '')
       || (reqOrigin && /^https?:\/\//i.test(reqOrigin) ? reqOrigin : '')
       || refererOrigin
       || 'https://7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app'
