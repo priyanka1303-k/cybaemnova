@@ -125,7 +125,7 @@ const InventoryPage: React.FC = () => {
     return () => clearTimeout(t);
   }, [search]);
 
-  React.useEffect(() => { setPage(0); }, [categoryFilter, statusFilter, sortKey, sortDir]);
+  React.useEffect(() => { setPage(0); }, [categoryFilter, statusFilter, sortKey, sortDir, lowOnly]);
 
   const onSort = (k: SortKey) => {
     if (sortKey === k) setSortDir(d => (d === 'asc' ? 'desc' : 'asc'));
