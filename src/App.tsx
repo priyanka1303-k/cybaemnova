@@ -234,7 +234,7 @@ const ItsmStubs = {
   SlaEscalationsPage: lazy(() => import("./pages/itsm/SlaEscalations")),
   KnowledgeBasePage: lazy(() => import("./pages/itsm/KnowledgeBase")),
   AnnouncementsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AnnouncementsPage }))),
-  AssetAllocationPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.AssetAllocationPage }))),
+  AssetAllocationPage: lazy(() => import("./pages/itsm/AssetAllocationPage")),
   InventoryPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.InventoryPage }))),
   ProcurementRequestsPage: lazy(() => import("./pages/itsm/ItsmStubs").then(m => ({ default: m.ProcurementRequestsPage }))),
   AlertsPage: lazy(() => import("./pages/itsm/MonitoringAlerts")),
