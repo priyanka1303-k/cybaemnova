@@ -50,12 +50,12 @@ const AddPurchaseRequestDialog: React.FC<Props> = ({ open, onOpenChange, default
       item_description: data.item_description || null,
       quantity: data.quantity,
       estimated_budget: data.estimated_budget,
-      department: data.department || null,
+      department: (lockDepartment ? defaultDepartment : data.department) || null,
       priority: data.priority,
       reason: data.reason || null,
       required_date: data.required_date || null,
     });
-    reset();
+    reset({ quantity: 1, estimated_budget: 0, priority: 'medium', department: defaultDepartment, item_name: '', item_description: '', reason: '', required_date: '' });
     onOpenChange(false);
   };
 
