@@ -20,6 +20,7 @@ import { useTenant } from '@/contexts/TenantContext';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
 import CustomerPortalLinkCard from '@/components/itsm/CustomerPortalLinkCard';
+import { filterActiveUsers } from '@/lib/itsm/filterDeletedUsers';
 
 const typeColors: Record<string, string> = {
   employee: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
