@@ -457,6 +457,44 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({ open, onOpenChange, onSave }) =
             </p>
           </div>
 
+          {/* Send Sample Support Email */}
+          <div className="space-y-3 p-3 border rounded-lg bg-muted/30">
+            <div className="flex items-center gap-2">
+              <LifeBuoy className="h-4 w-4 text-primary" />
+              <Label className="text-sm font-medium">Test Email (Sample Support Message)</Label>
+            </div>
+            <div className="text-xs text-muted-foreground flex items-center gap-2">
+              <Mail className="h-3.5 w-3.5" />
+              Resolved From:{' '}
+              <code className="px-1.5 py-0.5 rounded bg-background border">
+                {resolvedFromDisplay || '— set From Email / From Name above —'}
+              </code>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleSendSupportSample}
+              disabled={
+                isSendingSupportTest ||
+                !testEmailAddress ||
+                !resolvedFromEmail ||
+                !formData.smtp_host
+              }
+              className="w-full"
+            >
+              {isSendingSupportTest ? (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              ) : (
+                <LifeBuoy className="h-4 w-4 mr-2" />
+              )}
+              Send Sample Support Email
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Uses the current unsaved SMTP values to send a support-style ticket email so you can confirm the actual From address before saving.
+            </p>
+          </div>
+
+
           {/* Test Result */}
           {testResult && (
             <Alert variant={testResult === 'success' ? 'default' : 'destructive'}>
