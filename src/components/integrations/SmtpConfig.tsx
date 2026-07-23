@@ -194,6 +194,78 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({ open, onOpenChange, onSave }) =
     });
   };
 
+  const resolvedFromEmail = (formData.from_email || formData.smtp_username || '').trim();
+  const resolvedFromDisplay = resolvedFromEmail
+    ? (formData.smtp_from_name ? `${formData.smtp_from_name} <${resolvedFromEmail}>` : resolvedFromEmail)
+    : '';
+
+  const handleSendSupportSample = async () => {
+    if (!testEmailAddress || !resolvedFromEmail) return;
+    setIsSendingSupportTest(true);
+    setTestResult(null);
+    setTestMessage('');
+
+    const ticketNumber = `TEST-${Math.floor(1000 + Math.random() * 9000)}`;
+    const brand = formData.smtp_from_name || 'Support';
+    const html = `
+      <div style="font-family:Segoe UI,Arial,sans-serif;max-width:640px;margin:0 auto;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+        <div style="background:#2383E2;color:#fff;padding:16px 20px;font-size:16px;font-weight:600">
+          ${brand} — Sample Support Ticket
+        </div>
+        <div style="padding:20px;color:#111827;font-size:14px;line-height:1.5">
+          <p>Hello,</p>
+          <p>This is a <strong>sample support notification</strong> sent to verify the actual From address used by outgoing support emails before you save changes.</p>
+          <table style="width:100%;border-collapse:collapse;margin:12px 0">
+            <tr><td style="padding:6px 0;color:#6b7280">Ticket</td><td style="padding:6px 0"><strong>${ticketNumber}</strong></td></tr>
+            <tr><td style="padding:6px 0;color:#6b7280">Subject</td><td style="padding:6px 0">SMTP verification — please ignore</td></tr>
+            <tr><td style="padding:6px 0;color:#6b7280">Priority</td><td style="padding:6px 0">Normal</td></tr>
+            <tr><td style="padding:6px 0;color:#6b7280">Configured From</td><td style="padding:6px 0"><code>${resolvedFromDisplay}</code></td></tr>
+            <tr><td style="padding:6px 0;color:#6b7280">Sent at</td><td style="padding:6px 0">${new Date().toLocaleString()}</td></tr>
+          </table>
+          <p style="color:#6b7280;font-size:12px">Check the inbox header to confirm the sender address matches what you expect. If it doesn't, adjust "From Email" / "From Name" above and re-test before saving.</p>
+        </div>
+      </div>`;
+
+    try {
+      const data = await sendEmail({
+        to: testEmailAddress,
+        subject: `[${ticketNumber}] Sample support email — verify From address`,
+        html,
+        from: resolvedFromEmail,
+        from_name: formData.smtp_from_name || undefined,
+        test_mode: true,
+        smtp_config: formData.smtp_host ? {
+          host: formData.smtp_host,
+          port: formData.smtp_port,
+          encryption: formData.smtp_encryption,
+          username: formData.smtp_username,
+          password: formData.smtp_password_encrypted,
+          from_name: formData.smtp_from_name,
+          from_email: resolvedFromEmail,
+        } : undefined,
+      } as any);
+
+      if ((data as any)?.demo) {
+        setTestResult('success');
+        setTestMessage(`Logged in demo mode. Would send from ${resolvedFromDisplay}.`);
+      } else if ((data as any)?.success === false) {
+        setTestResult('error');
+        setTestMessage((data as any)?.message || (data as any)?.error || 'Failed to send sample support email.');
+      } else {
+        setTestResult('success');
+        const actualFrom = (data as any)?.from || (data as any)?.envelope_from || resolvedFromDisplay;
+        setTestMessage(`Sample support email sent to ${testEmailAddress}. Actual From: ${actualFrom}`);
+        toast({ title: 'Sample support email sent', description: `From: ${actualFrom}` });
+      }
+    } catch (error: any) {
+      setTestResult('error');
+      setTestMessage(error?.message || 'Failed to send sample support email.');
+    } finally {
+      setIsSendingSupportTest(false);
+    }
+  };
+
+
   if (isLoading) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
