@@ -56,6 +56,7 @@ const SmtpConfig: React.FC<SmtpConfigProps> = ({ open, onOpenChange, onSave }) =
   });
   const [isSaving, setIsSaving] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
+  const [isSendingSupportTest, setIsSendingSupportTest] = useState(false);
   const [testResult, setTestResult] = useState<'success' | 'error' | null>(null);
   const [testMessage, setTestMessage] = useState('');
   const [isLoading, setIsLoading] = useState(true);
