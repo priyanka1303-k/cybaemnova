@@ -14,11 +14,11 @@ import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, Save, TestTube, CheckCircle, XCircle, Server, Send } from 'lucide-react';
+import { Loader2, Save, TestTube, CheckCircle, XCircle, Server, Send, LifeBuoy, Mail } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { useNotificationDispatch } from '@/hooks/useNotificationDispatch';
-import { verifySmtpConnection } from '@/lib/sendEmail';
+import { verifySmtpConnection, sendEmail } from '@/lib/sendEmail';
 
 interface SmtpConfigProps {
   open: boolean;
