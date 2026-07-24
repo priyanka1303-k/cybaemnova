@@ -269,10 +269,8 @@ Deno.serve(async (req) => {
     const batchSize = body.batch_size || 20;
     const emailId = body.email_id; // Optional: process specific email
 
-    // Resolve SMTP config: integration_settings → user_email_configs (default) → tenant_integrations
-    const smtpConfig = await resolveSmtpConfigForQueue(supabase);
-
-    console.log('SMTP Config loaded:', smtpConfig ? `${smtpConfig.host}:${smtpConfig.port}` : 'none (fallback mode)');
+    // SMTP config is resolved per-email using the queued from_email as a hint,
+    // so ITSM emails (support@…) use smtp_itsm and others use smtp.
 
     // Build query for emails to process
     let query = supabase
