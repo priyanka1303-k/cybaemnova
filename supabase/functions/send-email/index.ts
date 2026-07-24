@@ -52,6 +52,7 @@ interface EmailRequest {
   test_mode?: boolean;
   smtp_config?: SmtpConfig;
   user_email_config_id?: string;
+  smtp_profile?: string;
 }
 
 interface SmtpResolution {
