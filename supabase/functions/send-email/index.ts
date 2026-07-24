@@ -377,6 +377,7 @@ async function resolveSmtpConfig(
   providedConfig?: SmtpConfig,
   userId?: string,
   userConfigId?: string,
+  smtpProfile?: string,
 ): Promise<SmtpResolution> {
   if (providedConfig?.host) {
     return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
@@ -389,12 +390,19 @@ async function resolveSmtpConfig(
     return userResolution;
   }
 
-  const { data: smtpSettings } = await supabase
-    .from('integration_settings')
-    .select('*')
-    .eq('integration_name', 'smtp')
-    .eq('is_enabled', true)
-    .maybeSingle();
+  // Profile-specific integration_settings row (e.g. smtp_itsm)
+  const profileName = smtpProfile?.trim()
+    ? (smtpProfile.trim().startsWith('smtp_') ? smtpProfile.trim() : `smtp_${smtpProfile.trim()}`)
+    : null;
+
+  const candidateNames = profileName ? [profileName, 'smtp'] : ['smtp'];
+  for (const name of candidateNames) {
+    const { data: smtpSettings } = await supabase
+      .from('integration_settings')
+      .select('*')
+      .eq('integration_name', name)
+      .eq('is_enabled', true)
+      .maybeSingle();
 
   const smtpSettingsRecord = smtpSettings as Record<string, any> | null;
   if (smtpSettingsRecord?.smtp_host) {
