@@ -329,6 +329,7 @@ Deno.serve(async (req) => {
         })
         .eq('id', email.id);
 
+      const smtpConfig = await resolveSmtpConfigForQueue(supabase, email.from_email);
       const sendResult = await sendEmail(smtpConfig, resendApiKey || null, email);
 
       if (sendResult.success) {
