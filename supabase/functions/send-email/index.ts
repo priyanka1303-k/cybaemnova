@@ -644,6 +644,7 @@ Deno.serve(async (req) => {
       test_mode,
       smtp_config,
       user_email_config_id,
+      smtp_profile,
     }: EmailRequest = await req.json();
 
     if (action !== 'verify_smtp' && (!to || !subject || !html)) {
@@ -653,7 +654,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const smtpResolution = await resolveSmtpConfig(supabase, smtp_config, userId, user_email_config_id);
+    const smtpResolution = await resolveSmtpConfig(supabase, smtp_config, userId, user_email_config_id, smtp_profile);
 
     if (action === 'verify_smtp') {
       if (!smtpResolution.config) {
