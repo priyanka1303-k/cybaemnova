@@ -234,13 +234,17 @@ Deno.serve(async (req) => {
         .maybeSingle(),
       // Resolve tenant-level from_email for queue
       (async () => {
-        const { data: smtpSettings } = await supabase
-          .from('integration_settings')
-          .select('from_email, smtp_from_name')
-          .eq('integration_name', 'smtp')
-          .eq('is_enabled', true)
-          .maybeSingle();
-        if (smtpSettings?.from_email) return smtpSettings;
+        const isItsm = (data.module || '').toLowerCase() === 'itsm';
+        const candidateNames = isItsm ? ['smtp_itsm', 'smtp'] : ['smtp'];
+        for (const name of candidateNames) {
+          const { data: row } = await supabase
+            .from('integration_settings')
+            .select('from_email, smtp_from_name')
+            .eq('integration_name', name)
+            .eq('is_enabled', true)
+            .maybeSingle();
+          if (row?.from_email) return row;
+        }
 
         const { data: userConfig } = await supabase
           .from('user_email_configs')
