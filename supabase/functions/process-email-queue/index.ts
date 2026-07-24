@@ -144,17 +144,27 @@ async function sendEmail(
   return { success: true, email_id: `demo_${Date.now()}` };
 }
 
-async function resolveSmtpConfigForQueue(supabase: any): Promise<SmtpConfig | null> {
-  // 1. Check integration_settings (tenant-level SMTP)
-  const { data: smtpSettings } = await supabase
+async function resolveSmtpConfigForQueue(supabase: any, hintFromEmail?: string | null): Promise<SmtpConfig | null> {
+  // 1. Check integration_settings (tenant-level SMTP) — try to match hintFromEmail first
+  const { data: allSmtpRows } = await supabase
     .from('integration_settings')
     .select('*')
-    .eq('integration_name', 'smtp')
-    .eq('is_enabled', true)
-    .maybeSingle();
+    .like('integration_name', 'smtp%')
+    .eq('is_enabled', true);
+
+  const rows = (allSmtpRows || []) as Array<Record<string, any>>;
+  let smtpSettings: Record<string, any> | undefined;
+  const hint = hintFromEmail?.trim().toLowerCase();
+  if (hint) {
+    smtpSettings = rows.find(r => (r.from_email || '').toLowerCase() === hint)
+      || rows.find(r => (r.smtp_username || '').toLowerCase() === hint);
+  }
+  if (!smtpSettings) {
+    smtpSettings = rows.find(r => r.integration_name === 'smtp') || rows[0];
+  }
 
   if (smtpSettings?.smtp_host) {
-    console.log('SMTP resolved from integration_settings');
+    console.log(`SMTP resolved from integration_settings row '${smtpSettings.integration_name}'`);
     return {
       host: smtpSettings.smtp_host,
       port: smtpSettings.smtp_port || 587,
