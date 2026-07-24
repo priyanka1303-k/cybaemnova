@@ -404,20 +404,22 @@ async function resolveSmtpConfig(
       .eq('is_enabled', true)
       .maybeSingle();
 
-  const smtpSettingsRecord = smtpSettings as Record<string, any> | null;
-  if (smtpSettingsRecord?.smtp_host) {
-    return {
-      config: normalizeSmtpConfig({
-        host: smtpSettingsRecord.smtp_host,
-        port: smtpSettingsRecord.smtp_port || 587,
-        encryption: smtpSettingsRecord.smtp_encryption || 'tls',
-        username: smtpSettingsRecord.smtp_username || '',
-        password: smtpSettingsRecord.smtp_password_encrypted || '',
-        from_name: smtpSettingsRecord.smtp_from_name || 'CRM System',
-        from_email: smtpSettingsRecord.from_email || 'noreply@crm.com',
-      }),
-      source: 'integration_settings',
-    };
+    const smtpSettingsRecord = smtpSettings as Record<string, any> | null;
+    if (smtpSettingsRecord?.smtp_host) {
+      console.log(`SMTP resolved from integration_settings row '${name}'`);
+      return {
+        config: normalizeSmtpConfig({
+          host: smtpSettingsRecord.smtp_host,
+          port: smtpSettingsRecord.smtp_port || 587,
+          encryption: smtpSettingsRecord.smtp_encryption || 'tls',
+          username: smtpSettingsRecord.smtp_username || '',
+          password: smtpSettingsRecord.smtp_password_encrypted || '',
+          from_name: smtpSettingsRecord.smtp_from_name || 'CRM System',
+          from_email: smtpSettingsRecord.from_email || 'noreply@crm.com',
+        }),
+        source: 'integration_settings',
+      };
+    }
   }
 
   const { data: tenantIntegrations } = await supabase
