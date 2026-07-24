@@ -52,6 +52,7 @@ interface EmailRequest {
   test_mode?: boolean;
   smtp_config?: SmtpConfig;
   user_email_config_id?: string;
+  smtp_profile?: string;
 }
 
 interface SmtpResolution {
@@ -376,6 +377,7 @@ async function resolveSmtpConfig(
   providedConfig?: SmtpConfig,
   userId?: string,
   userConfigId?: string,
+  smtpProfile?: string,
 ): Promise<SmtpResolution> {
   if (providedConfig?.host) {
     return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
@@ -388,27 +390,36 @@ async function resolveSmtpConfig(
     return userResolution;
   }
 
-  const { data: smtpSettings } = await supabase
-    .from('integration_settings')
-    .select('*')
-    .eq('integration_name', 'smtp')
-    .eq('is_enabled', true)
-    .maybeSingle();
+  // Profile-specific integration_settings row (e.g. smtp_itsm)
+  const profileName = smtpProfile?.trim()
+    ? (smtpProfile.trim().startsWith('smtp_') ? smtpProfile.trim() : `smtp_${smtpProfile.trim()}`)
+    : null;
 
-  const smtpSettingsRecord = smtpSettings as Record<string, any> | null;
-  if (smtpSettingsRecord?.smtp_host) {
-    return {
-      config: normalizeSmtpConfig({
-        host: smtpSettingsRecord.smtp_host,
-        port: smtpSettingsRecord.smtp_port || 587,
-        encryption: smtpSettingsRecord.smtp_encryption || 'tls',
-        username: smtpSettingsRecord.smtp_username || '',
-        password: smtpSettingsRecord.smtp_password_encrypted || '',
-        from_name: smtpSettingsRecord.smtp_from_name || 'CRM System',
-        from_email: smtpSettingsRecord.from_email || 'noreply@crm.com',
-      }),
-      source: 'integration_settings',
-    };
+  const candidateNames = profileName ? [profileName, 'smtp'] : ['smtp'];
+  for (const name of candidateNames) {
+    const { data: smtpSettings } = await supabase
+      .from('integration_settings')
+      .select('*')
+      .eq('integration_name', name)
+      .eq('is_enabled', true)
+      .maybeSingle();
+
+    const smtpSettingsRecord = smtpSettings as Record<string, any> | null;
+    if (smtpSettingsRecord?.smtp_host) {
+      console.log(`SMTP resolved from integration_settings row '${name}'`);
+      return {
+        config: normalizeSmtpConfig({
+          host: smtpSettingsRecord.smtp_host,
+          port: smtpSettingsRecord.smtp_port || 587,
+          encryption: smtpSettingsRecord.smtp_encryption || 'tls',
+          username: smtpSettingsRecord.smtp_username || '',
+          password: smtpSettingsRecord.smtp_password_encrypted || '',
+          from_name: smtpSettingsRecord.smtp_from_name || 'CRM System',
+          from_email: smtpSettingsRecord.from_email || 'noreply@crm.com',
+        }),
+        source: 'integration_settings',
+      };
+    }
   }
 
   const { data: tenantIntegrations } = await supabase
@@ -633,6 +644,7 @@ Deno.serve(async (req) => {
       test_mode,
       smtp_config,
       user_email_config_id,
+      smtp_profile,
     }: EmailRequest = await req.json();
 
     if (action !== 'verify_smtp' && (!to || !subject || !html)) {
@@ -642,7 +654,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const smtpResolution = await resolveSmtpConfig(supabase, smtp_config, userId, user_email_config_id);
+    const smtpResolution = await resolveSmtpConfig(supabase, smtp_config, userId, user_email_config_id, smtp_profile);
 
     if (action === 'verify_smtp') {
       if (!smtpResolution.config) {
