@@ -144,27 +144,17 @@ async function sendEmail(
   return { success: true, email_id: `demo_${Date.now()}` };
 }
 
-async function resolveSmtpConfigForQueue(supabase: any, hintFromEmail?: string | null): Promise<SmtpConfig | null> {
-  // 1. Check integration_settings (tenant-level SMTP) — try to match hintFromEmail first
-  const { data: allSmtpRows } = await supabase
+async function resolveSmtpConfigForQueue(supabase: any): Promise<SmtpConfig | null> {
+  // 1. Check integration_settings (tenant-level SMTP)
+  const { data: smtpSettings } = await supabase
     .from('integration_settings')
     .select('*')
-    .like('integration_name', 'smtp%')
-    .eq('is_enabled', true);
-
-  const rows = (allSmtpRows || []) as Array<Record<string, any>>;
-  let smtpSettings: Record<string, any> | undefined;
-  const hint = hintFromEmail?.trim().toLowerCase();
-  if (hint) {
-    smtpSettings = rows.find(r => (r.from_email || '').toLowerCase() === hint)
-      || rows.find(r => (r.smtp_username || '').toLowerCase() === hint);
-  }
-  if (!smtpSettings) {
-    smtpSettings = rows.find(r => r.integration_name === 'smtp') || rows[0];
-  }
+    .eq('integration_name', 'smtp')
+    .eq('is_enabled', true)
+    .maybeSingle();
 
   if (smtpSettings?.smtp_host) {
-    console.log(`SMTP resolved from integration_settings row '${smtpSettings.integration_name}'`);
+    console.log('SMTP resolved from integration_settings');
     return {
       host: smtpSettings.smtp_host,
       port: smtpSettings.smtp_port || 587,
@@ -269,8 +259,10 @@ Deno.serve(async (req) => {
     const batchSize = body.batch_size || 20;
     const emailId = body.email_id; // Optional: process specific email
 
-    // SMTP config is resolved per-email using the queued from_email as a hint,
-    // so ITSM emails (support@…) use smtp_itsm and others use smtp.
+    // Resolve SMTP config: integration_settings → user_email_configs (default) → tenant_integrations
+    const smtpConfig = await resolveSmtpConfigForQueue(supabase);
+
+    console.log('SMTP Config loaded:', smtpConfig ? `${smtpConfig.host}:${smtpConfig.port}` : 'none (fallback mode)');
 
     // Build query for emails to process
     let query = supabase
@@ -329,7 +321,6 @@ Deno.serve(async (req) => {
         })
         .eq('id', email.id);
 
-      const smtpConfig = await resolveSmtpConfigForQueue(supabase, email.from_email);
       const sendResult = await sendEmail(smtpConfig, resendApiKey || null, email);
 
       if (sendResult.success) {

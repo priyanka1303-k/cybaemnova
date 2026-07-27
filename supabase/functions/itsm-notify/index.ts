@@ -494,8 +494,6 @@ Deno.serve(async (req) => {
           email_type: 'itsm_notification',
           notification_type: body.event_key,
           module_source: 'itsm',
-          smtp_profile: 'itsm',
-          sender_name: 'IT Support',
         },
       }).catch(e => ({ error: e?.message })));
       logRows.push({

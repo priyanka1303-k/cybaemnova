@@ -1,1 +1,0 @@
-UPDATE public.integration_settings SET smtp_from_name = 'IT Support', updated_at = now() WHERE integration_name = 'smtp_itsm';
