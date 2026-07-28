@@ -75,6 +75,12 @@ function buildProfessionalEmail(args: {
   if (ticket?.subject)       rows.push(['Subject', esc(ticket.subject)]);
   if (vars.ClientName)       rows.push(['Client', esc(vars.ClientName)]);
   if (vars.EngineerName)     rows.push(['Assigned Engineer', esc(vars.EngineerName)]);
+  if (eventKey === 'ticket.assigned' && vars.ActorName) {
+    const actorDisplay = vars.ActorEmail
+      ? `${vars.ActorName} <${vars.ActorEmail}>`
+      : vars.ActorName;
+    rows.push(['Assigned By', esc(actorDisplay)]);
+  }
   if (ticket?.status)        rows.push(['Status', esc(String(ticket.status).replace(/_/g, ' ').toUpperCase())]);
   if (ticket?.category)      rows.push(['Category', esc(ticket.category)]);
   if (vars.ResponseDue)      rows.push(['Response Due', esc(vars.ResponseDue)]);
@@ -241,10 +247,26 @@ Deno.serve(async (req) => {
       MOM: '',
       ClientName: '',
       EngineerName: '',
+      ActorName: '',
+      ActorEmail: '',
       TicketLink: '',
       PortalLink: '',
       ...(body.extra || {}),
     };
+
+    // Resolve the actor (the user who triggered this event) so we can attribute
+    // the notification in the email body, sender name, and Reply-To header.
+    if (body.actor_user_id) {
+      const { data: actor } = await supabase
+        .from('profiles')
+        .select('full_name,email')
+        .eq('id', body.actor_user_id)
+        .maybeSingle();
+      if (actor) {
+        vars.ActorName = actor.full_name || vars.ActorName || '';
+        vars.ActorEmail = actor.email || vars.ActorEmail || '';
+      }
+    }
 
     // Resolve app base URL + tenant slug for working email links.
     // Tenant custom domains must win over Lovable preview/runtime origins so email CTAs stay hosted.
