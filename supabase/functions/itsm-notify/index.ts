@@ -515,6 +515,19 @@ Deno.serve(async (req) => {
     for (const cc of STATIC_CC) addEmail(cc, 'static_cc');
 
     // Send emails via the same `send-email` function that sales uses (direct SMTP, working).
+    // For ticket.assigned, personalize the sender so the recipient sees who assigned it:
+    //   From: "{Actor} via IT Support" <support@cybaemtech.com>
+    //   Reply-To: {ActorEmail}
+    // send-email locks the header From to the authenticated SMTP account and,
+    // when `from` differs, sets Reply-To to that address.
+    const isAssignEvent = body.event_key === 'ticket.assigned';
+    const senderName = isAssignEvent && vars.ActorName
+      ? `${vars.ActorName} via IT Support`
+      : undefined;
+    const replyToFrom = isAssignEvent && vars.ActorEmail
+      ? vars.ActorEmail
+      : undefined;
+
     const sendPromises: Promise<any>[] = [];
     const logRows: any[] = [];
     for (const [email, info] of emailRecipients) {
@@ -526,6 +539,8 @@ Deno.serve(async (req) => {
           email_type: 'itsm_notification',
           notification_type: body.event_key,
           module_source: 'itsm',
+          ...(senderName ? { sender_name: senderName } : {}),
+          ...(replyToFrom ? { from: replyToFrom } : {}),
         },
       }).catch(e => ({ error: e?.message })));
       logRows.push({
