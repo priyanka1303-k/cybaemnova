@@ -354,7 +354,17 @@ Deno.serve(async (req) => {
     }
 
     const subject = render(tpl.subject, vars);
-    const innerHtml = render(tpl.html_body, vars);
+    let innerHtml = render(tpl.html_body, vars);
+
+    // For ticket assignment, explicitly attribute the assignment in the body
+    // so the recipient sees who assigned the ticket to whom.
+    if (body.event_key === 'ticket.assigned' && vars.TicketNo) {
+      const engineer = vars.EngineerName || 'the assigned engineer';
+      const actor = vars.ActorName || 'the system';
+      const attribution = `<p style="margin:0 0 14px;font-size:14px;color:#0F172A;font-weight:600;">Ticket ${esc(vars.TicketNo)} has been assigned to ${esc(engineer)} by ${esc(actor)}${vars.ActorEmail ? ` &lt;${esc(vars.ActorEmail)}&gt;` : ''}.</p>`;
+      innerHtml = attribution + innerHtml;
+    }
+
     const html = buildProfessionalEmail({
       eventKey: body.event_key,
       subject,
