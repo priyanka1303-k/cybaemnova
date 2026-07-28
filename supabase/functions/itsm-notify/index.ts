@@ -75,6 +75,12 @@ function buildProfessionalEmail(args: {
   if (ticket?.subject)       rows.push(['Subject', esc(ticket.subject)]);
   if (vars.ClientName)       rows.push(['Client', esc(vars.ClientName)]);
   if (vars.EngineerName)     rows.push(['Assigned Engineer', esc(vars.EngineerName)]);
+  if (eventKey === 'ticket.assigned' && vars.ActorName) {
+    const actorDisplay = vars.ActorEmail
+      ? `${vars.ActorName} <${vars.ActorEmail}>`
+      : vars.ActorName;
+    rows.push(['Assigned By', esc(actorDisplay)]);
+  }
   if (ticket?.status)        rows.push(['Status', esc(String(ticket.status).replace(/_/g, ' ').toUpperCase())]);
   if (ticket?.category)      rows.push(['Category', esc(ticket.category)]);
   if (vars.ResponseDue)      rows.push(['Response Due', esc(vars.ResponseDue)]);
@@ -241,10 +247,26 @@ Deno.serve(async (req) => {
       MOM: '',
       ClientName: '',
       EngineerName: '',
+      ActorName: '',
+      ActorEmail: '',
       TicketLink: '',
       PortalLink: '',
       ...(body.extra || {}),
     };
+
+    // Resolve the actor (the user who triggered this event) so we can attribute
+    // the notification in the email body, sender name, and Reply-To header.
+    if (body.actor_user_id) {
+      const { data: actor } = await supabase
+        .from('profiles')
+        .select('full_name,email')
+        .eq('id', body.actor_user_id)
+        .maybeSingle();
+      if (actor) {
+        vars.ActorName = actor.full_name || vars.ActorName || '';
+        vars.ActorEmail = actor.email || vars.ActorEmail || '';
+      }
+    }
 
     // Resolve app base URL + tenant slug for working email links.
     // Tenant custom domains must win over Lovable preview/runtime origins so email CTAs stay hosted.
@@ -332,7 +354,17 @@ Deno.serve(async (req) => {
     }
 
     const subject = render(tpl.subject, vars);
-    const innerHtml = render(tpl.html_body, vars);
+    let innerHtml = render(tpl.html_body, vars);
+
+    // For ticket assignment, explicitly attribute the assignment in the body
+    // so the recipient sees who assigned the ticket to whom.
+    if (body.event_key === 'ticket.assigned' && vars.TicketNo) {
+      const engineer = vars.EngineerName || 'the assigned engineer';
+      const actor = vars.ActorName || 'the system';
+      const attribution = `<p style="margin:0 0 14px;font-size:14px;color:#0F172A;font-weight:600;">Ticket ${esc(vars.TicketNo)} has been assigned to ${esc(engineer)} by ${esc(actor)}${vars.ActorEmail ? ` &lt;${esc(vars.ActorEmail)}&gt;` : ''}.</p>`;
+      innerHtml = attribution + innerHtml;
+    }
+
     const html = buildProfessionalEmail({
       eventKey: body.event_key,
       subject,
@@ -483,6 +515,19 @@ Deno.serve(async (req) => {
     for (const cc of STATIC_CC) addEmail(cc, 'static_cc');
 
     // Send emails via the same `send-email` function that sales uses (direct SMTP, working).
+    // For ticket.assigned, personalize the sender so the recipient sees who assigned it:
+    //   From: "{Actor} via IT Support" <support@cybaemtech.com>
+    //   Reply-To: {ActorEmail}
+    // send-email locks the header From to the authenticated SMTP account and,
+    // when `from` differs, sets Reply-To to that address.
+    const isAssignEvent = body.event_key === 'ticket.assigned';
+    const senderName = isAssignEvent && vars.ActorName
+      ? `${vars.ActorName} via IT Support`
+      : undefined;
+    const replyToFrom = isAssignEvent && vars.ActorEmail
+      ? vars.ActorEmail
+      : undefined;
+
     const sendPromises: Promise<any>[] = [];
     const logRows: any[] = [];
     for (const [email, info] of emailRecipients) {
@@ -494,6 +539,8 @@ Deno.serve(async (req) => {
           email_type: 'itsm_notification',
           notification_type: body.event_key,
           module_source: 'itsm',
+          ...(senderName ? { sender_name: senderName } : {}),
+          ...(replyToFrom ? { from: replyToFrom } : {}),
         },
       }).catch(e => ({ error: e?.message })));
       logRows.push({
