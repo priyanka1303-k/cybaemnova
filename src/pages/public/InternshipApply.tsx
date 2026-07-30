@@ -176,10 +176,11 @@ const InternshipApply: React.FC = () => {
             .from('applicant-resumes')
             .upload(path, resumeFile, { upsert: true, contentType: resumeFile.type });
           if (!upErr) {
-            const { data: pub } = supabase.storage.from('applicant-resumes').getPublicUrl(path);
+            // applicant-resumes is a private bucket: store the storage reference,
+            // staff resolve it to a short-lived signed URL when viewing.
             await supabase.rpc('attach_application_resume' as any, {
               p_application_id: applicationId,
-              p_resume_url: pub.publicUrl,
+              p_resume_url: `applicant-resumes/${path}`,
             });
           }
         } catch {} finally { setUploadingResume(false); }
