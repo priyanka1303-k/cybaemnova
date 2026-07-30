@@ -343,9 +343,9 @@ const CandidateDetailSheet: React.FC<Props> = ({ candidate: candidateProp, open,
                     <FileText className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
                     <p className="text-sm font-medium">Resume Available</p>
                     <Button size="sm" variant="outline" className="mt-2" asChild>
-                      <a href={candidate.resume_url} target="_blank" rel="noopener noreferrer">
+                      <StorageRefLink storageRef={candidate.resume_url}>
                         <ExternalLink className="w-3 h-3 mr-1" />View Resume
-                      </a>
+                      </StorageRefLink>
                     </Button>
                   </CardContent>
                 </Card>
