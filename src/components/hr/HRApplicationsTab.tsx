@@ -1,3 +1,4 @@
+import { StorageRefLink } from '@/components/storage/StorageRefLink';
 import React, { useMemo, useState } from 'react';
 import { useTenant } from '@/contexts/TenantContext';
 import {
@@ -269,14 +270,12 @@ const ApplicationDetailSheet: React.FC<{ application?: HRApplication; onClose: (
               <div className="col-span-2">
                 <div className="text-xs text-muted-foreground mb-1">Resume / CV</div>
                 {application.resume_url ? (
-                  <a
-                    href={application.resume_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <StorageRefLink
+                    storageRef={application.resume_url}
                     className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
                   >
                     📎 View / Download Resume
-                  </a>
+                  </StorageRefLink>
                 ) : (
                   <span className="text-sm text-muted-foreground">Not attached</span>
                 )}

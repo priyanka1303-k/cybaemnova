@@ -1,3 +1,4 @@
+import { createSignedUrl } from '@/lib/storage/signedUrl';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
@@ -119,8 +120,10 @@ const RichTextEditor = ({ value, onChange, placeholder = "Type '/' for commands 
       const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
       const { error } = await supabase.storage.from('note-attachments').upload(path, file, { upsert: false });
       if (error) throw error;
-      const { data } = supabase.storage.from('note-attachments').getPublicUrl(path);
-      (editor.chain().focus() as any).setImage({ src: data.publicUrl }).run();
+      // note-attachments is a private bucket — use a long-lived signed URL
+      const signedUrl = await createSignedUrl('note-attachments', path);
+      if (!signedUrl) throw new Error('Could not generate a link for the uploaded image');
+      (editor.chain().focus() as any).setImage({ src: signedUrl }).run();
     } catch (e: any) {
       toast({ title: 'Upload failed', description: e.message, variant: 'destructive' });
     }

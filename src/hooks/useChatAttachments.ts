@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { createSignedUrl } from '@/lib/storage/signedUrl';
 
 export interface ChatAttachment {
   id: string;
@@ -38,13 +39,12 @@ export const useChatAttachments = (roomId: string | null) => {
 
       if (uploadError) throw uploadError;
 
-      // Get public URL
-      const { data: urlData } = supabase.storage
-        .from('chat-attachments')
-        .getPublicUrl(fileName);
+      // chat-attachments is a private bucket — mint a long-lived signed URL
+      const signedUrl = await createSignedUrl('chat-attachments', fileName);
+      if (!signedUrl) throw new Error('Could not generate a link for the uploaded file');
 
       return {
-        url: urlData.publicUrl,
+        url: signedUrl,
         name: file.name,
         type: file.type,
         size: file.size,
