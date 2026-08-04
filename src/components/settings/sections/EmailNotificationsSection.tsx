@@ -19,9 +19,10 @@ const EmailNotificationsSection: React.FC = () => (
       <h2 className="text-xl font-semibold text-foreground">Email & Communication</h2>
       <p className="text-sm text-muted-foreground">Email accounts, templates, signatures, branding, domain setup & notifications</p>
     </div>
-    <Tabs defaultValue="accounts" className="space-y-4">
+    <Tabs defaultValue="master" className="space-y-4">
       <div className="overflow-x-auto -mx-1 px-1 pb-1">
         <TabsList className="bg-muted/50 border inline-flex min-w-max">
+          <TabsTrigger value="master" className="gap-2 text-xs"><Crown className="h-3.5 w-3.5" />Master Sender</TabsTrigger>
           <TabsTrigger value="accounts" className="gap-2 text-xs"><Server className="h-3.5 w-3.5" />Accounts</TabsTrigger>
           <TabsTrigger value="identities" className="gap-2 text-xs"><IdCard className="h-3.5 w-3.5" />Identities</TabsTrigger>
           <TabsTrigger value="templates" className="gap-2 text-xs"><FileText className="h-3.5 w-3.5" />Templates</TabsTrigger>
@@ -33,6 +34,7 @@ const EmailNotificationsSection: React.FC = () => (
           <TabsTrigger value="welcome" className="gap-2 text-xs"><Mail className="h-3.5 w-3.5" />Welcome</TabsTrigger>
         </TabsList>
       </div>
+      <TabsContent value="master"><MasterSenderSettings /></TabsContent>
       <TabsContent value="accounts"><UnifiedEmailAccountsPanel /></TabsContent>
       <TabsContent value="identities"><DomainEmailIdentityManager /></TabsContent>
       <TabsContent value="templates"><EmailTemplateManager /></TabsContent>
@@ -40,9 +42,15 @@ const EmailNotificationsSection: React.FC = () => (
       <TabsContent value="branding"><EmailBrandingSettings /></TabsContent>
       <TabsContent value="domain"><DomainAuthenticationSetup /></TabsContent>
       <TabsContent value="health"><DomainHealthDashboard /></TabsContent>
-      <TabsContent value="notifications"><AdminNotificationManager /></TabsContent>
+      <TabsContent value="notifications">
+        <div className="space-y-6">
+          <AdminNotificationManager />
+          <WelcomeEmailCard />
+        </div>
+      </TabsContent>
       <TabsContent value="welcome"><WelcomeEmailCard /></TabsContent>
     </Tabs>
+
   </div>
 );
 
