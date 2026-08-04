@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FileText, PenLine, Palette, Bell, Mail, Globe, Server, Activity, IdCard } from 'lucide-react';
+import { FileText, PenLine, Palette, Bell, Mail, Globe, Server, Activity, IdCard, Crown } from 'lucide-react';
 import EmailTemplateManager from '@/components/settings/EmailTemplateManager';
 import EmailSignatureDesigner from '@/components/email/EmailSignatureDesigner';
 import EmailBrandingSettings from '@/components/email/EmailBrandingSettings';
@@ -10,6 +10,8 @@ import DomainAuthenticationSetup from '@/components/settings/DomainAuthenticatio
 import UnifiedEmailAccountsPanel from '@/components/email/UnifiedEmailAccountsPanel';
 import DomainHealthDashboard from '@/components/settings/DomainHealthDashboard';
 import DomainEmailIdentityManager from '@/components/email/DomainEmailIdentityManager';
+import MasterSenderSettings from '@/components/settings/MasterSenderSettings';
+
 
 const EmailNotificationsSection: React.FC = () => (
   <div className="space-y-6">
