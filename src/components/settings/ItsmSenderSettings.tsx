@@ -376,6 +376,10 @@ const ItsmSenderSettings: React.FC = () => {
                 />
               </div>
             </div>
+            </>
+            )}
+
+
 
             {aliasMismatch && (
               <Alert variant="destructive">
