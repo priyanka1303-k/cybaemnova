@@ -30,8 +30,7 @@ const EmailNotificationsSection: React.FC = () => (
           <TabsTrigger value="branding" className="gap-2 text-xs"><Palette className="h-3.5 w-3.5" />Branding</TabsTrigger>
           <TabsTrigger value="domain" className="gap-2 text-xs"><Globe className="h-3.5 w-3.5" />Domain</TabsTrigger>
           <TabsTrigger value="health" className="gap-2 text-xs"><Activity className="h-3.5 w-3.5" />Health</TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-2 text-xs"><Bell className="h-3.5 w-3.5" />Notifications</TabsTrigger>
-          <TabsTrigger value="welcome" className="gap-2 text-xs"><Mail className="h-3.5 w-3.5" />Welcome</TabsTrigger>
+          <TabsTrigger value="notifications" className="gap-2 text-xs"><Bell className="h-3.5 w-3.5" />Notifications & Welcome</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="master"><MasterSenderSettings /></TabsContent>
@@ -48,7 +47,6 @@ const EmailNotificationsSection: React.FC = () => (
           <WelcomeEmailCard />
         </div>
       </TabsContent>
-      <TabsContent value="welcome"><WelcomeEmailCard /></TabsContent>
     </Tabs>
 
   </div>
