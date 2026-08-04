@@ -525,23 +525,47 @@ Deno.serve(async (req) => {
       .eq('is_enabled', true)
       .maybeSingle();
 
-    const itsmSmtpConfig = itsmSmtp?.smtp_host
-      ? {
+    // support@ is a SHARED mailbox: it has no password of its own. When the ITSM
+    // profile carries no credentials we authenticate with the master `smtp`
+    // account and send *as* the support alias (Send As / shared mailbox rights).
+    let itsmSmtpConfig: Record<string, unknown> | undefined;
+    if (itsmSmtp) {
+      const hasOwnCreds = Boolean(itsmSmtp.smtp_host && itsmSmtp.smtp_username && itsmSmtp.smtp_password_encrypted);
+      if (hasOwnCreds) {
+        itsmSmtpConfig = {
           host: itsmSmtp.smtp_host,
           port: itsmSmtp.smtp_port || 587,
           encryption: itsmSmtp.smtp_encryption || 'tls',
-          username: itsmSmtp.smtp_username || '',
-          password: itsmSmtp.smtp_password_encrypted || '',
+          username: itsmSmtp.smtp_username,
+          password: itsmSmtp.smtp_password_encrypted,
           from_name: itsmSmtp.smtp_from_name || 'IT Support',
-          from_email: itsmSmtp.from_email || itsmSmtp.smtp_username || '',
+          from_email: itsmSmtp.from_email || itsmSmtp.smtp_username,
+        };
+      } else {
+        const { data: masterSmtp } = await supabase
+          .from('integration_settings')
+          .select('*')
+          .eq('integration_name', 'smtp')
+          .maybeSingle();
+        if (masterSmtp?.smtp_host && masterSmtp?.smtp_username) {
+          itsmSmtpConfig = {
+            host: masterSmtp.smtp_host,
+            port: masterSmtp.smtp_port || 587,
+            encryption: masterSmtp.smtp_encryption || 'tls',
+            username: masterSmtp.smtp_username,
+            password: masterSmtp.smtp_password_encrypted || '',
+            from_name: itsmSmtp.smtp_from_name || 'IT Support',
+            from_email: itsmSmtp.from_email || 'support@cybaemtech.com',
+          };
         }
-      : undefined;
+      }
+    }
 
-    const ITSM_FROM_EMAIL = itsmSmtpConfig?.from_email || 'support@cybaemtech.com';
+    const ITSM_FROM_EMAIL = (itsmSmtpConfig?.from_email as string) || itsmSmtp?.from_email || 'support@cybaemtech.com';
     const isAssignEvent = body.event_key === 'ticket.assigned';
     const senderName = isAssignEvent && vars.ActorName
       ? `${vars.ActorName} via IT Support`
-      : (itsmSmtpConfig?.from_name || 'IT Support');
+      : ((itsmSmtpConfig?.from_name as string) || itsmSmtp?.smtp_from_name || 'IT Support');
     const replyTo = isAssignEvent && vars.ActorEmail
       ? vars.ActorEmail
       : ITSM_FROM_EMAIL;
