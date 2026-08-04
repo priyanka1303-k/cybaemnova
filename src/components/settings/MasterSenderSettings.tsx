@@ -130,12 +130,14 @@ const MasterSenderSettings: React.FC = () => {
       }
 
       if (applyToAll) {
-        // Keep every other system sender profile (e.g. ITSM) in sync with the master
+        // Keep other system sender profiles in sync with the master.
+        // `smtp_itsm` is excluded — the support desk has its own dedicated mailbox.
         const { error: syncError } = await supabase
           .from('integration_settings')
           .update(payload)
           .eq('provider_type', 'email')
-          .neq('integration_name', 'smtp');
+          .neq('integration_name', 'smtp')
+          .neq('integration_name', 'smtp_itsm');
         if (syncError) console.warn('Sync of secondary senders failed:', syncError.message);
       }
 

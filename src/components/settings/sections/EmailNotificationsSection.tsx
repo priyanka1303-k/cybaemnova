@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FileText, PenLine, Palette, Bell, Mail, Globe, Server, Activity, IdCard, Crown } from 'lucide-react';
+import { FileText, PenLine, Palette, Bell, Mail, Globe, Server, Activity, IdCard, Crown, LifeBuoy } from 'lucide-react';
 import EmailTemplateManager from '@/components/settings/EmailTemplateManager';
 import EmailSignatureDesigner from '@/components/email/EmailSignatureDesigner';
 import EmailBrandingSettings from '@/components/email/EmailBrandingSettings';
@@ -11,6 +11,7 @@ import UnifiedEmailAccountsPanel from '@/components/email/UnifiedEmailAccountsPa
 import DomainHealthDashboard from '@/components/settings/DomainHealthDashboard';
 import DomainEmailIdentityManager from '@/components/email/DomainEmailIdentityManager';
 import MasterSenderSettings from '@/components/settings/MasterSenderSettings';
+import ItsmSenderSettings from '@/components/settings/ItsmSenderSettings';
 
 
 const EmailNotificationsSection: React.FC = () => (
@@ -23,6 +24,7 @@ const EmailNotificationsSection: React.FC = () => (
       <div className="overflow-x-auto -mx-1 px-1 pb-1">
         <TabsList className="bg-muted/50 border inline-flex min-w-max">
           <TabsTrigger value="master" className="gap-2 text-xs"><Crown className="h-3.5 w-3.5" />Master Sender</TabsTrigger>
+          <TabsTrigger value="itsm" className="gap-2 text-xs"><LifeBuoy className="h-3.5 w-3.5" />ITSM Sender</TabsTrigger>
           <TabsTrigger value="accounts" className="gap-2 text-xs"><Server className="h-3.5 w-3.5" />Accounts</TabsTrigger>
           <TabsTrigger value="identities" className="gap-2 text-xs"><IdCard className="h-3.5 w-3.5" />Identities</TabsTrigger>
           <TabsTrigger value="templates" className="gap-2 text-xs"><FileText className="h-3.5 w-3.5" />Templates</TabsTrigger>
@@ -34,6 +36,7 @@ const EmailNotificationsSection: React.FC = () => (
         </TabsList>
       </div>
       <TabsContent value="master"><MasterSenderSettings /></TabsContent>
+      <TabsContent value="itsm"><ItsmSenderSettings /></TabsContent>
       <TabsContent value="accounts"><UnifiedEmailAccountsPanel /></TabsContent>
       <TabsContent value="identities"><DomainEmailIdentityManager /></TabsContent>
       <TabsContent value="templates"><EmailTemplateManager /></TabsContent>

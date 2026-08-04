@@ -514,19 +514,37 @@ Deno.serve(async (req) => {
     // Add static CC
     for (const cc of STATIC_CC) addEmail(cc, 'static_cc');
 
-    // Send emails via the same `send-email` function that sales uses (direct SMTP, working).
-    // For ticket.assigned, personalize the sender so the recipient sees who assigned it:
-    //   From: "{Actor} via IT Support" <support@cybaemtech.com>
-    //   Reply-To: {ActorEmail}
-    // send-email locks the header From to the authenticated SMTP account and,
-    // when `from` differs, sets Reply-To to that address.
+    // All ITSM mail goes out from the dedicated IT Support sender (integration `smtp_itsm`),
+    // configured in Settings → Email & Communication → ITSM Sender.
+    // For ticket.assigned, personalize the display name and reply path:
+    //   From: "{Actor} via IT Support" <support@cybaemtech.com>, Reply-To: {ActorEmail}
+    const { data: itsmSmtp } = await supabase
+      .from('integration_settings')
+      .select('*')
+      .eq('integration_name', 'smtp_itsm')
+      .eq('is_enabled', true)
+      .maybeSingle();
+
+    const itsmSmtpConfig = itsmSmtp?.smtp_host
+      ? {
+          host: itsmSmtp.smtp_host,
+          port: itsmSmtp.smtp_port || 587,
+          encryption: itsmSmtp.smtp_encryption || 'tls',
+          username: itsmSmtp.smtp_username || '',
+          password: itsmSmtp.smtp_password_encrypted || '',
+          from_name: itsmSmtp.smtp_from_name || 'IT Support',
+          from_email: itsmSmtp.from_email || itsmSmtp.smtp_username || '',
+        }
+      : undefined;
+
+    const ITSM_FROM_EMAIL = itsmSmtpConfig?.from_email || 'support@cybaemtech.com';
     const isAssignEvent = body.event_key === 'ticket.assigned';
     const senderName = isAssignEvent && vars.ActorName
       ? `${vars.ActorName} via IT Support`
-      : undefined;
-    const replyToFrom = isAssignEvent && vars.ActorEmail
+      : (itsmSmtpConfig?.from_name || 'IT Support');
+    const replyTo = isAssignEvent && vars.ActorEmail
       ? vars.ActorEmail
-      : undefined;
+      : ITSM_FROM_EMAIL;
 
     const sendPromises: Promise<any>[] = [];
     const logRows: any[] = [];
@@ -539,8 +557,11 @@ Deno.serve(async (req) => {
           email_type: 'itsm_notification',
           notification_type: body.event_key,
           module_source: 'itsm',
-          ...(senderName ? { sender_name: senderName } : {}),
-          ...(replyToFrom ? { from: replyToFrom } : {}),
+          sender_name: senderName,
+          from: ITSM_FROM_EMAIL,
+          allow_alias_from: true,
+          reply_to: replyTo,
+          ...(itsmSmtpConfig ? { smtp_config: itsmSmtpConfig } : {}),
         },
       }).catch(e => ({ error: e?.message })));
       logRows.push({

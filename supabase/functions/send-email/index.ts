@@ -40,6 +40,8 @@ interface EmailRequest {
   subject: string;
   html: string;
   from?: string;
+  reply_to?: string;
+  allow_alias_from?: boolean;
   cc?: string[];
   closure_id?: string;
   lead_id?: string;
@@ -128,12 +130,17 @@ const resolveSenderIdentity = (
   config: NormalizedSmtpConfig,
   requestedFrom?: string,
   requestedFromName?: string,
+  requestedReplyTo?: string,
+  allowAliasFrom?: boolean,
 ): ResolvedSenderIdentity => {
   const authenticatedEmail = config.username?.trim() || '';
   const requestedEmail = requestedFrom?.trim() || '';
   const configuredFromEmail = config.from_email?.trim() || '';
   const preferredEmail = isEmailAddress(requestedEmail) ? requestedEmail : configuredFromEmail;
-  const office365RequiresAuthenticatedFrom = isOffice365Host(config.host) && isEmailAddress(authenticatedEmail);
+  // Office 365 rejects arbitrary From headers unless the mailbox has "Send As"
+  // rights on the alias. Callers that own a verified alias pass allow_alias_from.
+  const office365RequiresAuthenticatedFrom =
+    !allowAliasFrom && isOffice365Host(config.host) && isEmailAddress(authenticatedEmail);
   const headerFromEmail = office365RequiresAuthenticatedFrom
     ? authenticatedEmail
     : preferredEmail || authenticatedEmail;
@@ -143,9 +150,11 @@ const resolveSenderIdentity = (
     throw new Error('Invalid sender email address. Please configure a valid SMTP username or From email.');
   }
 
-  const replyTo = isEmailAddress(preferredEmail) && preferredEmail.toLowerCase() !== headerFromEmail.toLowerCase()
-    ? preferredEmail
-    : undefined;
+  const fallbackReplyTo =
+    isEmailAddress(preferredEmail) && preferredEmail.toLowerCase() !== headerFromEmail.toLowerCase()
+      ? preferredEmail
+      : undefined;
+  const replyTo = isEmailAddress(requestedReplyTo) ? requestedReplyTo!.trim() : fallbackReplyTo;
 
   return {
     envelopeFrom,
@@ -451,8 +460,10 @@ async function sendSmtpEmail(
   ccRecipients?: string[],
   requestedFrom?: string,
   requestedFromName?: string,
+  requestedReplyTo?: string,
+  allowAliasFrom?: boolean,
 ) {
-  const senderIdentity = resolveSenderIdentity(config, requestedFrom, requestedFromName);
+  const senderIdentity = resolveSenderIdentity(config, requestedFrom, requestedFromName, requestedReplyTo, allowAliasFrom);
 
   console.log('SMTP Email Request:', {
     host: config.host,
@@ -621,6 +632,8 @@ Deno.serve(async (req) => {
       subject,
       html,
       from,
+      reply_to,
+      allow_alias_from,
       cc,
       closure_id,
       lead_id,
@@ -682,11 +695,17 @@ Deno.serve(async (req) => {
 
     if (smtpResolution.config) {
       console.log(`Using SMTP configuration from ${smtpResolution.source}`);
-      const senderIdentity = resolveSenderIdentity(smtpResolution.config, requestedFrom, requestedFromName);
+      const senderIdentity = resolveSenderIdentity(
+        smtpResolution.config,
+        requestedFrom,
+        requestedFromName,
+        reply_to,
+        allow_alias_from,
+      );
 
       if (senderIdentity.replyTo) {
         console.log(
-          `SMTP From header locked to authenticated account ${senderIdentity.headerFromEmail}; using Reply-To ${senderIdentity.replyTo}`,
+          `SMTP From header ${senderIdentity.headerFromEmail} (envelope ${senderIdentity.envelopeFrom}); using Reply-To ${senderIdentity.replyTo}`,
         );
       }
 
@@ -700,6 +719,8 @@ Deno.serve(async (req) => {
         cc,
         requestedFrom,
         requestedFromName,
+        reply_to,
+        allow_alias_from,
       );
     } else {
       const resendApiKey = Deno.env.get('RESEND_API_KEY');

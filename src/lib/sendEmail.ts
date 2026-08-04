@@ -22,6 +22,8 @@ export interface SendEmailPayload {
   subject?: string;
   html?: string;
   from?: string;
+  reply_to?: string;
+  allow_alias_from?: boolean;
   closure_id?: string;
   lead_id?: string;
   prospect_id?: string;
