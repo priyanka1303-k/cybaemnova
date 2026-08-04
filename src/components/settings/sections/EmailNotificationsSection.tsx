@@ -1,6 +1,6 @@
 import React from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { FileText, PenLine, Palette, Bell, Mail, Globe, Server, Activity, IdCard, Crown } from 'lucide-react';
+import { FileText, PenLine, Palette, Bell, Mail, Globe, Server, Activity, IdCard, Crown, LifeBuoy } from 'lucide-react';
 import EmailTemplateManager from '@/components/settings/EmailTemplateManager';
 import EmailSignatureDesigner from '@/components/email/EmailSignatureDesigner';
 import EmailBrandingSettings from '@/components/email/EmailBrandingSettings';
