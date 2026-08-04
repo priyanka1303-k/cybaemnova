@@ -2,14 +2,15 @@
 // Input: { event_key, ticket_id?, visit_id?, actor_user_id?, extra? }
 // Resolves stakeholders per routing matrix, renders the template,
 // sends emails via send-notification-email, writes in-app notifications, logs everything.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// @ts-ignore: Deno ESM import
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const STATIC_CC = ['support@cybaemtech.com'];
+const STATIC_CC = ["support@cybaemtech.com"];
 
 interface InvokePayload {
   event_key: string;
@@ -20,40 +21,43 @@ interface InvokePayload {
 }
 
 function render(tpl: string, vars: Record<string, string>): string {
-  return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? '');
+  return tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? "");
 }
 
 const esc = (s: string) =>
-  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
+  );
 
 const PRIORITY_COLORS: Record<string, { bg: string; fg: string; label: string }> = {
-  critical: { bg: '#FEE2E2', fg: '#991B1B', label: 'CRITICAL' },
-  high:     { bg: '#FFEDD5', fg: '#9A3412', label: 'HIGH' },
-  medium:   { bg: '#FEF3C7', fg: '#854D0E', label: 'MEDIUM' },
-  normal:   { bg: '#DBEAFE', fg: '#1E40AF', label: 'NORMAL' },
-  low:      { bg: '#DCFCE7', fg: '#166534', label: 'LOW' },
+  critical: { bg: "#FEE2E2", fg: "#991B1B", label: "CRITICAL" },
+  high: { bg: "#FFEDD5", fg: "#9A3412", label: "HIGH" },
+  medium: { bg: "#FEF3C7", fg: "#854D0E", label: "MEDIUM" },
+  normal: { bg: "#DBEAFE", fg: "#1E40AF", label: "NORMAL" },
+  low: { bg: "#DCFCE7", fg: "#166534", label: "LOW" },
 };
 
 const EVENT_META: Record<string, { accent: string; banner: string; icon: string }> = {
-  'ticket.created':         { accent: '#2383E2', banner: 'New Ticket Created',         icon: '🆕' },
-  'ticket.assigned':        { accent: '#7C3AED', banner: 'Ticket Assigned',             icon: '👤' },
-  'ticket.accepted':        { accent: '#0891B2', banner: 'Ticket Accepted',             icon: '✅' },
-  'ticket.status_changed':  { accent: '#2383E2', banner: 'Ticket Status Updated',       icon: '🔄' },
-  'ticket.client_response': { accent: '#0891B2', banner: 'New Client Response',         icon: '💬' },
-  'ticket.engineer_update': { accent: '#2383E2', banner: 'Engineer Update',             icon: '🛠️' },
-  'ticket.resolved':        { accent: '#16A34A', banner: 'Ticket Resolved',             icon: '✔️' },
-  'ticket.closed':          { accent: '#475569', banner: 'Ticket Closed',               icon: '🔒' },
-  'ticket.reopened':        { accent: '#EA580C', banner: 'Ticket Reopened',             icon: '↩️' },
-  'ticket.escalated':       { accent: '#DC2626', banner: 'Ticket Escalated',            icon: '⚠️' },
-  'visit.scheduled':        { accent: '#2383E2', banner: 'Visit Scheduled',             icon: '📅' },
-  'visit.checked_in':       { accent: '#16A34A', banner: 'Engineer Checked In',         icon: '📍' },
-  'visit.checked_out':      { accent: '#475569', banner: 'Engineer Checked Out',        icon: '🏁' },
-  'sla.warning_24h':        { accent: '#F59E0B', banner: 'SLA Warning — 24h remaining', icon: '⏰' },
-  'sla.warning_12h':        { accent: '#F59E0B', banner: 'SLA Warning — 12h remaining', icon: '⏰' },
-  'sla.warning_4h':         { accent: '#EA580C', banner: 'SLA Warning — 4h remaining',  icon: '⏰' },
-  'sla.warning_1h':         { accent: '#DC2626', banner: 'SLA Warning — 1h remaining',  icon: '🚨' },
-  'sla.breached':           { accent: '#991B1B', banner: 'SLA BREACHED',                icon: '🚨' },
-  'approval.requested':     { accent: '#7C3AED', banner: 'Approval Requested',          icon: '🔔' },
+  "ticket.created": { accent: "#2383E2", banner: "New Ticket Created", icon: "🆕" },
+  "ticket.assigned": { accent: "#7C3AED", banner: "Ticket Assigned", icon: "👤" },
+  "ticket.accepted": { accent: "#0891B2", banner: "Ticket Accepted", icon: "✅" },
+  "ticket.status_changed": { accent: "#2383E2", banner: "Ticket Status Updated", icon: "🔄" },
+  "ticket.client_response": { accent: "#0891B2", banner: "New Client Response", icon: "💬" },
+  "ticket.engineer_update": { accent: "#2383E2", banner: "Engineer Update", icon: "🛠️" },
+  "ticket.resolved": { accent: "#16A34A", banner: "Ticket Resolved", icon: "✔️" },
+  "ticket.closed": { accent: "#475569", banner: "Ticket Closed", icon: "🔒" },
+  "ticket.reopened": { accent: "#EA580C", banner: "Ticket Reopened", icon: "↩️" },
+  "ticket.escalated": { accent: "#DC2626", banner: "Ticket Escalated", icon: "⚠️" },
+  "visit.scheduled": { accent: "#2383E2", banner: "Visit Scheduled", icon: "📅" },
+  "visit.checked_in": { accent: "#16A34A", banner: "Engineer Checked In", icon: "📍" },
+  "visit.checked_out": { accent: "#475569", banner: "Engineer Checked Out", icon: "🏁" },
+  "sla.warning_24h": { accent: "#F59E0B", banner: "SLA Warning — 24h remaining", icon: "⏰" },
+  "sla.warning_12h": { accent: "#F59E0B", banner: "SLA Warning — 12h remaining", icon: "⏰" },
+  "sla.warning_4h": { accent: "#EA580C", banner: "SLA Warning — 4h remaining", icon: "⏰" },
+  "sla.warning_1h": { accent: "#DC2626", banner: "SLA Warning — 1h remaining", icon: "🚨" },
+  "sla.breached": { accent: "#991B1B", banner: "SLA BREACHED", icon: "🚨" },
+  "approval.requested": { accent: "#7C3AED", banner: "Approval Requested", icon: "🔔" },
 };
 
 function buildProfessionalEmail(args: {
@@ -65,50 +69,52 @@ function buildProfessionalEmail(args: {
   vars: Record<string, string>;
 }): string {
   const { eventKey, subject, innerHtml, ticket, visit, vars } = args;
-  const meta = EVENT_META[eventKey] || { accent: '#2383E2', banner: subject, icon: '📧' };
-  const prio = PRIORITY_COLORS[(ticket?.priority || 'normal').toLowerCase()] || PRIORITY_COLORS.normal;
-  const ticketLink = vars.TicketLink || '#';
-  const portalLink = vars.PortalLink || '#';
+  const meta = EVENT_META[eventKey] || { accent: "#2383E2", banner: subject, icon: "📧" };
+  const prio = PRIORITY_COLORS[(ticket?.priority || "normal").toLowerCase()] || PRIORITY_COLORS.normal;
+  const ticketLink = vars.TicketLink || "#";
+  const portalLink = vars.PortalLink || "#";
 
   const rows: Array<[string, string]> = [];
-  if (ticket?.ticket_number) rows.push(['Ticket #', esc(ticket.ticket_number)]);
-  if (ticket?.subject)       rows.push(['Subject', esc(ticket.subject)]);
-  if (vars.ClientName)       rows.push(['Client', esc(vars.ClientName)]);
-  if (vars.EngineerName)     rows.push(['Assigned Engineer', esc(vars.EngineerName)]);
-  if (eventKey === 'ticket.assigned' && vars.ActorName) {
-    const actorDisplay = vars.ActorEmail
-      ? `${vars.ActorName} <${vars.ActorEmail}>`
-      : vars.ActorName;
-    rows.push(['Assigned By', esc(actorDisplay)]);
+  if (ticket?.ticket_number) rows.push(["Ticket #", esc(ticket.ticket_number)]);
+  if (ticket?.subject) rows.push(["Subject", esc(ticket.subject)]);
+  if (vars.ClientName) rows.push(["Client", esc(vars.ClientName)]);
+  if (vars.EngineerName) rows.push(["Assigned Engineer", esc(vars.EngineerName)]);
+  if (eventKey === "ticket.assigned" && vars.ActorName) {
+    const actorDisplay = vars.ActorEmail ? `${vars.ActorName} <${vars.ActorEmail}>` : vars.ActorName;
+    rows.push(["Assigned By", esc(actorDisplay)]);
+  } else if (vars.ActorName) {
+    rows.push(["Assigned By", esc(vars.ActorName)]);
   }
-  if (ticket?.status)        rows.push(['Status', esc(String(ticket.status).replace(/_/g, ' ').toUpperCase())]);
-  if (ticket?.category)      rows.push(['Category', esc(ticket.category)]);
-  if (vars.ResponseDue)      rows.push(['Response Due', esc(vars.ResponseDue)]);
-  if (vars.ResolveDue)       rows.push(['Resolution Due', esc(vars.ResolveDue)]);
-  if (vars.SLA)              rows.push(['SLA', esc(vars.SLA)]);
-  if (visit?.visit_date)     rows.push(['Visit Date', esc(vars.VisitDate)]);
-  if (vars.Location)         rows.push(['Location', esc(vars.Location)]);
-  if (vars.Purpose)          rows.push(['Purpose', esc(vars.Purpose)]);
+  if (ticket?.status) rows.push(["Status", esc(String(ticket.status).replace(/_/g, " ").toUpperCase())]);
+  if (ticket?.category) rows.push(["Category", esc(ticket.category)]);
+  if (vars.ResponseDue) rows.push(["Response Due", esc(vars.ResponseDue)]);
+  if (vars.ResolveDue) rows.push(["Resolution Due", esc(vars.ResolveDue)]);
+  if (vars.SLA) rows.push(["SLA", esc(vars.SLA)]);
+  if (visit?.visit_date) rows.push(["Visit Date", esc(vars.VisitDate)]);
+  if (vars.Location) rows.push(["Location", esc(vars.Location)]);
+  if (vars.Purpose) rows.push(["Purpose", esc(vars.Purpose)]);
 
   const detailRows = rows
-    .map(([k, v]) => `
+    .map(
+      ([k, v]) => `
       <tr>
         <td style="padding:10px 14px;background:#F8FAFC;color:#64748B;font-size:13px;font-weight:500;width:170px;border-bottom:1px solid #E2E8F0;vertical-align:top;">${k}</td>
         <td style="padding:10px 14px;color:#0F172A;font-size:13px;font-weight:600;border-bottom:1px solid #E2E8F0;">${v}</td>
-      </tr>`)
-    .join('');
+      </tr>`,
+    )
+    .join("");
 
   const priorityBadge = ticket?.priority
     ? `<span style="display:inline-block;padding:4px 10px;border-radius:4px;background:${prio.bg};color:${prio.fg};font-size:11px;font-weight:700;letter-spacing:0.5px;">${prio.label} PRIORITY</span>`
-    : '';
+    : "";
 
-  const isSlaEvent = eventKey.startsWith('sla.');
+  const isSlaEvent = eventKey.startsWith("sla.");
   const alertBanner = isSlaEvent
     ? `<div style="margin:0 0 20px;padding:14px 18px;background:#FEF2F2;border-left:4px solid ${meta.accent};border-radius:6px;">
          <p style="margin:0;color:#991B1B;font-size:13px;font-weight:600;">${meta.icon} ${esc(meta.banner)}</p>
          <p style="margin:6px 0 0;color:#7F1D1D;font-size:12px;">Immediate attention required to avoid SLA breach.</p>
        </div>`
-    : '';
+    : "";
 
   const year = new Date().getFullYear();
 
@@ -130,7 +136,7 @@ function buildProfessionalEmail(args: {
             <td align="right" style="color:#FFFFFF;font-size:12px;opacity:0.9;">Support &amp; Service Desk</td>
           </tr></table>
           <h1 style="margin:14px 0 0;color:#FFFFFF;font-size:22px;font-weight:700;line-height:1.3;">${meta.icon} ${esc(meta.banner)}</h1>
-          ${ticket?.ticket_number ? `<p style="margin:6px 0 0;color:rgba(255,255,255,0.95);font-size:14px;font-weight:500;">Ticket ${esc(ticket.ticket_number)}${priorityBadge ? ' &nbsp; ' + priorityBadge : ''}</p>` : ''}
+          ${ticket?.ticket_number ? `<p style="margin:6px 0 0;color:rgba(255,255,255,0.95);font-size:14px;font-weight:500;">Ticket ${esc(ticket.ticket_number)}${priorityBadge ? " &nbsp; " + priorityBadge : ""}</p>` : ""}
         </td></tr>
 
         <!-- Body -->
@@ -138,19 +144,31 @@ function buildProfessionalEmail(args: {
           ${alertBanner}
           <div style="font-size:14px;line-height:1.65;color:#334155;margin:0 0 22px;">${innerHtml}</div>
 
-          ${detailRows ? `
+          ${
+            detailRows
+              ? `
           <h3 style="margin:24px 0 12px;color:#0F172A;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Ticket Details</h3>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;">
             ${detailRows}
-          </table>` : ''}
+          </table>`
+              : ""
+          }
 
-          ${ticket?.description ? `
+          ${
+            ticket?.description
+              ? `
           <h3 style="margin:24px 0 8px;color:#0F172A;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Description</h3>
-          <div style="padding:14px 16px;background:#F8FAFC;border-radius:8px;border:1px solid #E2E8F0;font-size:13px;color:#475569;line-height:1.6;white-space:pre-wrap;">${esc(String(ticket.description).slice(0, 800))}${String(ticket.description).length > 800 ? '…' : ''}</div>` : ''}
+          <div style="padding:14px 16px;background:#F8FAFC;border-radius:8px;border:1px solid #E2E8F0;font-size:13px;color:#475569;line-height:1.6;white-space:pre-wrap;">${esc(String(ticket.description).slice(0, 800))}${String(ticket.description).length > 800 ? "…" : ""}</div>`
+              : ""
+          }
 
-          ${vars.Resolution ? `
+          ${
+            vars.Resolution
+              ? `
           <h3 style="margin:24px 0 8px;color:#0F172A;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Resolution</h3>
-          <div style="padding:14px 16px;background:#F0FDF4;border-radius:8px;border:1px solid #BBF7D0;font-size:13px;color:#166534;line-height:1.6;white-space:pre-wrap;">${esc(vars.Resolution)}</div>` : ''}
+          <div style="padding:14px 16px;background:#F0FDF4;border-radius:8px;border:1px solid #BBF7D0;font-size:13px;color:#166534;line-height:1.6;white-space:pre-wrap;">${esc(vars.Resolution)}</div>`
+              : ""
+          }
 
           <!-- CTA -->
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 8px;">
@@ -192,16 +210,19 @@ function buildProfessionalEmail(args: {
 </html>`;
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+// @ts-ignore
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const body = await req.json() as InvokePayload;
-    if (!body?.event_key) throw new Error('event_key required');
+    const body = (await req.json()) as InvokePayload;
+    if (!body?.event_key) throw new Error("event_key required");
 
     const supabase = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+      // @ts-ignore: Deno runtime
+      Deno.env.get("SUPABASE_URL")!,
+      // @ts-ignore: Deno runtime
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
     // Load ticket (if any)
@@ -210,47 +231,90 @@ Deno.serve(async (req) => {
     let tenantId: string | null = null;
 
     if (body.ticket_id) {
-      const { data } = await supabase
-        .from('support_tickets')
-        .select('*')
-        .eq('id', body.ticket_id)
-        .maybeSingle();
+      const { data } = await supabase.from("support_tickets").select("*").eq("id", body.ticket_id).maybeSingle();
       ticket = data;
       tenantId = ticket?.tenant_id ?? null;
     }
     if (body.visit_id) {
-      const { data } = await supabase
-        .from('field_service_visits')
-        .select('*')
-        .eq('id', body.visit_id)
-        .maybeSingle();
+      const { data } = await supabase.from("field_service_visits").select("*").eq("id", body.visit_id).maybeSingle();
       visit = data;
       tenantId = tenantId || visit?.tenant_id || null;
     }
 
+    // Resolve actor user info (logged in user who performed the action, e.g. Priyanka or Sujay)
+    let actorId = body.actor_user_id;
+    if (!actorId) {
+      const authHeader = req.headers.get("authorization");
+      if (authHeader?.startsWith("Bearer ")) {
+        try {
+          const token = authHeader.replace("Bearer ", "");
+          const {
+            data: { user },
+          } = await supabase.auth.getUser(token);
+          if (user?.id) actorId = user.id;
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+
+    let actorEmail = "support@cybaemtech.com";
+    let actorName = "IT Support";
+    if (actorId) {
+      const { data: userConfig } = await supabase
+        .from("user_email_configs")
+        .select("email_address, from_name")
+        .eq("user_id", actorId)
+        .order("is_default", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (userConfig?.email_address) {
+        actorEmail = userConfig.email_address;
+        actorName = userConfig.from_name || actorEmail.split("@")[0];
+      } else {
+        const { data: actorProf } = await supabase
+          .from("profiles")
+          .select("email, full_name")
+          .eq("id", actorId)
+          .maybeSingle();
+        if (actorProf?.email) {
+          actorEmail = actorProf.email;
+          actorName = actorProf.full_name || actorProf.email.split("@")[0];
+        }
+      }
+    }
+
+    const actorDisplay =
+      actorId && actorEmail !== "support@cybaemtech.com" ? `${actorName} (${actorEmail})` : actorName;
+
     // Build variable bag
     const vars: Record<string, string> = {
-      TicketNo: ticket?.ticket_number || '',
-      Subject: ticket?.subject || '',
-      Priority: ticket?.priority || '',
-      Status: ticket?.status || '',
-      Resolution: ticket?.resolution_notes || '',
-      ResponseDue: ticket?.response_due_at ? new Date(ticket.response_due_at).toLocaleString() : '',
-      ResolveDue: ticket?.resolution_due_at ? new Date(ticket.resolution_due_at).toLocaleString() : (ticket?.sla_deadline ? new Date(ticket.sla_deadline).toLocaleString() : ''),
-      SLA: ticket?.sla_hours ? `${ticket.sla_hours}h` : '',
-      VisitDate: visit?.visit_date || '',
-      Location: visit?.location || '',
-      Purpose: visit?.visit_title || visit?.visit_type || '',
-      CheckInTime: visit?.check_in_time ? new Date(visit.check_in_time).toLocaleString() : '',
-      CheckOutTime: visit?.check_out_time ? new Date(visit.check_out_time).toLocaleString() : '',
-      Summary: '',
-      MOM: '',
-      ClientName: '',
-      EngineerName: '',
-      ActorName: '',
-      ActorEmail: '',
-      TicketLink: '',
-      PortalLink: '',
+      TicketNo: ticket?.ticket_number || "",
+      Subject: ticket?.subject || "",
+      Priority: ticket?.priority || "",
+      Status: ticket?.status || "",
+      Resolution: ticket?.resolution_notes || "",
+      ResponseDue: ticket?.response_due_at ? new Date(ticket.response_due_at).toLocaleString() : "",
+      ResolveDue: ticket?.resolution_due_at
+        ? new Date(ticket.resolution_due_at).toLocaleString()
+        : ticket?.sla_deadline
+          ? new Date(ticket.sla_deadline).toLocaleString()
+          : "",
+      SLA: ticket?.sla_hours ? `${ticket.sla_hours}h` : "",
+      VisitDate: visit?.visit_date || "",
+      Location: visit?.location || "",
+      Purpose: visit?.visit_title || visit?.visit_type || "",
+      CheckInTime: visit?.check_in_time ? new Date(visit.check_in_time).toLocaleString() : "",
+      CheckOutTime: visit?.check_out_time ? new Date(visit.check_out_time).toLocaleString() : "",
+      Summary: "",
+      MOM: "",
+      ClientName: "",
+      EngineerName: "",
+      ActorName: actorDisplay,
+      ActorEmail: actorEmail,
+      TicketLink: "",
+      PortalLink: "",
       ...(body.extra || {}),
     };
 
@@ -258,13 +322,13 @@ Deno.serve(async (req) => {
     // the notification in the email body, sender name, and Reply-To header.
     if (body.actor_user_id) {
       const { data: actor } = await supabase
-        .from('profiles')
-        .select('full_name,email')
-        .eq('id', body.actor_user_id)
+        .from("profiles")
+        .select("full_name,email")
+        .eq("id", body.actor_user_id)
         .maybeSingle();
       if (actor) {
-        vars.ActorName = actor.full_name || vars.ActorName || '';
-        vars.ActorEmail = actor.email || vars.ActorEmail || '';
+        vars.ActorName = actor.full_name || vars.ActorName || "";
+        vars.ActorEmail = actor.email || vars.ActorEmail || "";
       }
     }
 
@@ -272,85 +336,109 @@ Deno.serve(async (req) => {
     // Tenant custom domains must win over Lovable preview/runtime origins so email CTAs stay hosted.
     const extraBaseUrl = (body.extra as any)?.base_url as string | undefined;
     delete (vars as any).base_url;
-    const reqOrigin = req.headers.get('origin');
-    let refererOrigin = '';
-    try { const r = req.headers.get('referer'); if (r) refererOrigin = new URL(r).origin; } catch { /* ignore */ }
+    const reqOrigin = req.headers.get("origin");
+    let refererOrigin = "";
+    try {
+      const r = req.headers.get("referer");
+      if (r) refererOrigin = new URL(r).origin;
+    } catch {
+      /* ignore */
+    }
     const isPreviewOrigin = (o: string) => /lovableproject\.com|lovable\.app/i.test(o);
     const normalizeUrl = (value?: string | null) => {
-      if (!value) return '';
-      const trimmed = String(value).trim().replace(/\/$/, '');
-      if (!trimmed) return '';
+      if (!value) return "";
+      const trimmed = String(value).trim().replace(/\/$/, "");
+      if (!trimmed) return "";
       return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
     };
     const usableNonPreview = (value?: string | null) => {
       const normalized = normalizeUrl(value);
-      return normalized && !isPreviewOrigin(normalized) ? normalized : '';
+      return normalized && !isPreviewOrigin(normalized) ? normalized : "";
     };
     // Look up a verified custom domain for this tenant (preferred over preview URLs)
-    let tenantDomain = '';
-    let tenantSlug = 'default';
+    let tenantDomain = "";
+    let tenantSlug = "default";
     if (tenantId) {
       const { data: dom } = await supabase
-        .from('client_brand_domains')
-        .select('domain, verified_at')
-        .eq('tenant_id', tenantId)
-        .eq('dns_status', 'verified')
-        .order('verified_at', { ascending: false, nullsFirst: false })
+        .from("client_brand_domains")
+        .select("domain, verified_at")
+        .eq("tenant_id", tenantId)
+        .eq("dns_status", "verified")
+        .order("verified_at", { ascending: false, nullsFirst: false })
         .limit(1)
         .maybeSingle();
       tenantDomain = usableNonPreview(dom?.domain);
 
       const { data: t } = await supabase
-        .from('tenants')
-        .select('slug, company_domain, subdomain')
-        .eq('id', tenantId)
+        .from("tenants")
+        .select("slug, company_domain, subdomain")
+        .eq("id", tenantId)
         .maybeSingle();
       if (t?.slug) tenantSlug = t.slug;
       tenantDomain = tenantDomain || usableNonPreview(t?.company_domain) || usableNonPreview(t?.subdomain);
     }
-    const envBaseUrl = normalizeUrl(Deno.env.get('APP_BASE_URL'));
+    // @ts-ignore: Deno runtime
+    const envBaseUrl = normalizeUrl(Deno.env.get("APP_BASE_URL"));
     const extraBaseUrlSafe = normalizeUrl(extraBaseUrl);
     // Priority: verified tenant support domain > tenant configured domain (already folded into tenantDomain)
     // > non-preview env/extra/origin > non-preview referer. Preview origins are used only as last resort.
     const APP_BASE_URL = (
-      tenantDomain
-      || (envBaseUrl && !isPreviewOrigin(envBaseUrl) ? envBaseUrl : '')
-      || (extraBaseUrlSafe && !isPreviewOrigin(extraBaseUrlSafe) ? extraBaseUrlSafe : '')
-      || usableNonPreview(reqOrigin)
-      || usableNonPreview(refererOrigin)
-      || envBaseUrl
-      || extraBaseUrlSafe
-      || normalizeUrl(reqOrigin)
-      || normalizeUrl(refererOrigin)
-      || 'https://7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app'
-    ).replace(/\/$/, '');
-    vars.TicketLink = ticket ? `${APP_BASE_URL}/support/${tenantSlug}/tickets/${ticket.id}` : '';
+      tenantDomain ||
+      (envBaseUrl && !isPreviewOrigin(envBaseUrl) ? envBaseUrl : "") ||
+      (extraBaseUrlSafe && !isPreviewOrigin(extraBaseUrlSafe) ? extraBaseUrlSafe : "") ||
+      usableNonPreview(reqOrigin) ||
+      usableNonPreview(refererOrigin) ||
+      envBaseUrl ||
+      extraBaseUrlSafe ||
+      normalizeUrl(reqOrigin) ||
+      normalizeUrl(refererOrigin) ||
+      "https://7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0.lovable.app"
+    ).replace(/\/$/, "");
+    vars.TicketLink = ticket ? `${APP_BASE_URL}/support/${tenantSlug}/tickets/${ticket.id}` : "";
     vars.PortalLink = `${APP_BASE_URL}/support/${tenantSlug}/login`;
 
     // Resolve client + engineer names
     if (ticket?.client_id) {
-      const { data: c } = await supabase.from('clients').select('name,email,company_name').eq('id', ticket.client_id).maybeSingle();
-      if (c) vars.ClientName = c.name || c.company_name || '';
+      const { data: c } = await supabase
+        .from("clients")
+        .select("name,email,company_name")
+        .eq("id", ticket.client_id)
+        .maybeSingle();
+      if (c) vars.ClientName = c.name || c.company_name || "";
     }
     if (ticket?.assigned_to) {
-      const { data: e } = await supabase.from('profiles').select('full_name,email').eq('id', ticket.assigned_to).maybeSingle();
-      if (e) vars.EngineerName = e.full_name || '';
+      const { data: e } = await supabase
+        .from("profiles")
+        .select("full_name,email")
+        .eq("id", ticket.assigned_to)
+        .maybeSingle();
+      if (e) vars.EngineerName = e.full_name || "";
     }
 
     // Load template (tenant override -> global)
     let tpl: any = null;
     if (tenantId) {
-      const { data } = await supabase.from('itsm_email_templates')
-        .select('*').eq('tenant_id', tenantId).eq('event_key', body.event_key).maybeSingle();
+      const { data } = await supabase
+        .from("itsm_email_templates")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .eq("event_key", body.event_key)
+        .maybeSingle();
       tpl = data;
     }
     if (!tpl) {
-      const { data } = await supabase.from('itsm_email_templates')
-        .select('*').is('tenant_id', null).eq('event_key', body.event_key).maybeSingle();
+      const { data } = await supabase
+        .from("itsm_email_templates")
+        .select("*")
+        .is("tenant_id", null)
+        .eq("event_key", body.event_key)
+        .maybeSingle();
       tpl = data;
     }
     if (!tpl || tpl.enabled === false) {
-      return new Response(JSON.stringify({ skipped: 'no template' }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ skipped: "no template" }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const subject = render(tpl.subject, vars);
@@ -358,10 +446,10 @@ Deno.serve(async (req) => {
 
     // For ticket assignment, explicitly attribute the assignment in the body
     // so the recipient sees who assigned the ticket to whom.
-    if (body.event_key === 'ticket.assigned' && vars.TicketNo) {
-      const engineer = vars.EngineerName || 'the assigned engineer';
-      const actor = vars.ActorName || 'the system';
-      const attribution = `<p style="margin:0 0 14px;font-size:14px;color:#0F172A;font-weight:600;">Ticket ${esc(vars.TicketNo)} has been assigned to ${esc(engineer)} by ${esc(actor)}${vars.ActorEmail ? ` &lt;${esc(vars.ActorEmail)}&gt;` : ''}.</p>`;
+    if (body.event_key === "ticket.assigned" && vars.TicketNo) {
+      const engineer = vars.EngineerName || "the assigned engineer";
+      const actor = vars.ActorName || "the system";
+      const attribution = `<p style="margin:0 0 14px;font-size:14px;color:#0F172A;font-weight:600;">Ticket ${esc(vars.TicketNo)} has been assigned to ${esc(engineer)} by ${esc(actor)}${vars.ActorEmail ? ` &lt;${esc(vars.ActorEmail)}&gt;` : ""}.</p>`;
       innerHtml = attribution + innerHtml;
     }
 
@@ -377,13 +465,21 @@ Deno.serve(async (req) => {
     // Load routing (tenant override -> global)
     let routing: any[] = [];
     if (tenantId) {
-      const { data } = await supabase.from('itsm_notification_routing')
-        .select('*').eq('tenant_id', tenantId).eq('event_key', body.event_key).eq('enabled', true);
+      const { data } = await supabase
+        .from("itsm_notification_routing")
+        .select("*")
+        .eq("tenant_id", tenantId)
+        .eq("event_key", body.event_key)
+        .eq("enabled", true);
       routing = data || [];
     }
     if (routing.length === 0) {
-      const { data } = await supabase.from('itsm_notification_routing')
-        .select('*').is('tenant_id', null).eq('event_key', body.event_key).eq('enabled', true);
+      const { data } = await supabase
+        .from("itsm_notification_routing")
+        .select("*")
+        .is("tenant_id", null)
+        .eq("event_key", body.event_key)
+        .eq("enabled", true);
       routing = data || [];
     }
 
@@ -394,7 +490,7 @@ Deno.serve(async (req) => {
     const addEmail = (email: string | null | undefined, role: string, user_id?: string) => {
       if (!email) return;
       const key = email.trim().toLowerCase();
-      if (!key.includes('@')) return;
+      if (!key.includes("@")) return;
       if (!emailRecipients.has(key)) emailRecipients.set(key, { user_id, role });
     };
     const addInapp = (uid: string | null | undefined, role: string) => {
@@ -405,94 +501,97 @@ Deno.serve(async (req) => {
     // Collect engineer ids from assignees junction
     let assigneeIds: string[] = [];
     if (ticket?.id) {
-      const { data } = await supabase.from('support_ticket_assignees').select('user_id').eq('ticket_id', ticket.id);
-      assigneeIds = (data || []).map(r => r.user_id);
+      const { data } = await supabase.from("support_ticket_assignees").select("user_id").eq("ticket_id", ticket.id);
+      assigneeIds = (data || []).map((r: any) => r.user_id);
     }
     if (ticket?.assigned_to && !assigneeIds.includes(ticket.assigned_to)) assigneeIds.push(ticket.assigned_to);
 
     // Helper: fetch profile by ids
     const fetchProfiles = async (ids: string[]) => {
       if (!ids.length) return [] as any[];
-      const { data } = await supabase.from('profiles').select('id,email,full_name').in('id', ids);
+      const { data } = await supabase.from("profiles").select("id,email,full_name").in("id", ids);
       return data || [];
     };
 
     const fetchUsersByRoles = async (roles: string[]): Promise<string[]> => {
-      const { data } = await supabase.from('user_roles').select('user_id').in('role', roles as any);
-      const ids = (data || []).map(r => r.user_id);
+      const { data } = await supabase
+        .from("user_roles")
+        .select("user_id")
+        .in("role", roles as any);
+      const ids = (data || []).map((r: any) => r.user_id);
       // limit to tenant
       if (!tenantId || !ids.length) return ids;
-      const { data: profs } = await supabase.from('profiles').select('id').in('id', ids).eq('tenant_id', tenantId);
-      return (profs || []).map(p => p.id);
+      const { data: profs } = await supabase.from("profiles").select("id").in("id", ids).eq("tenant_id", tenantId);
+      return (profs || []).map((p: any) => p.id);
     };
 
     for (const row of routing) {
       const role = row.recipient_role as string;
       const ch = row.channel as string;
 
-      if (role === 'client') {
+      if (role === "client") {
         if (ticket?.client_id) {
-          const { data: c } = await supabase.from('clients').select('email').eq('id', ticket.client_id).maybeSingle();
-          if (ch === 'email') addEmail(c?.email, role);
+          const { data: c } = await supabase.from("clients").select("email").eq("id", ticket.client_id).maybeSingle();
+          if (ch === "email") addEmail(c?.email, role);
         }
-      } else if (role === 'requester') {
-        if (ch === 'email') addEmail(ticket?.contact_person_email, role);
+      } else if (role === "requester") {
+        if (ch === "email") addEmail(ticket?.contact_person_email, role);
         if (ticket?.requester_user_id) {
           const profs = await fetchProfiles([ticket.requester_user_id]);
-          if (ch === 'email' && profs[0]) addEmail(profs[0].email, role, profs[0].id);
-          if (ch === 'inapp') addInapp(ticket.requester_user_id, role);
+          if (ch === "email" && profs[0]) addEmail(profs[0].email, role, profs[0].id);
+          if (ch === "inapp") addInapp(ticket.requester_user_id, role);
         }
-      } else if (role === 'assigned_engineer' || role === 'all_assignees') {
+      } else if (role === "assigned_engineer" || role === "all_assignees") {
         const profs = await fetchProfiles(assigneeIds);
         for (const p of profs) {
-          if (ch === 'email') addEmail(p.email, role, p.id);
-          if (ch === 'inapp') addInapp(p.id, role);
+          if (ch === "email") addEmail(p.email, role, p.id);
+          if (ch === "inapp") addInapp(p.id, role);
         }
-      } else if (role === 'company_admin') {
-        const ids = await fetchUsersByRoles(['admin','tenant_admin','super_admin']);
+      } else if (role === "company_admin") {
+        const ids = await fetchUsersByRoles(["admin", "tenant_admin", "super_admin"]);
         const profs = await fetchProfiles(ids);
         for (const p of profs) {
-          if (ch === 'email') addEmail(p.email, role, p.id);
-          if (ch === 'inapp') addInapp(p.id, role);
+          if (ch === "email") addEmail(p.email, role, p.id);
+          if (ch === "inapp") addInapp(p.id, role);
         }
-      } else if (role === 'team_lead') {
-        const ids = await fetchUsersByRoles(['team_lead','support_team_lead']);
+      } else if (role === "team_lead") {
+        const ids = await fetchUsersByRoles(["team_lead", "support_team_lead"]);
         const profs = await fetchProfiles(ids);
         for (const p of profs) {
-          if (ch === 'email') addEmail(p.email, role, p.id);
-          if (ch === 'inapp') addInapp(p.id, role);
+          if (ch === "email") addEmail(p.email, role, p.id);
+          if (ch === "inapp") addInapp(p.id, role);
         }
-      } else if (role === 'service_manager') {
-        const ids = await fetchUsersByRoles(['service_manager','support_manager','manager']);
+      } else if (role === "service_manager") {
+        const ids = await fetchUsersByRoles(["service_manager", "support_manager", "manager"]);
         const profs = await fetchProfiles(ids);
         for (const p of profs) {
-          if (ch === 'email') addEmail(p.email, role, p.id);
-          if (ch === 'inapp') addInapp(p.id, role);
+          if (ch === "email") addEmail(p.email, role, p.id);
+          if (ch === "inapp") addInapp(p.id, role);
         }
-      } else if (role === 'account_manager') {
+      } else if (role === "account_manager") {
         if (ticket?.account_manager_id) {
           const profs = await fetchProfiles([ticket.account_manager_id]);
-          if (ch === 'email' && profs[0]) addEmail(profs[0].email, role, profs[0].id);
-          if (ch === 'inapp') addInapp(ticket.account_manager_id, role);
+          if (ch === "email" && profs[0]) addEmail(profs[0].email, role, profs[0].id);
+          if (ch === "inapp") addInapp(ticket.account_manager_id, role);
         }
-      } else if (role === 'dept_head') {
-        const ids = await fetchUsersByRoles(['dept_head','department_head','head']);
+      } else if (role === "dept_head") {
+        const ids = await fetchUsersByRoles(["dept_head", "department_head", "head"]);
         const profs = await fetchProfiles(ids);
         for (const p of profs) {
-          if (ch === 'email') addEmail(p.email, role, p.id);
-          if (ch === 'inapp') addInapp(p.id, role);
+          if (ch === "email") addEmail(p.email, role, p.id);
+          if (ch === "inapp") addInapp(p.id, role);
         }
-      } else if (role === 'approver') {
-        const ids = await fetchUsersByRoles(['approver','admin','tenant_admin']);
+      } else if (role === "approver") {
+        const ids = await fetchUsersByRoles(["approver", "admin", "tenant_admin"]);
         const profs = await fetchProfiles(ids);
         for (const p of profs) {
-          if (ch === 'email') addEmail(p.email, role, p.id);
-          if (ch === 'inapp') addInapp(p.id, role);
+          if (ch === "email") addEmail(p.email, role, p.id);
+          if (ch === "inapp") addInapp(p.id, role);
         }
-      } else if (role === 'creator' && ticket?.raised_by) {
+      } else if (role === "creator" && ticket?.raised_by) {
         const profs = await fetchProfiles([ticket.raised_by]);
-        if (ch === 'email' && profs[0]) addEmail(profs[0].email, role, profs[0].id);
-        if (ch === 'inapp') addInapp(ticket.raised_by, role);
+        if (ch === "email" && profs[0]) addEmail(profs[0].email, role, profs[0].id);
+        if (ch === "inapp") addInapp(ticket.raised_by, role);
       }
     }
 
@@ -501,10 +600,13 @@ Deno.serve(async (req) => {
     for (const v of emailRecipients.values()) if (v.user_id) allUserIds.add(v.user_id);
     for (const k of inappRecipients.keys()) allUserIds.add(k);
     if (allUserIds.size) {
-      const { data: prefs } = await supabase.from('itsm_notification_preferences')
-        .select('user_id,mode').eq('event_key', body.event_key).in('user_id', [...allUserIds]);
-      for (const p of (prefs || [])) {
-        if (p.mode === 'off' || p.mode === 'digest') {
+      const { data: prefs } = await supabase
+        .from("itsm_notification_preferences")
+        .select("user_id,mode")
+        .eq("event_key", body.event_key)
+        .in("user_id", [...allUserIds]);
+      for (const p of prefs || []) {
+        if (p.mode === "off" || p.mode === "digest") {
           for (const [k, v] of emailRecipients) if (v.user_id === p.user_id) emailRecipients.delete(k);
           inappRecipients.delete(p.user_id);
         }
@@ -512,122 +614,102 @@ Deno.serve(async (req) => {
     }
 
     // Add static CC
-    for (const cc of STATIC_CC) addEmail(cc, 'static_cc');
+    for (const cc of STATIC_CC) addEmail(cc, "static_cc");
 
-    // All ITSM mail goes out from the dedicated IT Support sender (integration `smtp_itsm`),
-    // configured in Settings → Email & Communication → ITSM Sender.
-    // For ticket.assigned, personalize the display name and reply path:
-    //   From: "{Actor} via IT Support" <support@cybaemtech.com>, Reply-To: {ActorEmail}
-    const { data: itsmSmtp } = await supabase
-      .from('integration_settings')
-      .select('*')
-      .eq('integration_name', 'smtp_itsm')
-      .eq('is_enabled', true)
-      .maybeSingle();
-
-    // support@ is a SHARED mailbox: it has no password of its own. When the ITSM
-    // profile carries no credentials we authenticate with the master `smtp`
-    // account and send *as* the support alias (Send As / shared mailbox rights).
-    let itsmSmtpConfig: Record<string, unknown> | undefined;
-    if (itsmSmtp) {
-      const hasOwnCreds = Boolean(itsmSmtp.smtp_host && itsmSmtp.smtp_username && itsmSmtp.smtp_password_encrypted);
-      if (hasOwnCreds) {
-        itsmSmtpConfig = {
-          host: itsmSmtp.smtp_host,
-          port: itsmSmtp.smtp_port || 587,
-          encryption: itsmSmtp.smtp_encryption || 'tls',
-          username: itsmSmtp.smtp_username,
-          password: itsmSmtp.smtp_password_encrypted,
-          from_name: itsmSmtp.smtp_from_name || 'IT Support',
-          from_email: itsmSmtp.from_email || itsmSmtp.smtp_username,
-        };
-      } else {
-        const { data: masterSmtp } = await supabase
-          .from('integration_settings')
-          .select('*')
-          .eq('integration_name', 'smtp')
-          .maybeSingle();
-        if (masterSmtp?.smtp_host && masterSmtp?.smtp_username) {
-          itsmSmtpConfig = {
-            host: masterSmtp.smtp_host,
-            port: masterSmtp.smtp_port || 587,
-            encryption: masterSmtp.smtp_encryption || 'tls',
-            username: masterSmtp.smtp_username,
-            password: masterSmtp.smtp_password_encrypted || '',
-            from_name: itsmSmtp.smtp_from_name || 'IT Support',
-            from_email: itsmSmtp.from_email || 'support@cybaemtech.com',
-          };
-        }
-      }
-    }
-
-    const ITSM_FROM_EMAIL = (itsmSmtpConfig?.from_email as string) || itsmSmtp?.from_email || 'support@cybaemtech.com';
-    const isAssignEvent = body.event_key === 'ticket.assigned';
-    const senderName = isAssignEvent && vars.ActorName
-      ? `${vars.ActorName} via IT Support`
-      : ((itsmSmtpConfig?.from_name as string) || itsmSmtp?.smtp_from_name || 'IT Support');
-    const replyTo = isAssignEvent && vars.ActorEmail
-      ? vars.ActorEmail
-      : ITSM_FROM_EMAIL;
+    // Send emails via the same `send-email` function that sales uses (direct SMTP, working).
+    // For ticket.assigned, personalize the sender so the recipient sees who assigned it:
+    //   From: "{Actor} via IT Support" <support@cybaemtech.com>
+    //   Reply-To: {ActorEmail}
+    // send-email locks the header From to the authenticated SMTP account and,
+    // when `from` differs, sets Reply-To to that address.
+    const isAssignEvent = body.event_key === "ticket.assigned";
+    const senderName = isAssignEvent && vars.ActorName ? `${vars.ActorName} via IT Support` : undefined;
+    const replyToFrom = isAssignEvent && vars.ActorEmail ? vars.ActorEmail : undefined;
 
     const sendPromises: Promise<any>[] = [];
     const logRows: any[] = [];
     for (const [email, info] of emailRecipients) {
-      sendPromises.push(supabase.functions.invoke('send-email', {
-        body: {
-          to: email,
-          subject,
-          html,
-          email_type: 'itsm_notification',
-          notification_type: body.event_key,
-          module_source: 'itsm',
-          sender_name: senderName,
-          from: ITSM_FROM_EMAIL,
-          allow_alias_from: true,
-          reply_to: replyTo,
-          ...(itsmSmtpConfig ? { smtp_config: itsmSmtpConfig } : {}),
-        },
-      }).catch(e => ({ error: e?.message })));
+      sendPromises.push(
+        supabase.functions
+          .invoke("send-email", {
+            body: {
+              to: email,
+              subject,
+              html,
+              email_type: "itsm_notification",
+              notification_type: body.event_key,
+              module_source: "itsm",
+              ...(senderName ? { sender_name: senderName } : {}),
+              ...(replyToFrom ? { from: replyToFrom } : {}),
+            },
+          })
+          .catch((e: any) => ({ error: e?.message })),
+      );
       logRows.push({
-        tenant_id: tenantId, ticket_id: ticket?.id, visit_id: visit?.id,
-        event_key: body.event_key, recipient_email: email, recipient_user_id: info.user_id,
-        recipient_role: info.role, channel: 'email', status: 'sent', sent_at: new Date().toISOString(),
+        tenant_id: tenantId,
+        ticket_id: ticket?.id,
+        visit_id: visit?.id,
+        event_key: body.event_key,
+        recipient_email: email,
+        recipient_user_id: info.user_id,
+        recipient_role: info.role,
+        channel: "email",
+        status: "sent",
+        sent_at: new Date().toISOString(),
       });
     }
 
     // In-app notifications
     for (const [uid, info] of inappRecipients) {
       // Map to a notification_type that exists in enum; fall back to 'system'
-      sendPromises.push(supabase.from('notifications').insert({
-        user_id: uid,
-        tenant_id: tenantId || '00000000-0000-0000-0000-000000000001',
-        notification_type: 'system' as any,
-        title: subject,
-        message: html.replace(/<[^>]+>/g, ' ').slice(0, 300),
-        related_id: ticket?.id || visit?.id,
-        related_entity_type: ticket ? 'support_ticket' : 'visit',
-        related_entity_id: ticket?.id || visit?.id,
-        module_source: 'itsm',
-        priority: ticket?.priority || 'normal',
-      } as any).then(() => null).catch(e => ({ error: e?.message })));
+      sendPromises.push(
+        supabase
+          .from("notifications")
+          .insert({
+            user_id: uid,
+            tenant_id: tenantId || "00000000-0000-0000-0000-000000000001",
+            notification_type: "system" as any,
+            title: subject,
+            message: html.replace(/<[^>]+>/g, " ").slice(0, 300),
+            related_id: ticket?.id || visit?.id,
+            related_entity_type: ticket ? "support_ticket" : "visit",
+            related_entity_id: ticket?.id || visit?.id,
+            module_source: "itsm",
+            priority: ticket?.priority || "normal",
+          } as any)
+          .then(() => null)
+          .catch((e: any) => ({ error: e?.message })),
+      );
       logRows.push({
-        tenant_id: tenantId, ticket_id: ticket?.id, visit_id: visit?.id,
-        event_key: body.event_key, recipient_user_id: uid, recipient_role: info.role,
-        channel: 'inapp', status: 'sent', sent_at: new Date().toISOString(),
+        tenant_id: tenantId,
+        ticket_id: ticket?.id,
+        visit_id: visit?.id,
+        event_key: body.event_key,
+        recipient_user_id: uid,
+        recipient_role: info.role,
+        channel: "inapp",
+        status: "sent",
+        sent_at: new Date().toISOString(),
       });
     }
 
     await Promise.all(sendPromises);
-    if (logRows.length) await supabase.from('itsm_notification_log').insert(logRows);
+    if (logRows.length) await supabase.from("itsm_notification_log").insert(logRows);
 
-    return new Response(JSON.stringify({
-      ok: true, event: body.event_key,
-      email_count: emailRecipients.size, inapp_count: inappRecipients.size,
-    }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    return new Response(
+      JSON.stringify({
+        ok: true,
+        event: body.event_key,
+        email_count: emailRecipients.size,
+        inapp_count: inappRecipients.size,
+      }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
   } catch (e: any) {
-    console.error('itsm-notify error', e);
+    console.error("itsm-notify error", e);
     return new Response(JSON.stringify({ error: e?.message || String(e) }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
