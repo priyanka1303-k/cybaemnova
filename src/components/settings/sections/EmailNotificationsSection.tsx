@@ -36,6 +36,7 @@ const EmailNotificationsSection: React.FC = () => (
         </TabsList>
       </div>
       <TabsContent value="master"><MasterSenderSettings /></TabsContent>
+      <TabsContent value="itsm"><ItsmSenderSettings /></TabsContent>
       <TabsContent value="accounts"><UnifiedEmailAccountsPanel /></TabsContent>
       <TabsContent value="identities"><DomainEmailIdentityManager /></TabsContent>
       <TabsContent value="templates"><EmailTemplateManager /></TabsContent>
