@@ -632,6 +632,8 @@ Deno.serve(async (req) => {
       subject,
       html,
       from,
+      reply_to,
+      allow_alias_from,
       cc,
       closure_id,
       lead_id,
