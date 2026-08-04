@@ -40,6 +40,8 @@ interface EmailRequest {
   subject: string;
   html: string;
   from?: string;
+  reply_to?: string;
+  allow_alias_from?: boolean;
   cc?: string[];
   closure_id?: string;
   lead_id?: string;
