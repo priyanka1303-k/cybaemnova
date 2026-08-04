@@ -11,6 +11,7 @@ import UnifiedEmailAccountsPanel from '@/components/email/UnifiedEmailAccountsPa
 import DomainHealthDashboard from '@/components/settings/DomainHealthDashboard';
 import DomainEmailIdentityManager from '@/components/email/DomainEmailIdentityManager';
 import MasterSenderSettings from '@/components/settings/MasterSenderSettings';
+import ItsmSenderSettings from '@/components/settings/ItsmSenderSettings';
 
 
 const EmailNotificationsSection: React.FC = () => (
