@@ -514,15 +514,34 @@ Deno.serve(async (req) => {
     // Add static CC
     for (const cc of STATIC_CC) addEmail(cc, 'static_cc');
 
-    // All ITSM mail goes out from the shared IT Support mailbox:
-    //   From: "IT Support" <support@cybaemtech.com>  (Send As alias on the SMTP account)
+    // All ITSM mail goes out from the dedicated IT Support sender (integration `smtp_itsm`),
+    // configured in Settings → Email & Communication → ITSM Sender.
     // For ticket.assigned, personalize the display name and reply path:
     //   From: "{Actor} via IT Support" <support@cybaemtech.com>, Reply-To: {ActorEmail}
-    const ITSM_FROM_EMAIL = 'support@cybaemtech.com';
+    const { data: itsmSmtp } = await supabase
+      .from('integration_settings')
+      .select('*')
+      .eq('integration_name', 'smtp_itsm')
+      .eq('is_enabled', true)
+      .maybeSingle();
+
+    const itsmSmtpConfig = itsmSmtp?.smtp_host
+      ? {
+          host: itsmSmtp.smtp_host,
+          port: itsmSmtp.smtp_port || 587,
+          encryption: itsmSmtp.smtp_encryption || 'tls',
+          username: itsmSmtp.smtp_username || '',
+          password: itsmSmtp.smtp_password_encrypted || '',
+          from_name: itsmSmtp.smtp_from_name || 'IT Support',
+          from_email: itsmSmtp.from_email || itsmSmtp.smtp_username || '',
+        }
+      : undefined;
+
+    const ITSM_FROM_EMAIL = itsmSmtpConfig?.from_email || 'support@cybaemtech.com';
     const isAssignEvent = body.event_key === 'ticket.assigned';
     const senderName = isAssignEvent && vars.ActorName
       ? `${vars.ActorName} via IT Support`
-      : 'IT Support';
+      : (itsmSmtpConfig?.from_name || 'IT Support');
     const replyTo = isAssignEvent && vars.ActorEmail
       ? vars.ActorEmail
       : ITSM_FROM_EMAIL;
@@ -542,6 +561,7 @@ Deno.serve(async (req) => {
           from: ITSM_FROM_EMAIL,
           allow_alias_from: true,
           reply_to: replyTo,
+          ...(itsmSmtpConfig ? { smtp_config: itsmSmtpConfig } : {}),
         },
       }).catch(e => ({ error: e?.message })));
       logRows.push({
