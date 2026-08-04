@@ -695,11 +695,17 @@ Deno.serve(async (req) => {
 
     if (smtpResolution.config) {
       console.log(`Using SMTP configuration from ${smtpResolution.source}`);
-      const senderIdentity = resolveSenderIdentity(smtpResolution.config, requestedFrom, requestedFromName);
+      const senderIdentity = resolveSenderIdentity(
+        smtpResolution.config,
+        requestedFrom,
+        requestedFromName,
+        reply_to,
+        allow_alias_from,
+      );
 
       if (senderIdentity.replyTo) {
         console.log(
-          `SMTP From header locked to authenticated account ${senderIdentity.headerFromEmail}; using Reply-To ${senderIdentity.replyTo}`,
+          `SMTP From header ${senderIdentity.headerFromEmail} (envelope ${senderIdentity.envelopeFrom}); using Reply-To ${senderIdentity.replyTo}`,
         );
       }
 
@@ -713,6 +719,8 @@ Deno.serve(async (req) => {
         cc,
         requestedFrom,
         requestedFromName,
+        reply_to,
+        allow_alias_from,
       );
     } else {
       const resendApiKey = Deno.env.get('RESEND_API_KEY');
