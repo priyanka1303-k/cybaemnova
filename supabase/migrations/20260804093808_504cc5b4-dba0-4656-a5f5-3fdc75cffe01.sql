@@ -1,0 +1,1 @@
+UPDATE public.integration_settings SET smtp_username = '', smtp_password_encrypted = '', from_email = 'support@cybaemtech.com', smtp_from_name = COALESCE(NULLIF(smtp_from_name,''), 'IT Support'), is_enabled = true, updated_at = now() WHERE integration_name = 'smtp_itsm';

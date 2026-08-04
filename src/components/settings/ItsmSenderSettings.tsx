@@ -46,6 +46,10 @@ const USED_BY = [
 
 const ItsmSenderSettings: React.FC = () => {
   const [form, setForm] = useState<ItsmSender>(EMPTY);
+  // Shared mailbox = no dedicated password; authenticate with the master sender
+  // account and send *as* the support alias (Send As / shared mailbox rights).
+  const [shared, setShared] = useState(true);
+  const [master, setMaster] = useState<{ host: string; port: number; encryption: string; username: string; password: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -80,6 +84,21 @@ const ItsmSenderSettings: React.FC = () => {
           is_enabled: data.is_enabled ?? true,
         });
         setTestTo(data.from_email || '');
+        setShared(!data.smtp_password_encrypted);
+      }
+      const { data: masterRow } = await supabase
+        .from('integration_settings')
+        .select('smtp_host,smtp_port,smtp_encryption,smtp_username,smtp_password_encrypted')
+        .eq('integration_name', 'smtp')
+        .maybeSingle();
+      if (masterRow?.smtp_host) {
+        setMaster({
+          host: masterRow.smtp_host,
+          port: masterRow.smtp_port || 587,
+          encryption: masterRow.smtp_encryption || 'tls',
+          username: masterRow.smtp_username || '',
+          password: masterRow.smtp_password_encrypted || '',
+        });
       }
     } catch (err) {
       console.error(err);
@@ -94,15 +113,22 @@ const ItsmSenderSettings: React.FC = () => {
     ? form.smtp_from_name ? `${form.smtp_from_name} <${resolvedFrom}>` : resolvedFrom
     : 'Not configured';
   const aliasMismatch =
+    !shared &&
     Boolean(resolvedFrom && form.smtp_username && resolvedFrom.toLowerCase() !== form.smtp_username.toLowerCase());
 
-  const smtpConfig = form.smtp_host
+  const authConfig = shared
+    ? master
+      ? { host: master.host, port: master.port, encryption: master.encryption, username: master.username, password: master.password }
+      : null
+    : { host: form.smtp_host, port: form.smtp_port, encryption: form.smtp_encryption, username: form.smtp_username, password: form.smtp_password_encrypted };
+
+  const smtpConfig = authConfig?.host
     ? {
-        host: form.smtp_host,
-        port: form.smtp_port,
-        encryption: form.smtp_encryption as 'ssl' | 'tls' | 'none',
-        username: form.smtp_username,
-        password: form.smtp_password_encrypted,
+        host: authConfig.host,
+        port: authConfig.port,
+        encryption: authConfig.encryption as 'ssl' | 'tls' | 'none',
+        username: authConfig.username,
+        password: authConfig.password,
         from_name: form.smtp_from_name,
         from_email: resolvedFrom,
       }
@@ -117,11 +143,11 @@ const ItsmSenderSettings: React.FC = () => {
     setSaving(true);
     try {
       const payload = {
-        smtp_host: form.smtp_host,
-        smtp_port: form.smtp_port,
-        smtp_encryption: form.smtp_encryption,
-        smtp_username: form.smtp_username,
-        smtp_password_encrypted: form.smtp_password_encrypted,
+        smtp_host: shared ? (master?.host || form.smtp_host) : form.smtp_host,
+        smtp_port: shared ? (master?.port || form.smtp_port) : form.smtp_port,
+        smtp_encryption: shared ? (master?.encryption || form.smtp_encryption) : form.smtp_encryption,
+        smtp_username: shared ? '' : form.smtp_username,
+        smtp_password_encrypted: shared ? '' : form.smtp_password_encrypted,
         smtp_from_name: form.smtp_from_name,
         from_email: form.from_email,
         is_enabled: form.is_enabled,
@@ -155,18 +181,11 @@ const ItsmSenderSettings: React.FC = () => {
     setResult(null);
     setMessage('');
     try {
-      const data = await verifySmtpConnection({
-        host: form.smtp_host,
-        port: form.smtp_port,
-        encryption: form.smtp_encryption as 'ssl' | 'tls' | 'none',
-        username: form.smtp_username,
-        password: form.smtp_password_encrypted,
-        from_name: form.smtp_from_name,
-        from_email: resolvedFrom,
-      });
+      if (!smtpConfig) throw new Error('No SMTP credentials available. Configure the Master Sender first.');
+      const data = await verifySmtpConnection(smtpConfig);
       if (data.success) {
         setResult('success');
-        setMessage(`Connection verified for ${form.smtp_username}. No email was sent.`);
+        setMessage(`Connection verified for ${smtpConfig.username}${shared ? ` (sending as ${resolvedFrom})` : ''}. No email was sent.`);
       } else {
         setResult('error');
         setMessage(data?.message || data?.error || 'Connection failed.');
@@ -285,6 +304,29 @@ const ItsmSenderSettings: React.FC = () => {
 
             <Separator />
 
+            <div className="flex items-center justify-between rounded-lg border bg-muted/40 p-4">
+              <div>
+                <Label className="font-medium">Shared mailbox (no password)</Label>
+                <p className="text-xs text-muted-foreground">
+                  support@ is a shared mailbox — authenticate with the master sender account and send as this
+                  address using Send As / shared mailbox rights.
+                </p>
+              </div>
+              <Switch checked={shared} onCheckedChange={setShared} />
+            </div>
+
+            {shared ? (
+              <Alert>
+                <ShieldCheck className="h-4 w-4" />
+                <AlertDescription>
+                  Authenticating as <span className="font-medium">{master?.username || 'the master sender'}</span> on{' '}
+                  {master?.host || 'the master SMTP host'} and sending as{' '}
+                  <span className="font-medium">{resolvedFrom || 'support@cybaemtech.com'}</span>. No password needed
+                  here — grant the master account "Send As" rights on the shared mailbox in Microsoft 365.
+                </AlertDescription>
+              </Alert>
+            ) : (
+            <>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2 sm:col-span-2">
                 <Label>SMTP Host</Label>
@@ -334,6 +376,10 @@ const ItsmSenderSettings: React.FC = () => {
                 />
               </div>
             </div>
+            </>
+            )}
+
+
 
             {aliasMismatch && (
               <Alert variant="destructive">
