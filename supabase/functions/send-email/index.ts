@@ -460,8 +460,10 @@ async function sendSmtpEmail(
   ccRecipients?: string[],
   requestedFrom?: string,
   requestedFromName?: string,
+  requestedReplyTo?: string,
+  allowAliasFrom?: boolean,
 ) {
-  const senderIdentity = resolveSenderIdentity(config, requestedFrom, requestedFromName);
+  const senderIdentity = resolveSenderIdentity(config, requestedFrom, requestedFromName, requestedReplyTo, allowAliasFrom);
 
   console.log('SMTP Email Request:', {
     host: config.host,
