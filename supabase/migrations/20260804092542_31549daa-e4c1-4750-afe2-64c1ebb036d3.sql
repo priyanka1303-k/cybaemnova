@@ -1,0 +1,1 @@
+UPDATE public.integration_settings SET from_email = 'support@cybaemtech.com', smtp_from_name = 'IT Support', updated_at = now() WHERE integration_name = 'smtp_itsm';
