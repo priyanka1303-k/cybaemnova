@@ -130,12 +130,17 @@ const resolveSenderIdentity = (
   config: NormalizedSmtpConfig,
   requestedFrom?: string,
   requestedFromName?: string,
+  requestedReplyTo?: string,
+  allowAliasFrom?: boolean,
 ): ResolvedSenderIdentity => {
   const authenticatedEmail = config.username?.trim() || '';
   const requestedEmail = requestedFrom?.trim() || '';
   const configuredFromEmail = config.from_email?.trim() || '';
   const preferredEmail = isEmailAddress(requestedEmail) ? requestedEmail : configuredFromEmail;
-  const office365RequiresAuthenticatedFrom = isOffice365Host(config.host) && isEmailAddress(authenticatedEmail);
+  // Office 365 rejects arbitrary From headers unless the mailbox has "Send As"
+  // rights on the alias. Callers that own a verified alias pass allow_alias_from.
+  const office365RequiresAuthenticatedFrom =
+    !allowAliasFrom && isOffice365Host(config.host) && isEmailAddress(authenticatedEmail);
   const headerFromEmail = office365RequiresAuthenticatedFrom
     ? authenticatedEmail
     : preferredEmail || authenticatedEmail;
@@ -145,9 +150,11 @@ const resolveSenderIdentity = (
     throw new Error('Invalid sender email address. Please configure a valid SMTP username or From email.');
   }
 
-  const replyTo = isEmailAddress(preferredEmail) && preferredEmail.toLowerCase() !== headerFromEmail.toLowerCase()
-    ? preferredEmail
-    : undefined;
+  const fallbackReplyTo =
+    isEmailAddress(preferredEmail) && preferredEmail.toLowerCase() !== headerFromEmail.toLowerCase()
+      ? preferredEmail
+      : undefined;
+  const replyTo = isEmailAddress(requestedReplyTo) ? requestedReplyTo!.trim() : fallbackReplyTo;
 
   return {
     envelopeFrom,
