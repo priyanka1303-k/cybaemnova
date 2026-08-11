@@ -613,49 +613,49 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Add static CC
-    for (const cc of STATIC_CC) addEmail(cc, "static_cc");
-
-    // Send emails via the same `send-email` function that sales uses (direct SMTP, working).
-    // For ticket.assigned, personalize the sender so the recipient sees who assigned it:
-    //   From: "{Actor} via IT Support" <support@cybaemtech.com>
-    //   Reply-To: {ActorEmail}
-    // send-email locks the header From to the authenticated SMTP account and,
-    // when `from` differs, sets Reply-To to that address.
+    // Send single combined email (Format 1 purple header template)
+    // Multi-recipient To header lists all assignees together, Cc contains support@cybaemtech.com,
+    // and From header presents the logged-in assigner's name (e.g. "Priyanka K").
     const isAssignEvent = body.event_key === "ticket.assigned";
-    const senderName = isAssignEvent && vars.ActorName ? `${vars.ActorName} via IT Support` : undefined;
-    const replyToFrom = isAssignEvent && vars.ActorEmail ? vars.ActorEmail : undefined;
+    const senderName = isAssignEvent && vars.ActorName ? `${vars.ActorName} (IT Support)` : (vars.ActorName || "Cybaem Support");
+    const replyToFrom = vars.ActorEmail || "support@cybaemtech.com";
+
+    const toEmails: string[] = [];
+    const ccEmails: string[] = ["support@cybaemtech.com"];
+
+    for (const [email] of emailRecipients) {
+      if (!email || !email.includes("@")) continue;
+      const lower = email.toLowerCase();
+      if (lower === "support@cybaemtech.com") {
+        if (!ccEmails.some(c => c.toLowerCase() === lower)) ccEmails.push(email);
+      } else {
+        if (!toEmails.some(e => e.toLowerCase() === lower)) toEmails.push(email);
+      }
+    }
 
     const sendPromises: Promise<any>[] = [];
     const logRows: any[] = [];
-    for (const [email, info] of emailRecipients) {
+
+    if (toEmails.length > 0) {
       sendPromises.push(
         supabase.functions
           .invoke("send-email", {
             body: {
-              to: email,
+              to: toEmails.join(", "),
+              cc: ccEmails,
               subject,
               html,
               email_type: "itsm_notification",
               notification_type: body.event_key,
               module_source: "itsm",
-              ...(senderName ? { sender_name: senderName } : {}),
-              ...(replyToFrom ? { from: replyToFrom } : {}),
+              sender_name: senderName,
+              from: "support@cybaemtech.com",
+              reply_to: replyToFrom,
+              system_email: true,
             },
           })
           .catch((e: any) => ({ error: e?.message })),
       );
-      logRows.push({
-        tenant_id: tenantId,
-        ticket_id: ticket?.id,
-        visit_id: visit?.id,
-        event_key: body.event_key,
-        recipient_email: email,
-        recipient_user_id: info.user_id,
-        recipient_role: info.role,
-        channel: "email",
-        status: "sent",
-        sent_at: new Date().toISOString(),
       });
     }
 

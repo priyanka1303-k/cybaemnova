@@ -107,27 +107,8 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
         .eq('id', ticketId)
         .maybeSingle();
       if (t && toAdd.length) {
-        const assignerName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Priyanka K';
-        const assignerEmail = user?.email || 'priyanka.k@cybaemtech.com';
-
-        notifyByRoles({
-          roles: [],
-          additionalUserIds: [...toAdd, (t as any).raised_by],
-          additionalEmails: ['support@cybaemtech.com', clientEmail, (t as any).contact_person_email],
-          eventType: 'itsm_ticket_assigned',
-          title: `Ticket ${(t as any).ticket_number} Assigned by ${assignerName}`,
-          message: `Ticket ${(t as any).subject} has been assigned by ${assignerName}.`,
-          module: 'itsm',
-          entityId: ticketId,
-          entityType: parentTable,
-          tenantId: (t as any).tenant_id,
-          senderName: assignerName,
-          replyTo: assignerEmail,
-        });
-        // Central ITSM dispatcher (templated, full matrix, in-app + email)
-        if (parentTable === 'support_tickets') {
-          fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: ticketId });
-        }
+        // Dispatch single templated email (Format 1 purple header) via central ITSM dispatcher
+        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: ticketId, actor_user_id: user?.id });
       }
     },
     onSuccess: () => {
