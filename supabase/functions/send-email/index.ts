@@ -707,12 +707,13 @@ Deno.serve(async (req) => {
       prospect_id,
       email_type,
       notification_type,
-      module_source: _module_source,
+      module_source,
       sender_name,
       attachments,
       test_mode,
       smtp_config,
       user_email_config_id,
+      system_email,
     }: EmailRequest = await req.json();
 
     if (action !== 'verify_smtp' && (!to || !subject || !html)) {
@@ -722,7 +723,24 @@ Deno.serve(async (req) => {
       );
     }
 
-    const smtpResolution = await resolveSmtpConfig(supabase, smtp_config, userId, user_email_config_id);
+    // System/ITSM notifications must always use the master email provider,
+    // never a per-user mailbox SMTP profile.
+    const isSystemEmail = Boolean(
+      system_email ||
+      module_source === 'itsm' ||
+      email_type === 'notification' ||
+      email_type === 'system' ||
+      (notification_type || '').startsWith('itsm_'),
+    );
+
+    const smtpResolution = await resolveSmtpConfig(
+      supabase,
+      smtp_config,
+      userId,
+      user_email_config_id,
+      isSystemEmail,
+    );
+
 
     if (action === 'verify_smtp') {
       if (!smtpResolution.config) {
