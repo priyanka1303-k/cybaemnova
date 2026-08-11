@@ -1,73 +1,95 @@
-# Welcome to your Lovable project
+# Fast Track CRM
 
-## Project info
+Build a web-based CRM called “Website Sales CRM – 6 Hour Delivery”.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+Purpose:
+Manage high-volume sales of a standardized website product with 6-hour delivery SLA.
 
-## How can I edit this code?
+User Roles:
+1. Sales Executive
+2. Admin / Manager
+3. Delivery Team
 
-There are several ways of editing your application.
+ROLE RULES:
+- Sales Exec: manage own leads & closures only
+- Admin: full access + dashboards + incentives
+- Delivery: view closed deals, manage SLA only
 
-**Use Lovable**
+MODULES:
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+1) Leads
+Fields:
+Lead ID (auto), Date, Sales Executive, Lead Source (Google Ads, Meta, Telecalling, WhatsApp, Referral),
+Client Category (Local Service, Clinic, Real Estate, Restaurant, Coaching, Manufacturer),
+Business Name, Contact Person, Mobile, City,
+Call Status (Not Connected, Interested, Call Back, Closed, Lost),
+Next Follow-up Date, Remarks
 
-Changes made via Lovable will be committed automatically to this repo.
+2) Closures
+Fields:
+Deal ID (auto), Date, Sales Executive, Client Category,
+Business Name, Mobile,
+Amount (in rupees),
+Payment Status (Pending/Received),
+Payment Mode (UPI/Bank/Cash),
+Wrong Commitment (Yes/No), Remarks
 
-**Use your preferred IDE**
+Rules:
+- Deal moves to Delivery ONLY if Payment Status = Received
+- Amount cannot be edited
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+3) Delivery SLA
+Fields:
+Deal ID (linked),
+Payment Received (Yes/No),
+Details Received (Yes/No),
+Start Time (auto when both Yes),
+Deadline (Start + 6 hours),
+Website Live Time,
+SLA Status (On Time / Delayed – auto)
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+4) Performance
+Auto-calc per Sales Exec:
+Deals Closed,
+Daily Revenue = Deals × 15000,
+Target Met = Yes if Deals ≥ 4
 
-Follow these steps:
+5) Incentives
+Logic:
+₹500 per closed deal
+Monthly incentive auto-calculated
+Editable by Admin only
+
+DASHBOARDS:
+- Sales Exec: Today’s deals, revenue, target status
+- Admin: Deals per exec, revenue per exec, SLA compliance, daily revenue trend
+
+STRICT RULES:
+- No discounts
+- No custom pricing
+- Role-based access mandatory
+
+Build clean SaaS UI, mobile responsive, production-ready.
+
+This project was built with [Lovable](https://lovable.dev).
+
+**Live app**: https://cybaemnova.lovable.app
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7cd94ed7-fc88-489e-b0f7-3a0c9d25acf0).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <this-repository-url>
+cd <repository-name>
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
