@@ -54,7 +54,10 @@ interface EmailRequest {
   test_mode?: boolean;
   smtp_config?: SmtpConfig;
   user_email_config_id?: string;
+  /** System/ITSM mail: ignore per-user mailbox SMTP and use the master provider. */
+  system_email?: boolean;
 }
+
 
 interface SmtpResolution {
   config: NormalizedSmtpConfig | null;
@@ -385,17 +388,21 @@ async function resolveSmtpConfig(
   providedConfig?: SmtpConfig,
   userId?: string,
   userConfigId?: string,
+  skipUserConfig?: boolean,
 ): Promise<SmtpResolution> {
   if (providedConfig?.host) {
     return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
   }
 
-  // Try user-level config first
-  const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
-  if (userResolution.config) {
-    console.log('Using user-level SMTP configuration');
-    return userResolution;
+  // Try user-level config first (never for system/ITSM mail)
+  if (!skipUserConfig) {
+    const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
+    if (userResolution.config) {
+      console.log('Using user-level SMTP configuration');
+      return userResolution;
+    }
   }
+
 
   const { data: smtpSettings } = await supabase
     .from('integration_settings')
@@ -605,6 +612,66 @@ async function sendSmtpEmail(
   }
 }
 
+const RESEND_PRIMARY_FROM = 'Support Cybaem Tech <support@cybaemtech.com>';
+const RESEND_FALLBACK_FROM = 'Support Cybaem Tech <onboarding@resend.dev>';
+const RESEND_REPLY_TO = 'support@cybaemtech.com';
+
+async function sendViaResend(params: {
+  to: string;
+  subject: string;
+  html: string;
+  cc?: string[];
+  reply_to?: string;
+  attachments?: Array<{ filename: string; content: string }>;
+}): Promise<{ success: boolean; message: string; email_id?: string | null; source?: string }> {
+  const resendApiKey = Deno.env.get('RESEND_API_KEY');
+  if (!resendApiKey) {
+    return { success: false, message: 'RESEND_API_KEY is not configured', email_id: null };
+  }
+
+  const attempt = async (fromAddress: string) => {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+      body: JSON.stringify({
+        from: fromAddress,
+        to: [params.to],
+        cc: params.cc && params.cc.length > 0 ? params.cc : undefined,
+        reply_to: params.reply_to || RESEND_REPLY_TO,
+        subject: params.subject,
+        html: params.html,
+        attachments: params.attachments,
+      }),
+    });
+    const body = await response.text();
+    return { ok: response.ok, status: response.status, body };
+  };
+
+  let result = await attempt(RESEND_PRIMARY_FROM);
+  if (!result.ok) {
+    console.warn(`Resend primary sender failed (${result.status}): ${result.body}`);
+    result = await attempt(RESEND_FALLBACK_FROM);
+  }
+
+  if (!result.ok) {
+    return {
+      success: false,
+      message: `Resend error (${result.status}): ${result.body}`,
+      email_id: null,
+    };
+  }
+
+  let id: string | null = null;
+  try { id = JSON.parse(result.body)?.id ?? null; } catch { /* ignore */ }
+  return { success: true, message: 'Email sent successfully via Resend', email_id: id, source: 'resend' };
+}
+
+
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -640,12 +707,13 @@ Deno.serve(async (req) => {
       prospect_id,
       email_type,
       notification_type,
-      module_source: _module_source,
+      module_source,
       sender_name,
       attachments,
       test_mode,
       smtp_config,
       user_email_config_id,
+      system_email,
     }: EmailRequest = await req.json();
 
     if (action !== 'verify_smtp' && (!to || !subject || !html)) {
@@ -655,7 +723,24 @@ Deno.serve(async (req) => {
       );
     }
 
-    const smtpResolution = await resolveSmtpConfig(supabase, smtp_config, userId, user_email_config_id);
+    // System/ITSM notifications must always use the master email provider,
+    // never a per-user mailbox SMTP profile.
+    const isSystemEmail = Boolean(
+      system_email ||
+      module_source === 'itsm' ||
+      email_type === 'notification' ||
+      email_type === 'system' ||
+      (notification_type || '').startsWith('itsm_'),
+    );
+
+    const smtpResolution = await resolveSmtpConfig(
+      supabase,
+      smtp_config,
+      userId,
+      user_email_config_id,
+      isSystemEmail,
+    );
+
 
     if (action === 'verify_smtp') {
       if (!smtpResolution.config) {
@@ -685,10 +770,13 @@ Deno.serve(async (req) => {
       );
     }
 
-    let emailResult: { success: boolean; message: string; email_id?: string | null; demo?: boolean } = {
-      success: false,
-      message: '',
-    };
+    let emailResult: {
+      success: boolean;
+      message: string;
+      email_id?: string | null;
+      demo?: boolean;
+      source?: string;
+    } = { success: false, message: '' };
     const requestedFrom = isEmailAddress(from) ? from?.trim() : undefined;
     const requestedFromName = sender_name?.trim() || undefined;
     let senderEmail = requestedFrom || 'noreply@crm.com';
@@ -710,22 +798,66 @@ Deno.serve(async (req) => {
       }
 
       senderEmail = senderIdentity.headerFromEmail;
-      emailResult = await sendSmtpEmail(
-        smtpResolution.config,
+      try {
+        emailResult = await sendSmtpEmail(
+          smtpResolution.config,
+          to,
+          subject,
+          html,
+          attachments,
+          cc,
+          requestedFrom,
+          requestedFromName,
+          reply_to,
+          allow_alias_from,
+        );
+      } catch (smtpError) {
+        emailResult = {
+          success: false,
+          message: `SMTP error: ${smtpError instanceof Error ? smtpError.message : 'Unknown error'}`,
+          email_id: null,
+        };
+      }
+
+      // Automatic fallback: Microsoft 365 basic-auth (535 5.7.139) and any other
+      // SMTP authentication/connection failure falls through to Resend.
+      if (!emailResult.success && action !== 'verify_smtp' && !test_mode) {
+        console.warn(`SMTP send failed, falling back to Resend: ${emailResult.message}`);
+        const smtpFailure = emailResult.message;
+        const resendResult = await sendViaResend({
+          to,
+          subject,
+          html,
+          cc,
+          reply_to: reply_to || RESEND_REPLY_TO,
+          attachments,
+        });
+
+        if (resendResult.success) {
+          senderEmail = RESEND_REPLY_TO;
+          emailResult = resendResult;
+        } else {
+          emailResult = {
+            success: false,
+            message: `${smtpFailure} | Resend fallback failed: ${resendResult.message}`,
+            email_id: null,
+          };
+        }
+      }
+    } else {
+      const resendResult = await sendViaResend({
         to,
         subject,
         html,
-        attachments,
         cc,
-        requestedFrom,
-        requestedFromName,
-        reply_to,
-        allow_alias_from,
-      );
-    } else {
-      const resendApiKey = Deno.env.get('RESEND_API_KEY');
+        reply_to: reply_to || RESEND_REPLY_TO,
+        attachments,
+      });
 
-      if (!resendApiKey) {
+      if (resendResult.success) {
+        senderEmail = RESEND_REPLY_TO;
+        emailResult = resendResult;
+      } else if (!Deno.env.get('RESEND_API_KEY')) {
         console.log('Email demo mode - no email provider configured');
         emailResult = {
           success: true,
@@ -734,41 +866,10 @@ Deno.serve(async (req) => {
           email_id: `demo_${Date.now()}`,
         };
       } else {
-        const resendDisplayName = sender_name || requestedFromName || 'Support Team';
-        const resendFromEmail = from && from.includes('@') && !from.includes('sujay') ? from : 'support@cybaemtech.com';
-        const resendHeader = `"${resendDisplayName}" <${resendFromEmail}>`;
-
-        const response = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${resendApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
-          body: JSON.stringify({
-            from: resendHeader,
-            to: [to],
-            cc: cc && cc.length > 0 ? cc : undefined,
-            reply_to: 'support@cybaemtech.com',
-            subject,
-            html,
-            attachments,
-          }),
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-          emailResult = {
-            success: true,
-            message: 'Email sent successfully via Resend',
-            email_id: result.id,
-          };
-        } else {
-          const error = await response.text();
-          throw new Error(`Resend error: ${error}`);
-        }
+        emailResult = resendResult;
       }
     }
+
 
     const { error: logError } = await supabase
       .from('email_logs')
@@ -795,10 +896,15 @@ Deno.serve(async (req) => {
 
     console.log('Email result:', emailResult);
 
-    return new Response(JSON.stringify(emailResult), {
+    const responseBody = emailResult.success
+      ? emailResult
+      : { ...emailResult, error: emailResult.message || 'Email delivery failed' };
+
+    return new Response(JSON.stringify(responseBody), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: emailResult.success ? 200 : 500,
     });
+
   } catch (error: unknown) {
     console.error('Email error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
