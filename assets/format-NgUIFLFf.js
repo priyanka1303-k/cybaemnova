@@ -1,0 +1,1 @@
+const r=(i,t={})=>{const e=Number(i||0);if(t.compact){if(Math.abs(e)>=1e7)return`₹${(e/1e7).toFixed(2)}Cr`;if(Math.abs(e)>=1e5)return`₹${(e/1e5).toFixed(2)}L`;if(Math.abs(e)>=1e3)return`₹${(e/1e3).toFixed(1)}k`}return`₹${e.toLocaleString("en-IN",{maximumFractionDigits:t.decimals??0})}`};export{r as f};

@@ -1,0 +1,1 @@
+import{j as t}from"./react-DgzVPHlG.js";import{N as r}from"./router-H9nmct1-.js";import"./vendor-DRJqnUAU.js";import"./radix-DQ8KqE6v.js";import"./datefns-BMGbSpwj.js";const p=()=>t.jsx(r,{to:"/performance?tab=forecast",replace:!0});export{p as default};

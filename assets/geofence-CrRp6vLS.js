@@ -1,0 +1,1 @@
+function d(s,a,n,o){const t=u=>u*Math.PI/180,i=t(n-s),r=t(o-a),e=Math.sin(i/2)**2+Math.cos(t(s))*Math.cos(t(n))*Math.sin(r/2)**2;return 2*6371e3*Math.asin(Math.sqrt(e))}function h(s,a,n,o,c){if(n==null||o==null)return{ok:!0,distance:null};const t=d(s,a,n,o);return{ok:t<=(c??200),distance:Math.round(t)}}export{d,h as w};
