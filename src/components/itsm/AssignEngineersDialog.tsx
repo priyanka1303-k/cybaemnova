@@ -107,7 +107,7 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
         .eq('id', ticketId)
         .maybeSingle();
       if (t && toAdd.length) {
-        // Central dispatcher in useItsmTickets hook handles ticket.assigned notification
+        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: ticketId, actor_user_id: user?.id });
       }
     },
     onSuccess: () => {
