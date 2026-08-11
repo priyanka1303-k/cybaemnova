@@ -388,17 +388,21 @@ async function resolveSmtpConfig(
   providedConfig?: SmtpConfig,
   userId?: string,
   userConfigId?: string,
+  skipUserConfig?: boolean,
 ): Promise<SmtpResolution> {
   if (providedConfig?.host) {
     return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
   }
 
-  // Try user-level config first
-  const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
-  if (userResolution.config) {
-    console.log('Using user-level SMTP configuration');
-    return userResolution;
+  // Try user-level config first (never for system/ITSM mail)
+  if (!skipUserConfig) {
+    const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
+    if (userResolution.config) {
+      console.log('Using user-level SMTP configuration');
+      return userResolution;
+    }
   }
+
 
   const { data: smtpSettings } = await supabase
     .from('integration_settings')
