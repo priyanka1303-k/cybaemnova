@@ -770,10 +770,13 @@ Deno.serve(async (req) => {
       );
     }
 
-    let emailResult: { success: boolean; message: string; email_id?: string | null; demo?: boolean } = {
-      success: false,
-      message: '',
-    };
+    let emailResult: {
+      success: boolean;
+      message: string;
+      email_id?: string | null;
+      demo?: boolean;
+      source?: string;
+    } = { success: false, message: '' };
     const requestedFrom = isEmailAddress(from) ? from?.trim() : undefined;
     const requestedFromName = sender_name?.trim() || undefined;
     let senderEmail = requestedFrom || 'noreply@crm.com';
@@ -795,22 +798,66 @@ Deno.serve(async (req) => {
       }
 
       senderEmail = senderIdentity.headerFromEmail;
-      emailResult = await sendSmtpEmail(
-        smtpResolution.config,
+      try {
+        emailResult = await sendSmtpEmail(
+          smtpResolution.config,
+          to,
+          subject,
+          html,
+          attachments,
+          cc,
+          requestedFrom,
+          requestedFromName,
+          reply_to,
+          allow_alias_from,
+        );
+      } catch (smtpError) {
+        emailResult = {
+          success: false,
+          message: `SMTP error: ${smtpError instanceof Error ? smtpError.message : 'Unknown error'}`,
+          email_id: null,
+        };
+      }
+
+      // Automatic fallback: Microsoft 365 basic-auth (535 5.7.139) and any other
+      // SMTP authentication/connection failure falls through to Resend.
+      if (!emailResult.success && action !== 'verify_smtp' && !test_mode) {
+        console.warn(`SMTP send failed, falling back to Resend: ${emailResult.message}`);
+        const smtpFailure = emailResult.message;
+        const resendResult = await sendViaResend({
+          to,
+          subject,
+          html,
+          cc,
+          reply_to: reply_to || RESEND_REPLY_TO,
+          attachments,
+        });
+
+        if (resendResult.success) {
+          senderEmail = RESEND_REPLY_TO;
+          emailResult = resendResult;
+        } else {
+          emailResult = {
+            success: false,
+            message: `${smtpFailure} | Resend fallback failed: ${resendResult.message}`,
+            email_id: null,
+          };
+        }
+      }
+    } else {
+      const resendResult = await sendViaResend({
         to,
         subject,
         html,
-        attachments,
         cc,
-        requestedFrom,
-        requestedFromName,
-        reply_to,
-        allow_alias_from,
-      );
-    } else {
-      const resendApiKey = Deno.env.get('RESEND_API_KEY');
+        reply_to: reply_to || RESEND_REPLY_TO,
+        attachments,
+      });
 
-      if (!resendApiKey) {
+      if (resendResult.success) {
+        senderEmail = RESEND_REPLY_TO;
+        emailResult = resendResult;
+      } else if (!Deno.env.get('RESEND_API_KEY')) {
         console.log('Email demo mode - no email provider configured');
         emailResult = {
           success: true,
@@ -819,36 +866,10 @@ Deno.serve(async (req) => {
           email_id: `demo_${Date.now()}`,
         };
       } else {
-        const response = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${resendApiKey}`,
-            'Content-Type': 'application/json',
-          },
-          signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
-          body: JSON.stringify({
-            from: from || 'CRM <noreply@crm.com>',
-            to: [to],
-            cc: cc && cc.length > 0 ? cc : undefined,
-            subject,
-            html,
-            attachments,
-          }),
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-          emailResult = {
-            success: true,
-            message: 'Email sent successfully via Resend',
-            email_id: result.id,
-          };
-        } else {
-          const error = await response.text();
-          throw new Error(`Resend error: ${error}`);
-        }
+        emailResult = resendResult;
       }
     }
+
 
     const { error: logError } = await supabase
       .from('email_logs')
