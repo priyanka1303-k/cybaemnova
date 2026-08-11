@@ -54,7 +54,10 @@ interface EmailRequest {
   test_mode?: boolean;
   smtp_config?: SmtpConfig;
   user_email_config_id?: string;
+  /** System/ITSM mail: ignore per-user mailbox SMTP and use the master provider. */
+  system_email?: boolean;
 }
+
 
 interface SmtpResolution {
   config: NormalizedSmtpConfig | null;
