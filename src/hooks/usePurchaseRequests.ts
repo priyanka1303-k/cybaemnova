@@ -485,7 +485,7 @@ export const usePurchaseRequests = () => {
       // Check for linked POs
       const { count } = await supabase
         .from('purchase_orders')
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .eq('purchase_request_id', id);
       if (count && count > 0) {
         throw new Error(`Cannot delete: request has ${count} linked purchase order(s).`);

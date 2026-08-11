@@ -67,7 +67,7 @@ export const useUsageAnalytics = () => {
       // Get login count
       const { count: loginCount } = await supabase
         .from('usage_analytics')
-        .select('*', { count: 'exact', head: true })
+        .select('*', { count: 'exact', head: false })
         .eq('event_type', 'login')
         .gte('created_at', thirtyDaysAgo.toISOString());
 

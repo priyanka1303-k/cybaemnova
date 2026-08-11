@@ -115,7 +115,7 @@ export const useBulkDelete = (entityType: EntityType) => {
     for (const dep of depConfigs) {
       const { count } = await supabase
         .from(dep.table as any)
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .in(dep.column, ids)
         .is('deleted_at' as any, null);
 

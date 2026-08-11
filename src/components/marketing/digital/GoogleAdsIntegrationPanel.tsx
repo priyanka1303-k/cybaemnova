@@ -48,7 +48,7 @@ const GoogleAdsIntegrationPanel: React.FC = () => {
 
     const { count } = await supabase
       .from('leads')
-      .select('id', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: false })
       .eq('tenant_id', tenantId)
       .eq('lead_source', 'google_ads');
     setLeadCount(count || 0);

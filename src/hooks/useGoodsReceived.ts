@@ -109,7 +109,7 @@ export const useGoodsReceived = () => {
       // Check for linked payments
       const { count } = await supabase
         .from('purchase_payments' as any)
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .eq('grn_id', id);
       if (count && count > 0) {
         throw new Error(`Cannot delete: GRN has ${count} linked payment(s).`);

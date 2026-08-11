@@ -48,7 +48,7 @@ export const AIAlertCenter: React.FC = () => {
       // Sales alerts
       const stalledRes: any = await (supabase as any)
         .from('leads')
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .eq('status', 'new')
         .lt('updated_at', new Date(Date.now() - 7 * 86400000).toISOString());
       const stalledLeads = stalledRes.count as number | null;
@@ -69,7 +69,7 @@ export const AIAlertCenter: React.FC = () => {
       // Delivery alerts
       const { count: delayedSla } = await supabase
         .from('delivery_sla')
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .eq('sla_status', 'delayed');
 
       if (delayedSla && delayedSla > 0) {
@@ -111,7 +111,7 @@ export const AIAlertCenter: React.FC = () => {
       // Task overdue alerts
       const overdueRes = await supabase
         .from('tasks')
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .lt('due_date', new Date().toISOString())
         .neq('status', 'done');
       const overdueTasks = overdueRes.count;

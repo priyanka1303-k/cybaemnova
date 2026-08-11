@@ -154,9 +154,9 @@ const AssetAllocationPage: React.FC = () => {
       const today = new Date().toISOString().split('T')[0];
       const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0];
       const [active, overdue, returnedM] = await Promise.all([
-        supabase.from('asset_allocations').select('id', { count: 'exact', head: true }).eq('is_active', true),
-        supabase.from('asset_allocations').select('id', { count: 'exact', head: true }).eq('is_active', true).lt('expected_return_date', today),
-        supabase.from('asset_allocations').select('id', { count: 'exact', head: true }).eq('is_active', false).gte('actual_return_date', monthStart),
+        supabase.from('asset_allocations').select('id', { count: 'exact', head: false }).eq('is_active', true),
+        supabase.from('asset_allocations').select('id', { count: 'exact', head: false }).eq('is_active', true).lt('expected_return_date', today),
+        supabase.from('asset_allocations').select('id', { count: 'exact', head: false }).eq('is_active', false).gte('actual_return_date', monthStart),
       ]);
       return { active: active.count || 0, overdue: overdue.count || 0, returnedThisMonth: returnedM.count || 0 };
     },

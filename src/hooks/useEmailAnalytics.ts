@@ -53,7 +53,7 @@ export const useEmailAnalytics = (dateRange?: { from: string; to: string }) => {
       // Fetch pending follow-up count
       const { count: pendingFollowUps } = await (supabase
         .from('email_follow_up_tasks') as any)
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .eq('status', 'pending');
 
       const totalSent = emails.filter((e: any) => e.direction === 'outgoing').length;

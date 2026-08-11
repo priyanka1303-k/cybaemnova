@@ -33,9 +33,9 @@ const InventoryTrendsWidget: React.FC = () => {
     enabled: !!tenant?.id,
     queryFn: async () => {
       const [totalRes, inStockRes, lowRes, valueRes] = await Promise.all([
-        supabase.from('procurement_inventory').select('id', { count: 'exact', head: true }),
-        supabase.from('procurement_inventory').select('id', { count: 'exact', head: true }).eq('status', 'in_stock'),
-        supabase.from('procurement_inventory').select('id', { count: 'exact', head: true }).lte('quantity', LOW_STOCK_THRESHOLD).eq('status', 'in_stock'),
+        supabase.from('procurement_inventory').select('id', { count: 'exact', head: false }),
+        supabase.from('procurement_inventory').select('id', { count: 'exact', head: false }).eq('status', 'in_stock'),
+        supabase.from('procurement_inventory').select('id', { count: 'exact', head: false }).lte('quantity', LOW_STOCK_THRESHOLD).eq('status', 'in_stock'),
         supabase.from('procurement_inventory').select('total_value'),
       ]);
       const totalValue = (valueRes.data || []).reduce((s: number, r: any) => s + Number(r.total_value || 0), 0);

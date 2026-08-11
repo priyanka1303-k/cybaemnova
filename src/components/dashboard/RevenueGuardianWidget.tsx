@@ -78,7 +78,7 @@ export const RevenueGuardianWidget: React.FC = () => {
       // 3. SLA penalties
       const { count: slaBreaches } = await supabase
         .from('delivery_sla')
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .eq('sla_status', 'delayed');
 
       if (slaBreaches && slaBreaches > 0) {

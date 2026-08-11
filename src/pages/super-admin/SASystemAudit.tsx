@@ -117,13 +117,13 @@ const SASystemAudit: React.FC = () => {
 
     // AUTH CHECKS
     await run('auth_profiles', async () => {
-      const { count, error } = await supabase.from('profiles').select('id', { count: 'exact', head: true });
+      const { count, error } = await supabase.from('profiles').select('id', { count: 'exact', head: false });
       if (error) return { status: 'fail', detail: error.message };
       return { status: (count || 0) > 0 ? 'pass' : 'warn', detail: `${count || 0} profiles found` };
     });
 
     await run('auth_roles', async () => {
-      const { count, error } = await supabase.from('user_roles').select('id', { count: 'exact', head: true });
+      const { count, error } = await supabase.from('user_roles').select('id', { count: 'exact', head: false });
       if (error) return { status: 'fail', detail: error.message };
       return { status: (count || 0) > 0 ? 'pass' : 'fail', detail: `${count || 0} role assignments` };
     });
@@ -165,7 +165,7 @@ const SASystemAudit: React.FC = () => {
         return { status: data ? 'pass' : 'fail', detail: data ? `Base: ₹${(data as any).base_price_per_user}/user` : 'No config' };
       }),
       run('billing_subs', async () => {
-        const { count } = await supabase.from('tenant_subscriptions').select('id', { count: 'exact', head: true }).eq('is_active', true);
+        const { count } = await supabase.from('tenant_subscriptions').select('id', { count: 'exact', head: false }).eq('is_active', true);
         return { status: (count || 0) > 0 ? 'pass' : 'warn', detail: `${count || 0} active subscription(s)` };
       }),
       run('billing_trial_expiry', async () => {
@@ -194,17 +194,17 @@ const SASystemAudit: React.FC = () => {
     // CRM CHECKS
     const batch3 = [
       run('crm_leads', async () => {
-        const { count, error } = await supabase.from('leads').select('id', { count: 'exact', head: true });
+        const { count, error } = await supabase.from('leads').select('id', { count: 'exact', head: false });
         if (error) return { status: 'fail', detail: error.message };
         return { status: 'pass', detail: `${count || 0} leads` };
       }),
       run('crm_deals', async () => {
-        const { count, error } = await (supabase as any).from('deals').select('id', { count: 'exact', head: true });
+        const { count, error } = await (supabase as any).from('deals').select('id', { count: 'exact', head: false });
         if (error) return { status: 'fail', detail: error.message };
         return { status: 'pass', detail: `${count || 0} deals` };
       }),
       run('crm_clients', async () => {
-        const { count, error } = await supabase.from('clients').select('id', { count: 'exact', head: true });
+        const { count, error } = await supabase.from('clients').select('id', { count: 'exact', head: false });
         if (error) return { status: 'fail', detail: error.message };
         return { status: 'pass', detail: `${count || 0} clients` };
       }),
@@ -220,27 +220,27 @@ const SASystemAudit: React.FC = () => {
     // PROJECT & TASK CHECKS
     const batch4 = [
       run('proj_table', async () => {
-        const { count, error } = await supabase.from('projects').select('id', { count: 'exact', head: true });
+        const { count, error } = await supabase.from('projects').select('id', { count: 'exact', head: false });
         if (error) return { status: 'fail', detail: error.message };
         return { status: 'pass', detail: `${count || 0} projects` };
       }),
       run('task_table', async () => {
-        const { count, error } = await supabase.from('tasks').select('id', { count: 'exact', head: true });
+        const { count, error } = await supabase.from('tasks').select('id', { count: 'exact', head: false });
         if (error) return { status: 'fail', detail: error.message };
         return { status: 'pass', detail: `${count || 0} tasks` };
       }),
       run('task_assignments', async () => {
-        const { count, error } = await supabase.from('task_assignments').select('id', { count: 'exact', head: true });
+        const { count, error } = await supabase.from('task_assignments').select('id', { count: 'exact', head: false });
         if (error) return { status: 'fail', detail: error.message };
         return { status: 'pass', detail: `${count || 0} assignments` };
       }),
       run('task_comments', async () => {
-        const { count, error } = await supabase.from('task_comments').select('id', { count: 'exact', head: true });
+        const { count, error } = await supabase.from('task_comments').select('id', { count: 'exact', head: false });
         if (error) return { status: 'fail', detail: error.message };
         return { status: 'pass', detail: `${count || 0} comments` };
       }),
       run('time_logs', async () => {
-        const { count, error } = await supabase.from('time_entries').select('id', { count: 'exact', head: true });
+        const { count, error } = await supabase.from('time_entries').select('id', { count: 'exact', head: false });
         if (error) return { status: 'fail', detail: error.message };
         return { status: 'pass', detail: `${count || 0} time entries` };
       }),
@@ -281,7 +281,7 @@ const SASystemAudit: React.FC = () => {
         return { status: !error ? 'pass' : 'fail', detail: error ? error.message : 'Accessible' };
       }),
       run('ai_prospects', async () => {
-        const { count, error } = await supabase.from('ai_prospects').select('id', { count: 'exact', head: true });
+        const { count, error } = await supabase.from('ai_prospects').select('id', { count: 'exact', head: false });
         if (error) return { status: 'fail', detail: error.message };
         return { status: 'pass', detail: `${count || 0} AI prospects` };
       }),
@@ -295,11 +295,11 @@ const SASystemAudit: React.FC = () => {
         return { status: !error ? 'pass' : 'fail', detail: error ? error.message : 'Accessible' };
       }),
       run('mon_no_critical', async () => {
-        const { count } = await supabase.from('system_error_logs').select('id', { count: 'exact', head: true }).eq('severity', 'critical').eq('resolved', false);
+        const { count } = await supabase.from('system_error_logs').select('id', { count: 'exact', head: false }).eq('severity', 'critical').eq('resolved', false);
         return { status: (count || 0) === 0 ? 'pass' : 'fail', detail: `${count || 0} unresolved critical error(s)` };
       }),
       run('mon_backup', async () => {
-        const { count } = await supabase.from('backup_jobs').select('id', { count: 'exact', head: true }).eq('status', 'completed');
+        const { count } = await supabase.from('backup_jobs').select('id', { count: 'exact', head: false }).eq('status', 'completed');
         return { status: (count || 0) > 0 ? 'pass' : 'warn', detail: `${count || 0} completed backup(s)` };
       }),
     ];
