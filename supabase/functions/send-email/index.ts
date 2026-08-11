@@ -896,10 +896,15 @@ Deno.serve(async (req) => {
 
     console.log('Email result:', emailResult);
 
-    return new Response(JSON.stringify(emailResult), {
+    const responseBody = emailResult.success
+      ? emailResult
+      : { ...emailResult, error: emailResult.message || 'Email delivery failed' };
+
+    return new Response(JSON.stringify(responseBody), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: emailResult.success ? 200 : 500,
     });
+
   } catch (error: unknown) {
     console.error('Email error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
