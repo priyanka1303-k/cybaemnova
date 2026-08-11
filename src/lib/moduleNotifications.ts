@@ -56,7 +56,7 @@ export const notifyByRoles = async (params: {
       (roleUsers || []).forEach(r => userIds.add(r.user_id));
     }
 
-    const sentEmails = new Set<string>();
+    const recipientEmails: string[] = [];
 
     if (userIds.size > 0) {
       const { data: profiles } = await supabase
@@ -67,42 +67,37 @@ export const notifyByRoles = async (params: {
       (profiles || []).forEach(profile => {
         if (profile.email) {
           const lower = profile.email.toLowerCase();
-          if (sentEmails.has(lower)) return;
-          sentEmails.add(lower);
-          fireNotificationEmail({
-            event_type: params.eventType,
-            user_id: profile.id,
-            user_email: profile.email,
-            user_name: profile.full_name || undefined,
-            title: params.title,
-            message: params.message,
-            module: params.module,
-            entity_id: params.entityId,
-            entity_type: params.entityType,
-          });
+          if (!recipientEmails.some(e => e.toLowerCase() === lower) && lower !== 'support@cybaemtech.com') {
+            recipientEmails.push(profile.email);
+          }
         }
       });
     }
 
-    // Fire to arbitrary additional email addresses (no profile required)
+    // Add arbitrary additional email addresses
     (params.additionalEmails || []).forEach(rawEmail => {
       if (!rawEmail) return;
       const email = String(rawEmail).trim();
       if (!email || !email.includes('@')) return;
       const lower = email.toLowerCase();
-      if (sentEmails.has(lower)) return;
-      sentEmails.add(lower);
+      if (!recipientEmails.some(e => e.toLowerCase() === lower) && lower !== 'support@cybaemtech.com') {
+        recipientEmails.push(email);
+      }
+    });
+
+    if (recipientEmails.length > 0) {
+      // Send a single combined notification email where TO contains all assignees
+      // and CC contains support@cybaemtech.com
       fireNotificationEmail({
         event_type: params.eventType,
-        user_id: '' as any, // sentinel: edge function treats missing user_id as external recipient
-        user_email: email,
+        user_email: recipientEmails.join(', '),
         title: params.title,
         message: params.message,
         module: params.module,
         entity_id: params.entityId,
         entity_type: params.entityType,
       });
-    });
+    }
   } catch (err) {
     console.error(`[${params.module}] notification failed:`, err);
   }

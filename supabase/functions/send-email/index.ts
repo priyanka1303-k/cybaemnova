@@ -612,14 +612,13 @@ async function sendSmtpEmail(
   }
 }
 
-const RESEND_PRIMARY_FROM = 'Support Cybaem Tech <support@cybaemtech.com>';
-const RESEND_FALLBACK_FROM = 'Support Cybaem Tech <onboarding@resend.dev>';
 const RESEND_REPLY_TO = 'support@cybaemtech.com';
 
 async function sendViaResend(params: {
   to: string;
   subject: string;
   html: string;
+  sender_name?: string;
   cc?: string[];
   reply_to?: string;
   attachments?: Array<{ filename: string; content: string }>;
@@ -628,6 +627,24 @@ async function sendViaResend(params: {
   if (!resendApiKey) {
     return { success: false, message: 'RESEND_API_KEY is not configured', email_id: null };
   }
+
+  const extractEmail = (raw: string): string => {
+    const match = raw.match(/<([^>]+)>/);
+    return match ? match[1].trim() : raw.trim();
+  };
+
+  const toList = params.to.split(/[,;]/).map(extractEmail).filter(s => s.includes('@'));
+  const ccList = (params.cc || ['support@cybaemtech.com']).flatMap(c => c.split(/[,;]/)).map(extractEmail).filter(s => s.includes('@'));
+
+  // Ensure support@cybaemtech.com is present in CC list
+  if (!ccList.some(email => email.toLowerCase() === 'support@cybaemtech.com')) {
+    ccList.push('support@cybaemtech.com');
+  }
+
+  // Use assigner/actor display name (e.g. "Priyanka K")
+  const displayName = params.sender_name?.trim() || 'Priyanka K (Support)';
+  const primaryFrom = `"${displayName}" <support@cybaemtech.com>`;
+  const fallbackFrom = `"${displayName}" <onboarding@resend.dev>`;
 
   const attempt = async (fromAddress: string) => {
     const response = await fetch('https://api.resend.com/emails', {
@@ -639,8 +656,8 @@ async function sendViaResend(params: {
       signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
       body: JSON.stringify({
         from: fromAddress,
-        to: [params.to],
-        cc: params.cc && params.cc.length > 0 ? params.cc : undefined,
+        to: toList,
+        cc: ccList.length > 0 ? ccList : undefined,
         reply_to: params.reply_to || RESEND_REPLY_TO,
         subject: params.subject,
         html: params.html,
@@ -651,10 +668,10 @@ async function sendViaResend(params: {
     return { ok: response.ok, status: response.status, body };
   };
 
-  let result = await attempt(RESEND_PRIMARY_FROM);
+  let result = await attempt(primaryFrom);
   if (!result.ok) {
     console.warn(`Resend primary sender failed (${result.status}): ${result.body}`);
-    result = await attempt(RESEND_FALLBACK_FROM);
+    result = await attempt(fallbackFrom);
   }
 
   if (!result.ok) {
