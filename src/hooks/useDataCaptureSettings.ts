@@ -81,7 +81,7 @@ export const useDataCaptureMonthUsage = () => {
       start.setUTCDate(1); start.setUTCHours(0,0,0,0);
       const { count, error } = await (supabase as any)
         .from('data_capture_usage')
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .eq('tenant_id', tenantId)
         .eq('success', true)
         .gte('created_at', start.toISOString());

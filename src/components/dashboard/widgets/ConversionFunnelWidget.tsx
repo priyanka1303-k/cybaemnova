@@ -11,9 +11,9 @@ const ConversionFunnelWidget: React.FC = () => {
     queryKey: ['conversion-funnel-widget'],
     queryFn: async () => {
       const [prospectsRes, leadsRes, dealsRes] = await Promise.all([
-        supabase.from('prospects').select('id', { count: 'exact', head: true }),
-        supabase.from('leads').select('id', { count: 'exact', head: true }),
-        supabase.from('closures').select('id', { count: 'exact', head: true }),
+        supabase.from('prospects').select('id', { count: 'exact', head: false }),
+        supabase.from('leads').select('id', { count: 'exact', head: false }),
+        supabase.from('closures').select('id', { count: 'exact', head: false }),
       ]);
       return {
         prospects: prospectsRes.count || 0,

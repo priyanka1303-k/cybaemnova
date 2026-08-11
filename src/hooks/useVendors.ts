@@ -92,7 +92,7 @@ export const useVendors = () => {
       // Check for active POs
       const { count: poCount } = await supabase
         .from('purchase_orders')
-        .select('id', { count: 'exact', head: true })
+        .select('id', { count: 'exact', head: false })
         .eq('vendor_id', id)
         .not('status', 'in', '("closed","cancelled")');
       if (poCount && poCount > 0) {

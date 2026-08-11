@@ -17,9 +17,9 @@ const RelationshipIntelligenceWidget: React.FC = () => {
       const weekAhead = new Date(Date.now() + 7 * 86400000).toISOString();
       const now = new Date().toISOString();
       const [meetings, pending, key] = await Promise.all([
-        (supabase as any).from('meetings').select('id', { count: 'exact', head: true })
+        (supabase as any).from('meetings').select('id', { count: 'exact', head: false })
           .eq('tenant_id', tenantId).gte('start_time', now).lte('start_time', weekAhead),
-        (supabase as any).from('meeting_actions').select('id', { count: 'exact', head: true })
+        (supabase as any).from('meeting_actions').select('id', { count: 'exact', head: false })
           .eq('tenant_id', tenantId).neq('status', 'completed'),
         (supabase as any).from('customer_classifications').select('*')
           .eq('tenant_id', tenantId).in('relationship_status', ['key_account', 'strategic']).limit(10),

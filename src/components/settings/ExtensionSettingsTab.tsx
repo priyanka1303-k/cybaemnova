@@ -136,19 +136,19 @@ const ExtensionSettingsTab: React.FC = () => {
       // Get counts for different actions
       const { count: captures } = await supabase
         .from('chrome_extension_logs')
-        .select('*', { count: 'exact', head: true })
+        .select('*', { count: 'exact', head: false })
         .eq('action', 'capture')
         .gte('created_at', `${today}T00:00:00`);
 
       const { count: aiQueries } = await supabase
         .from('chrome_extension_logs')
-        .select('*', { count: 'exact', head: true })
+        .select('*', { count: 'exact', head: false })
         .eq('action', 'ai_query')
         .gte('created_at', `${today}T00:00:00`);
 
       const { count: logins } = await supabase
         .from('chrome_extension_logs')
-        .select('*', { count: 'exact', head: true })
+        .select('*', { count: 'exact', head: false })
         .eq('action', 'login')
         .gte('created_at', `${today}T00:00:00`);
 

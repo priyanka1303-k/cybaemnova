@@ -36,9 +36,9 @@ const ZohoSyncDashboard: React.FC = () => {
     queryKey: ['hr_employees_total_for_zoho'],
     queryFn: async () => {
       const { count: total } = await supabase.from('hr_employees')
-        .select('*', { count: 'exact', head: true });
+        .select('*', { count: 'exact', head: false });
       const { count: synced } = await supabase.from('hr_employees')
-        .select('*', { count: 'exact', head: true })
+        .select('*', { count: 'exact', head: false })
         .not('zoho_employee_id', 'is', null);
       return { total: total || 0, synced: synced || 0 };
     },

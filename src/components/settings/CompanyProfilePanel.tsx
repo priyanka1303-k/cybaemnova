@@ -59,7 +59,7 @@ const CompanyProfilePanel: React.FC = () => {
     if (!tenant?.id) return;
     supabase
       .from('tenant_memberships')
-      .select('id', { count: 'exact', head: true })
+      .select('id', { count: 'exact', head: false })
       .eq('tenant_id', tenant.id)
       .eq('is_active', true)
       .then(({ count }) => setActiveUsers(count ?? 0));

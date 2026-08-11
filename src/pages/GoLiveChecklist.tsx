@@ -41,7 +41,7 @@ const GoLiveChecklist: React.FC = () => {
     });
 
     const { count: subCount } = await supabase
-      .from('tenant_subscriptions').select('id', { count: 'exact', head: true }).eq('is_active', true);
+      .from('tenant_subscriptions').select('id', { count: 'exact', head: false }).eq('is_active', true);
     items.push({
       id: 'active_subs', label: 'Active subscriptions exist', category: 'Billing',
       critical: false, icon: <CreditCard className="h-4 w-4" />,
@@ -56,7 +56,7 @@ const GoLiveChecklist: React.FC = () => {
     });
 
     const { count: roleCount } = await supabase
-      .from('user_roles').select('id', { count: 'exact', head: true });
+      .from('user_roles').select('id', { count: 'exact', head: false });
     items.push({
       id: 'user_roles', label: 'User roles configured', category: 'Security',
       critical: true, icon: <Users className="h-4 w-4" />,
@@ -78,7 +78,7 @@ const GoLiveChecklist: React.FC = () => {
     });
 
     const { count: backupCount } = await supabase
-      .from('backup_jobs').select('id', { count: 'exact', head: true }).eq('status', 'completed');
+      .from('backup_jobs').select('id', { count: 'exact', head: false }).eq('status', 'completed');
     items.push({
       id: 'backups', label: 'Backup & restore tested', category: 'Data',
       critical: false, icon: <Database className="h-4 w-4" />,
@@ -96,7 +96,7 @@ const GoLiveChecklist: React.FC = () => {
     });
 
     const { count: critErrors } = await supabase
-      .from('system_error_logs').select('id', { count: 'exact', head: true })
+      .from('system_error_logs').select('id', { count: 'exact', head: false })
       .eq('severity', 'critical').eq('resolved', false);
     items.push({
       id: 'no_critical', label: 'No unresolved critical errors', category: 'Monitoring',
@@ -105,7 +105,7 @@ const GoLiveChecklist: React.FC = () => {
     });
 
     const { count: profileCount } = await supabase
-      .from('profiles').select('id', { count: 'exact', head: true });
+      .from('profiles').select('id', { count: 'exact', head: false });
     items.push({
       id: 'profiles', label: 'User profiles populated', category: 'Security',
       critical: false, icon: <Users className="h-4 w-4" />,

@@ -295,7 +295,7 @@ function useCommsData() {
     queryKey: ['comms.leads.count', tenantId],
     enabled: !!tenantId,
     queryFn: async () => {
-      const { count } = await supabase.from('marketing_leads').select('*', { count: 'exact', head: true }).eq('tenant_id', tenantId!);
+      const { count } = await supabase.from('marketing_leads').select('*', { count: 'exact', head: false }).eq('tenant_id', tenantId!);
       return count || 0;
     },
   });
