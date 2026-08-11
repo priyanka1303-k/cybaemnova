@@ -612,6 +612,66 @@ async function sendSmtpEmail(
   }
 }
 
+const RESEND_PRIMARY_FROM = 'Support Cybaem Tech <support@cybaemtech.com>';
+const RESEND_FALLBACK_FROM = 'Support Cybaem Tech <onboarding@resend.dev>';
+const RESEND_REPLY_TO = 'support@cybaemtech.com';
+
+async function sendViaResend(params: {
+  to: string;
+  subject: string;
+  html: string;
+  cc?: string[];
+  reply_to?: string;
+  attachments?: Array<{ filename: string; content: string }>;
+}): Promise<{ success: boolean; message: string; email_id?: string | null; source?: string }> {
+  const resendApiKey = Deno.env.get('RESEND_API_KEY');
+  if (!resendApiKey) {
+    return { success: false, message: 'RESEND_API_KEY is not configured', email_id: null };
+  }
+
+  const attempt = async (fromAddress: string) => {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+      body: JSON.stringify({
+        from: fromAddress,
+        to: [params.to],
+        cc: params.cc && params.cc.length > 0 ? params.cc : undefined,
+        reply_to: params.reply_to || RESEND_REPLY_TO,
+        subject: params.subject,
+        html: params.html,
+        attachments: params.attachments,
+      }),
+    });
+    const body = await response.text();
+    return { ok: response.ok, status: response.status, body };
+  };
+
+  let result = await attempt(RESEND_PRIMARY_FROM);
+  if (!result.ok) {
+    console.warn(`Resend primary sender failed (${result.status}): ${result.body}`);
+    result = await attempt(RESEND_FALLBACK_FROM);
+  }
+
+  if (!result.ok) {
+    return {
+      success: false,
+      message: `Resend error (${result.status}): ${result.body}`,
+      email_id: null,
+    };
+  }
+
+  let id: string | null = null;
+  try { id = JSON.parse(result.body)?.id ?? null; } catch { /* ignore */ }
+  return { success: true, message: 'Email sent successfully via Resend', email_id: id, source: 'resend' };
+}
+
+
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
