@@ -734,6 +734,10 @@ Deno.serve(async (req) => {
           email_id: `demo_${Date.now()}`,
         };
       } else {
+        const resendDisplayName = sender_name || requestedFromName || 'Support Team';
+        const resendFromEmail = from && from.includes('@') && !from.includes('sujay') ? from : 'support@cybaemtech.com';
+        const resendHeader = `"${resendDisplayName}" <${resendFromEmail}>`;
+
         const response = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
@@ -742,9 +746,10 @@ Deno.serve(async (req) => {
           },
           signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
           body: JSON.stringify({
-            from: from || 'CRM <noreply@crm.com>',
+            from: resendHeader,
             to: [to],
             cc: cc && cc.length > 0 ? cc : undefined,
+            reply_to: 'support@cybaemtech.com',
             subject,
             html,
             attachments,
