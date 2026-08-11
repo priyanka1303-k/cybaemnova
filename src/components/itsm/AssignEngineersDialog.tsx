@@ -107,8 +107,7 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
         .eq('id', ticketId)
         .maybeSingle();
       if (t && toAdd.length) {
-        // Dispatch single templated email (Format 1 purple header) via central ITSM dispatcher
-        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: ticketId, actor_user_id: user?.id });
+        // Central dispatcher in useItsmTickets hook handles ticket.assigned notification
       }
     },
     onSuccess: () => {

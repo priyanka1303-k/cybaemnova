@@ -271,20 +271,6 @@ export const useUpdateTicket = () => {
       const clientEmail = await fetchClientEmail(p.client_id);
       const extraEmails = [...ITSM_STATIC_CC, clientEmail, p.contact_person_email];
 
-      if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
-        notifyByRoles({
-          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
-          additionalUserIds: [(patch as any).assigned_to, p.raised_by],
-          additionalEmails: extraEmails,
-          eventType: 'itsm_ticket_assigned',
-          title: `Ticket Assigned: ${p.ticket_number}`,
-          message: `${p.subject} has been assigned.`,
-          module: 'itsm',
-          entityId: id,
-          entityType: 'support_ticket',
-          tenantId,
-        });
-      }
       if (updates.status && updates.status !== p.status) {
         notifyByRoles({
           roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
@@ -299,16 +285,16 @@ export const useUpdateTicket = () => {
           tenantId,
         });
       }
-      // Central ITSM dispatcher — templated + full recipient matrix
+      // Single central ITSM dispatcher (Format 1 purple header template)
       if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
-        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: id });
+        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: id, actor_user_id: user?.id });
       }
       if (updates.status && updates.status !== p.status) {
         const map: Record<string, any> = {
           resolved: 'ticket.resolved', closed: 'ticket.closed',
           open: p.status === 'closed' || p.status === 'resolved' ? 'ticket.reopened' : 'ticket.status_changed',
         };
-        fireItsmNotify({ event_key: (map[updates.status as string] || 'ticket.status_changed'), ticket_id: id });
+        fireItsmNotify({ event_key: (map[updates.status as string] || 'ticket.status_changed'), ticket_id: id, actor_user_id: user?.id });
       }
       return updatedRow;
     },
