@@ -65,7 +65,7 @@ export const useDashboardKPIs = () => {
             .select('id, call_status', { count: 'exact', head: false })
             .gte('created_at', fromISO).lte('created_at', toISO),
           supabase.from('leads')
-            .select('id', { count: 'exact', head: true })
+            .select('id', { count: 'exact', head: false })
             .gte('created_at', prevFrom).lt('created_at', prevTo),
         ]);
         totalLeads = current.count ?? current.data?.length ?? 0;
@@ -126,7 +126,7 @@ export const useDashboardKPIs = () => {
             .select('id, status, due_date')
             .gte('created_at', fromISO).lte('created_at', toISO),
           supabase.from('tasks')
-            .select('id', { count: 'exact', head: true })
+            .select('id', { count: 'exact', head: false })
             .gte('created_at', prevFrom).lt('created_at', prevTo),
         ]);
         const tasks = current.data ?? [];
