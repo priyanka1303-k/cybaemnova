@@ -171,14 +171,14 @@ export const fireItsmNotify = async (payload: {
 </body>
 </html>`;
 
-        // Dispatch email with support@cybaemtech.com explicitly in CC and clean assigner name
+        // Dispatch email with support@cybaemtech.com explicitly in CC and assigner email as from
         await supabase.functions.invoke('send-email', {
           body: {
             to: recipientList.join(', '),
             cc: ['support@cybaemtech.com'],
-            from: 'support@cybaemtech.com',
-            sender_name: cleanSenderName,
-            reply_to: actorEmail,
+            from: actorEmail || 'support@cybaemtech.com',
+            sender_name: actorName,
+            reply_to: actorEmail || 'support@cybaemtech.com',
             allow_alias_from: true,
             system_email: true,
             subject,

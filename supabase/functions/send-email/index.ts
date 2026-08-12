@@ -141,29 +141,26 @@ const resolveSenderIdentity = (
   const configuredFromEmail = config.from_email?.trim() || '';
   const preferredEmail = isEmailAddress(requestedEmail) ? requestedEmail : configuredFromEmail;
 
-  // For Office 365 host, always use authenticatedEmail as headerFromEmail so Exchange Online
-  // respects our requestedFromName (e.g. "Priyanka K (IT Support)") and does NOT rewrite the sender to Sujay or strip support@ from CC.
-  const isO365 = isOffice365Host(config.host) && isEmailAddress(authenticatedEmail);
-  const headerFromEmail = isO365 ? authenticatedEmail : (preferredEmail || authenticatedEmail || 'support@cybaemtech.com');
+  // Use preferredEmail (logged in user email or support@cybaemtech.com) for headerFromEmail
+  // so Exchange Online displays the logged in user email and name instead of Sujay.
+  const headerFromEmail = preferredEmail || authenticatedEmail || 'support@cybaemtech.com';
   const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : headerFromEmail;
 
   if (!isEmailAddress(headerFromEmail) || !isEmailAddress(envelopeFrom)) {
     throw new Error('Invalid sender email address. Please configure a valid SMTP username or From email.');
   }
 
-  // Ensure replyTo defaults to requestedReplyTo or preferredEmail or support@cybaemtech.com
+  // Reply-To defaults to requestedReplyTo or preferredEmail or support@cybaemtech.com
   const replyTo = isEmailAddress(requestedReplyTo)
     ? requestedReplyTo!.trim()
     : isEmailAddress(preferredEmail)
       ? preferredEmail
       : 'support@cybaemtech.com';
 
-  // Format display name: use assigner name (e.g. "Priyanka K") or "IT Support". Remove any mention of Sujay.
+  // Display name: use assigner full name (e.g. "Priyanka K"). Never use Sujay.
   let rawName = requestedFromName?.trim() || '';
   if (!rawName || rawName.toLowerCase().includes('sujay')) {
     rawName = 'IT Support';
-  } else if (!rawName.includes('Support') && !rawName.includes('ITSM')) {
-    rawName = `${rawName} (IT Support)`;
   }
   const headerFromName = rawName;
 
