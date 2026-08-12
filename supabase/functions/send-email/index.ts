@@ -854,11 +854,28 @@ Deno.serve(async (req) => {
           true,
         );
       } catch (smtpError) {
-        emailResult = {
-          success: false,
-          message: `SMTP error: ${smtpError instanceof Error ? smtpError.message : 'Unknown error'}`,
-          email_id: null,
-        };
+        const errorMsg = smtpError instanceof Error ? smtpError.message : 'Unknown error';
+        console.warn(`Primary SMTP send failed: ${errorMsg}. Retrying using authenticated user email as sender...`);
+        try {
+          emailResult = await sendSmtpEmail(
+            smtpResolution.config,
+            to,
+            subject,
+            html,
+            attachments,
+            cc,
+            smtpResolution.config.username,
+            requestedFromName,
+            reply_to,
+            false,
+          );
+        } catch (retryError) {
+          emailResult = {
+            success: false,
+            message: `SMTP retry error: ${retryError instanceof Error ? retryError.message : 'Unknown error'} (Original error: ${errorMsg})`,
+            email_id: null,
+          };
+        }
       }
 
       // Automatic fallback: Microsoft 365 basic-auth (535 5.7.139) and any other
