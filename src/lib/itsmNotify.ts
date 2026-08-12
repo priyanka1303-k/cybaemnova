@@ -9,9 +9,8 @@ export type ItsmEventKey =
   | 'approval.requested';
 
 /**
- * Fire ITSM event notification (email + in-app) directly from the application client.
- * Guarantees recipient resolution (assigned engineers, raiser, client, contact person),
- * explicit CC to support@cybaemtech.com, and assigner sender attribution ("Priyanka K (IT Support)").
+ * Fire ITSM event notification email directly with purple email template format,
+ * explicit CC: support@cybaemtech.com, and assigner display name ("Priyanka K (IT Support)").
  */
 export const fireItsmNotify = async (payload: {
   event_key: ItsmEventKey;
@@ -56,7 +55,6 @@ export const fireItsmNotify = async (payload: {
       if (suppTicket) {
         ticket = suppTicket;
       } else {
-        // Fallback to it_tickets
         const { data: itTicket } = await supabase
           .from('it_tickets')
           .select('*, client:clients(business_name, email)')
@@ -73,7 +71,7 @@ export const fireItsmNotify = async (payload: {
         if (ticket.assigned_to) userIdsToFetch.add(ticket.assigned_to);
         if (ticket.raised_by) userIdsToFetch.add(ticket.raised_by);
 
-        // Also fetch from junction assignees tables
+        // Fetch junction assignees
         const [suppAssignees, itAssignees] = await Promise.all([
           supabase.from('support_ticket_assignees').select('user_id').eq('ticket_id', ticket.id),
           supabase.from('it_ticket_assignees').select('user_id').eq('ticket_id', ticket.id),
@@ -99,17 +97,17 @@ export const fireItsmNotify = async (payload: {
         if (ticket.contact_person_email) toEmails.add(ticket.contact_person_email);
         if (ticket.client?.email) toEmails.add(ticket.client.email);
 
-        // Remove support@cybaemtech.com from TO so it is exclusively in CC
+        // Remove support@cybaemtech.com from TO so it is strictly in CC
         toEmails.delete('support@cybaemtech.com');
 
         const recipientList = Array.from(toEmails);
-        // If TO list is empty, default to actorEmail or support email so email is delivered
         if (recipientList.length === 0) {
           recipientList.push(actorEmail || 'support@cybaemtech.com');
         }
 
         const formattedAssigneeStr = assigneeNames.length > 0 ? assigneeNames.join(', ') : 'Unassigned';
         const ticketNum = ticket.ticket_number || `TKT-${ticket.id.slice(0, 6)}`;
+        const priorityUpper = (ticket.priority || 'medium').toUpperCase();
 
         const eventLabelMap: Record<string, string> = {
           'ticket.created': 'New Ticket Created',
@@ -120,38 +118,55 @@ export const fireItsmNotify = async (payload: {
         };
 
         const eventTitle = eventLabelMap[payload.event_key] || `Ticket Notification (${payload.event_key})`;
-        const subject = `[Nova ITSM] ${ticketNum} ${eventTitle} by ${actorName}`;
+        const subject = `[Nova ITSM] ${ticketNum} assigned to ${formattedAssigneeStr}`;
 
         const html = `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
-<body style="font-family:Segoe UI,Helvetica,Arial,sans-serif;background:#f8fafc;padding:24px;color:#0f172a;">
-  <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);border-top:6px solid #7c3aed;">
-    <div style="background:#7c3aed;padding:24px;color:#ffffff;">
-      <p style="margin:0;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0.9;">Nova ITSM • Support & Service Desk</p>
-      <h2 style="margin:8px 0 0;font-size:22px;font-weight:700;">${eventTitle}</h2>
-      <p style="margin:4px 0 0;font-size:14px;opacity:0.95;">Ticket ${ticketNum} • <span style="background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:4px;text-transform:uppercase;font-size:11px;">${ticket.priority || 'medium'} Priority</span></p>
+<body style="font-family:Segoe UI,Arial,sans-serif;background:#f3f4f6;padding:20px;color:#111827;margin:0;">
+  <div style="max-width:640px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.08);">
+    
+    <!-- Purple Header Banner -->
+    <div style="background:#7c3aed;padding:24px 32px;color:#ffffff;">
+      <table width="100%" border="0" cellPadding="0" cellSpacing="0">
+        <tr>
+          <td style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#ddd6fe;">NOVA ITSM</td>
+          <td style="text-align:right;font-size:12px;color:#ddd6fe;">Support & Service Desk</td>
+        </tr>
+      </table>
+      <h1 style="margin:16px 0 6px;font-size:24px;font-weight:700;color:#ffffff;">${eventTitle}</h1>
+      <div style="font-size:13px;color:#e9d5ff;">
+        Ticket <strong>${ticketNum}</strong> &nbsp;|&nbsp; 
+        <span style="background:#f59e0b;color:#ffffff;padding:2px 8px;border-radius:4px;font-weight:700;font-size:11px;letter-spacing:0.5px;">${priorityUpper} PRIORITY</span>
+      </div>
     </div>
 
-    <div style="padding:28px;">
-      <div style="background:#f1f5f9;border-left:4px solid #7c3aed;padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:24px;">
-        <p style="margin:0;font-size:15px;color:#1e293b;font-weight:600;">
-          Ticket <strong>${ticketNum}</strong> has been updated by <strong>${actorName}</strong> &lt;${actorEmail}&gt;.
+    <!-- Main Content Area -->
+    <div style="padding:32px 32px 24px;">
+      <p style="font-size:15px;line-height:1.6;color:#1f2937;margin:0 0 20px;font-weight:600;">
+        Ticket <strong>${ticketNum}</strong> has been assigned to <strong>${formattedAssigneeStr}</strong> by <strong>${actorName}</strong> &lt;<a href="mailto:${actorEmail}" style="color:#7c3aed;text-decoration:none;">${actorEmail}</a>&gt;.
+      </p>
+
+      <!-- Ticket Details Card -->
+      <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:20px;margin-bottom:24px;">
+        <h2 style="margin:0 0 8px;font-size:18px;color:#6b21a8;">Ticket Details</h2>
+        <p style="margin:0 0 10px;font-size:14px;color:#374151;line-height:1.5;">
+          Ticket <strong>${ticketNum}</strong> (${ticket.subject || 'No Subject'}) has been assigned to <strong>${formattedAssigneeStr}</strong>.
         </p>
-        <p style="margin:6px 0 0;font-size:13px;color:#475569;">Assigned Engineer(s): <strong>${formattedAssigneeStr}</strong></p>
+        <div style="font-size:13px;color:#6b7280;line-height:1.6;">
+          <strong>Priority:</strong> ${ticket.priority || 'medium'} &nbsp;|&nbsp; 
+          <strong>Due:</strong> ${ticket.due_date ? new Date(ticket.due_date).toLocaleString() : 'N/A'}
+        </div>
+        ${ticket.description ? `<p style="margin:12px 0 0;padding-top:12px;border-top:1px solid #f3e8ff;font-size:13px;color:#4b5563;line-height:1.5;">${ticket.description}</p>` : ''}
       </div>
 
-      <div style="margin-bottom:20px;">
-        <h3 style="margin:0 0 8px;font-size:16px;color:#0f172a;">${ticket.subject || 'No Subject'}</h3>
-        <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">${ticket.description || 'No description provided.'}</p>
-      </div>
-
-      <div style="border-top:1px solid #e2e8f0;padding-top:16px;margin-top:24px;font-size:13px;color:#64748b;">
-        <span><strong>Status:</strong> ${ticket.status || 'open'}</span> &nbsp;|&nbsp; 
-        <span><strong>Priority:</strong> ${ticket.priority || 'medium'}</span> &nbsp;|&nbsp; 
+      <!-- CC & Support Desk Footer -->
+      <div style="border-top:1px solid #e5e7eb;padding-top:16px;font-size:12px;color:#6b7280;display:flex;justify-content:space-between;align-items:center;">
+        <span><strong>Assigned by:</strong> ${actorName}</span>
         <span><strong>Support Desk CC:</strong> support@cybaemtech.com</span>
       </div>
     </div>
+
   </div>
 </body>
 </html>`;
