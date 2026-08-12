@@ -656,8 +656,8 @@ Deno.serve(async (req: Request) => {
           })
           .catch((e: any) => ({ error: e?.message })),
       );
-      });
     }
+
 
     // In-app notifications
     for (const [uid, info] of inappRecipients) {
