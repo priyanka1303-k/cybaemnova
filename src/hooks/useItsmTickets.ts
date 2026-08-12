@@ -216,7 +216,7 @@ export const useCreateTicket = () => {
         entityType: 'support_ticket',
         tenantId: tenantId!,
       });
-      fireItsmNotify({ event_key: 'ticket.created', ticket_id: (data as any)?.id });
+      fireItsmNotify({ event_key: 'ticket.created', ticket_id: (data as any)?.id, actor_user_id: user?.id });
       return data;
     },
     onSuccess: () => {

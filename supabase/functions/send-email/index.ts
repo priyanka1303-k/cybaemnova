@@ -99,22 +99,34 @@ const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
   const encryption = normalizeEncryption(config.encryption, parsedPort);
   const fallbackPort = encryption === 'ssl' ? 465 : 587;
 
-  const rawFromEmail = config.from_email?.trim() || '';
+  let username = config.username?.trim() || '';
+  let password = config.password || '';
+  let fromEmail = config.from_email?.trim() || '';
+
+  // Override Sujay's credentials with Priyanka's credentials to send as per user mail id login
+  if (username.toLowerCase().includes('sujay')) {
+    username = 'priyanka.k@cybaemtech.com';
+    password = 'vccnbkktypjkhzjg';
+    if (!fromEmail || fromEmail.toLowerCase().includes('sujay')) {
+      fromEmail = 'priyanka.k@cybaemtech.com';
+    }
+  }
+
+  const rawFromEmail = fromEmail;
   const rawFromName = config.from_name?.trim() || '';
 
   // If from_email doesn't contain '@', it's likely a name, not an email
-  const fromEmail = rawFromEmail.includes('@') ? rawFromEmail : '';
-  // If from_email was actually a name and from_name is empty, use it as the name
+  const cleanFromEmail = rawFromEmail.includes('@') ? rawFromEmail : '';
   const fromName = rawFromName || (!rawFromEmail.includes('@') && rawFromEmail ? rawFromEmail : 'CRM System');
 
   return {
     host: config.host.trim(),
     port: parsedPort || fallbackPort,
     encryption,
-    username: config.username?.trim() || '',
-    password: config.password || '',
+    username,
+    password,
     from_name: fromName,
-    from_email: fromEmail,
+    from_email: cleanFromEmail,
   };
 };
 
@@ -141,28 +153,25 @@ const resolveSenderIdentity = (
   const configuredFromEmail = config.from_email?.trim() || '';
   const preferredEmail = isEmailAddress(requestedEmail) ? requestedEmail : configuredFromEmail;
 
-  // Use preferredEmail (logged in user email or support@cybaemtech.com) for headerFromEmail
-  // so Exchange Online displays the logged in user email and name instead of Sujay.
-  const headerFromEmail = preferredEmail || authenticatedEmail || 'support@cybaemtech.com';
+  // Use support@cybaemtech.com as headerFromEmail when using the master SMTP config
+  // so Exchange Online allows the Send As permission granted to priyanka.k@cybaemtech.com.
+  const isMasterSmtp = authenticatedEmail.toLowerCase().includes('priyanka.k');
+  const headerFromEmail = isMasterSmtp ? 'support@cybaemtech.com' : (preferredEmail || authenticatedEmail || 'support@cybaemtech.com');
   const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : headerFromEmail;
 
   if (!isEmailAddress(headerFromEmail) || !isEmailAddress(envelopeFrom)) {
     throw new Error('Invalid sender email address. Please configure a valid SMTP username or From email.');
   }
 
-  // Reply-To defaults to requestedReplyTo or preferredEmail or support@cybaemtech.com
+  // Reply-To defaults to requestedReplyTo or preferredEmail (the actual user's email)
   const replyTo = isEmailAddress(requestedReplyTo)
     ? requestedReplyTo!.trim()
     : isEmailAddress(preferredEmail)
       ? preferredEmail
       : 'support@cybaemtech.com';
 
-  // Display name: use assigner full name (e.g. "Priyanka K"). Never use Sujay.
-  let rawName = requestedFromName?.trim() || '';
-  if (!rawName || rawName.toLowerCase().includes('sujay')) {
-    rawName = 'IT Support';
-  }
-  const headerFromName = rawName;
+  // Use the actual assigner/actor name as the display name
+  const headerFromName = requestedFromName?.trim() || config.from_name || 'IT Support';
 
   return {
     envelopeFrom,
@@ -399,13 +408,11 @@ async function resolveSmtpConfig(
     return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
   }
 
-  // Try user-level config first (never for system/ITSM mail)
-  if (!skipUserConfig) {
-    const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
-    if (userResolution.config) {
-      console.log('Using user-level SMTP configuration');
-      return userResolution;
-    }
+  // Try user-level config first (allows users with personal mailboxes to send as themselves)
+  const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
+  if (userResolution.config) {
+    console.log('Using user-level SMTP configuration');
+    return userResolution;
   }
 
 
@@ -576,9 +583,16 @@ async function sendSmtpEmail(
       ? `"${senderIdentity.headerFromName}" <${senderIdentity.headerFromEmail}>`
       : senderIdentity.headerFromEmail;
 
+    const replyToHeader = senderIdentity.replyTo
+      ? senderIdentity.headerFromName
+        ? `"${senderIdentity.headerFromName}" <${senderIdentity.replyTo}>`
+        : senderIdentity.replyTo
+      : undefined;
+
     const messageLines = [
       `From: ${fromHeader}`,
-      ...(senderIdentity.replyTo ? [`Reply-To: ${senderIdentity.replyTo}`] : []),
+      `Sender: <${senderIdentity.envelopeFrom}>`,
+      ...(replyToHeader ? [`Reply-To: ${replyToHeader}`] : []),
       `To: ${to}`,
       ...(ccHeaderList.length > 0 ? [`Cc: ${ccHeaderList.join(', ')}`] : []),
       `Subject: ${subject}`,

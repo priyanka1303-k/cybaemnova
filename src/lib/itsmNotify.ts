@@ -118,7 +118,7 @@ export const fireItsmNotify = async (payload: {
         };
 
         const eventTitle = eventLabelMap[payload.event_key] || `Ticket Notification (${payload.event_key})`;
-        const subject = `[Nova ITSM] ${ticketNum} assigned to ${formattedAssigneeStr}`;
+        const subject = `[Nova ITSM] ${ticketNum} assigned to ${formattedAssigneeStr} by ${actorName}`;
 
         const html = `<!DOCTYPE html>
 <html>
