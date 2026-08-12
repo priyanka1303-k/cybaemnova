@@ -579,6 +579,8 @@ async function sendSmtpEmail(
       return `"${email.toLowerCase() === 'support@cybaemtech.com' ? 'Cybaem Support' : email.split('@')[0]}" <${email}>`;
     }).filter(Boolean);
 
+    const boundary = "np" + Math.random().toString(36).slice(2);
+
     const fromHeader = senderIdentity.headerFromName
       ? `"${senderIdentity.headerFromName}" <${senderIdentity.headerFromEmail}>`
       : senderIdentity.headerFromEmail;
