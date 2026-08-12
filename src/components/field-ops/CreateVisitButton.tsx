@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { useFieldService } from '@/hooks/useFieldService';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -36,6 +37,7 @@ export const CreateVisitButton: React.FC<Props> = ({
     visit_title: referenceLabel ? `Visit for ${referenceLabel}` : '',
     visit_type: defaultVisitType,
     priority: 'medium',
+    client_ids: clientId ? [clientId] : [] as string[],
     visit_date: '',
     scheduled_time: '',
     location: '',
@@ -43,39 +45,58 @@ export const CreateVisitButton: React.FC<Props> = ({
     assigned_user_id: '',
   });
 
-  const { data: engineers = [] } = useQuery({
-    queryKey: ['field-ops-engineers'],
+  const { data: clients = [] } = useQuery({
+    queryKey: ['field-ops-clients'],
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('id, full_name').order('full_name');
+      const { data } = await supabase.from('clients').select('id, business_name, address').order('business_name');
       return data || [];
     },
     enabled: open,
   });
 
-  const submit = () => {
-    if (!form.visit_title || !form.visit_date) return;
-    createVisit.mutate({
-      ...form,
-      module_type: moduleType,
-      reference_id: referenceId || null,
-      reference_label: referenceLabel || null,
-      client_id: clientId || null,
-      lead_id: moduleType === 'crm' ? referenceId : null,
-      deal_id: null,
-      ticket_id: moduleType === 'itsm' ? referenceId : null,
-      project_id: moduleType === 'project' ? referenceId : null,
-      candidate_id: moduleType === 'hr' ? referenceId : null,
-      vendor_id: moduleType === 'vendor' ? referenceId : null,
-      requires_approval: true,
-      approval_status: 'pending',
-      status: 'scheduled',
-      scheduled_time: form.scheduled_time ? `${form.visit_date}T${form.scheduled_time}:00` : null,
-    } as any, {
-      onSuccess: () => {
-        setOpen(false);
-        setForm({ ...form, visit_title: '', visit_date: '', scheduled_time: '', problem_description: '', location: '' });
-      },
-    });
+  const { data: engineers = [] } = useQuery({
+    queryKey: ['field-ops-engineers'],
+    queryFn: async () => {
+      const { data } = await supabase.from('profiles').select('id, full_name, email, is_active, deleted_at, lifecycle_state').order('full_name');
+      const { filterActiveUsers } = await import('@/lib/itsm/filterDeletedUsers');
+      return filterActiveUsers(data || []);
+    },
+    enabled: open,
+  });
+
+  const submit = async () => {
+    const targetClients = form.client_ids.length > 0 ? form.client_ids : (clientId ? [clientId] : [null]);
+    if (!form.visit_title || !form.visit_date || targetClients.length === 0) return;
+
+    for (const cId of targetClients) {
+      const cObj = clients.find((c: any) => c.id === cId);
+      await createVisit.mutateAsync({
+        visit_title: targetClients.length > 1 && cObj ? `${form.visit_title} (${cObj.business_name})` : form.visit_title,
+        visit_type: form.visit_type,
+        priority: form.priority,
+        location: form.location || (cObj?.address || null),
+        problem_description: form.problem_description || null,
+        assigned_user_id: form.assigned_user_id || null,
+        module_type: moduleType,
+        reference_id: referenceId || null,
+        reference_label: referenceLabel || null,
+        client_id: cId || null,
+        lead_id: moduleType === 'crm' ? referenceId : null,
+        deal_id: null,
+        ticket_id: moduleType === 'itsm' ? referenceId : null,
+        project_id: moduleType === 'project' ? referenceId : null,
+        candidate_id: moduleType === 'hr' ? referenceId : null,
+        vendor_id: moduleType === 'vendor' ? referenceId : null,
+        requires_approval: true,
+        approval_status: 'pending',
+        status: 'scheduled',
+        scheduled_time: form.scheduled_time ? `${form.visit_date}T${form.scheduled_time}:00` : null,
+        visit_date: form.visit_date,
+      } as any);
+    }
+
+    setOpen(false);
+    setForm({ ...form, visit_title: '', visit_date: '', scheduled_time: '', problem_description: '', location: '', client_ids: [] });
   };
 
   return (
@@ -131,6 +152,15 @@ export const CreateVisitButton: React.FC<Props> = ({
                 <SelectTrigger><SelectValue placeholder="Select user" /></SelectTrigger>
                 <SelectContent>{engineers.map((e: any) => <SelectItem key={e.id} value={e.id}>{e.full_name}</SelectItem>)}</SelectContent>
               </Select>
+            </div>
+            <div>
+              <Label className="text-xs">Client(s) *</Label>
+              <MultiSelect
+                options={clients.map((c: any) => ({ value: c.id, label: c.business_name }))}
+                selected={form.client_ids}
+                onChange={selectedIds => setForm(f => ({ ...f, client_ids: selectedIds }))}
+                placeholder="Select one or multiple clients..."
+              />
             </div>
             <div>
               <Label className="text-xs">Location</Label>

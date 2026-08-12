@@ -241,7 +241,7 @@ Deno.serve(async (req: Request) => {
       tenantId = tenantId || visit?.tenant_id || null;
     }
 
-    // Resolve actor user info (logged in user who performed the action, e.g. Priyanka or Sujay)
+    // Resolve actor user info (logged in user who performed the action)
     let actorId = body.actor_user_id;
     if (!actorId) {
       const authHeader = req.headers.get("authorization");
@@ -615,9 +615,9 @@ Deno.serve(async (req: Request) => {
 
     // Send single combined email (Format 1 purple header template)
     // Multi-recipient To header lists all assignees together, Cc contains support@cybaemtech.com,
-    // and From header presents the logged-in assigner's name (e.g. "Priyanka K").
-    const isAssignEvent = body.event_key === "ticket.assigned";
-    const senderName = isAssignEvent && vars.ActorName ? `${vars.ActorName} (IT Support)` : (vars.ActorName || "Cybaem Support");
+    // and From header presents the logged-in assigner's clean name (e.g. "Priyanka K").
+    const cleanActorName = vars.ActorName ? vars.ActorName.replace(/\s*\([^)]*@.*\)/g, "").trim() : "";
+    const senderName = cleanActorName || "IT Support";
     const replyToFrom = vars.ActorEmail || "support@cybaemtech.com";
 
     const toEmails: string[] = [];
@@ -651,6 +651,7 @@ Deno.serve(async (req: Request) => {
               sender_name: senderName,
               from: "support@cybaemtech.com",
               reply_to: replyToFrom,
+              allow_alias_from: true,
               system_email: true,
             },
           })

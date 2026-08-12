@@ -11,7 +11,7 @@ import { useFieldService } from '@/hooks/useFieldService';
 import { useDeliveryRBAC } from '@/hooks/useDeliveryRBAC';
 import { useGPSLocation } from '@/hooks/useGPSLocation';
 import { sendVisitWhatsApp } from '@/hooks/useVisitNotifications';
-import { ServiceReportDialog, ClientContactCard } from './ServiceReportDialog';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { Plus, MapPin, Clock, CheckCircle, FileText, ChevronDown, ChevronRight, Navigation, Loader2, MessageCircle, Send } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,7 +23,7 @@ const FieldServiceTab: React.FC = () => {
   const { isEngineer, currentUserId, canManage } = useDeliveryRBAC();
   const { getCurrentLocation, calculateDistance, loading: gpsLoading } = useGPSLocation();
   const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm] = useState({ visit_date: '', location: '', assigned_user_id: '', client_id: '', scheduled_time: '', asset_id: '' });
+  const [form, setForm] = useState({ visit_date: '', location: '', assigned_user_id: '', client_id: '', client_ids: [] as string[], scheduled_time: '', asset_id: '' });
   const [reportVisit, setReportVisit] = useState<any>(null);
   const [expandedVisit, setExpandedVisit] = useState<string | null>(null);
   const [trackingVisitId, setTrackingVisitId] = useState<string | null>(null);
@@ -43,8 +43,9 @@ const FieldServiceTab: React.FC = () => {
   const { data: engineers = [] } = useQuery({
     queryKey: ['engineers-for-fsv'],
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('id, full_name').order('full_name');
-      return data || [];
+      const { data } = await supabase.from('profiles').select('id, full_name, email, is_active, deleted_at, lifecycle_state').order('full_name');
+      const { filterActiveUsers } = await import('@/lib/itsm/filterDeletedUsers');
+      return filterActiveUsers(data || []);
     },
   });
 
@@ -56,18 +57,23 @@ const FieldServiceTab: React.FC = () => {
     },
   });
 
-  const handleCreate = () => {
-    createVisit.mutate({
-      ...form,
-      client_id: form.client_id || null,
-      asset_id: form.asset_id || null,
-      assigned_user_id: form.assigned_user_id || (isEngineer ? currentUserId : null),
-    } as any, {
-      onSuccess: () => {
-        setShowCreate(false);
-        setForm({ visit_date: '', location: '', assigned_user_id: '', client_id: '', scheduled_time: '', asset_id: '' });
-      },
-    });
+  const handleCreate = async () => {
+    const targetClients = form.client_ids.length > 0 ? form.client_ids : (form.client_id ? [form.client_id] : [null]);
+    if (!form.visit_date || targetClients.length === 0) return;
+
+    for (const cId of targetClients) {
+      await createVisit.mutateAsync({
+        visit_date: form.visit_date,
+        location: form.location || null,
+        scheduled_time: form.scheduled_time || null,
+        client_id: cId || null,
+        asset_id: form.asset_id || null,
+        assigned_user_id: form.assigned_user_id || (isEngineer ? currentUserId : null),
+      } as any);
+    }
+
+    setShowCreate(false);
+    setForm({ visit_date: '', location: '', assigned_user_id: '', client_id: '', client_ids: [], scheduled_time: '', asset_id: '' });
   };
 
   /** GPS Check-In: capture location and update visit */
@@ -336,13 +342,6 @@ const FieldServiceTab: React.FC = () => {
               <div><Label>Scheduled Time</Label><Input type="time" value={form.scheduled_time} onChange={e => setForm(f => ({ ...f, scheduled_time: e.target.value }))} /></div>
             </div>
             <div>
-              <Label>Client</Label>
-              <Select value={form.client_id} onValueChange={v => setForm(f => ({ ...f, client_id: v }))}>
-                <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
-                <SelectContent>{clients.map(c => <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div>
               <Label>Asset (optional)</Label>
               <Select value={form.asset_id} onValueChange={v => setForm(f => ({ ...f, asset_id: v }))}>
                 <SelectTrigger><SelectValue placeholder="Link to asset" /></SelectTrigger>
@@ -358,6 +357,15 @@ const FieldServiceTab: React.FC = () => {
                 </Select>
               </div>
             )}
+            <div>
+              <Label>Client(s) *</Label>
+              <MultiSelect
+                options={clients.map((c: any) => ({ value: c.id, label: c.business_name }))}
+                selected={form.client_ids}
+                onChange={selectedIds => setForm(f => ({ ...f, client_ids: selectedIds, client_id: selectedIds[0] || '' }))}
+                placeholder="Select one or multiple clients..."
+              />
+            </div>
             <div><Label>Location</Label><Input value={form.location} onChange={e => setForm(f => ({ ...f, location: e.target.value }))} placeholder="Address or site name" /></div>
           </div>
           <DialogFooter><Button onClick={handleCreate} disabled={!form.visit_date}>Schedule</Button></DialogFooter>

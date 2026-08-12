@@ -1,7 +1,8 @@
 import * as React from "react";
-import { X, Check, ChevronsUpDown } from "lucide-react";
+import { X, Check, ChevronsUpDown, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
@@ -30,6 +31,17 @@ export function MultiSelect({
   className,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState("");
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (open) {
+      const timer = setTimeout(() => inputRef.current?.focus(), 60);
+      return () => clearTimeout(timer);
+    } else {
+      setSearch("");
+    }
+  }, [open]);
 
   const handleSelect = (value: string) => {
     if (selected.includes(value)) {
@@ -44,6 +56,22 @@ export function MultiSelect({
     onChange(selected.filter((item) => item !== value));
   };
 
+  const handleSelectAll = () => {
+    if (selected.length === options.length) {
+      onChange([]);
+    } else {
+      onChange(options.map((o) => o.value));
+    }
+  };
+
+  const filteredOptions = React.useMemo(() => {
+    if (!search.trim()) return options;
+    const q = search.toLowerCase().trim();
+    const startsWith = options.filter((opt) => opt.label.toLowerCase().startsWith(q));
+    const includes = options.filter((opt) => !opt.label.toLowerCase().startsWith(q) && opt.label.toLowerCase().includes(q));
+    return [...startsWith, ...includes];
+  }, [options, search]);
+
   const selectedLabels = selected
     .map((value) => options.find((opt) => opt.value === value)?.label)
     .filter(Boolean);
@@ -56,12 +84,11 @@ export function MultiSelect({
           role="combobox"
           aria-expanded={open}
           className={cn(
-            "w-full justify-between h-auto min-h-10",
-            selected.length > 0 ? "h-auto" : "",
+            "w-full justify-between h-auto min-h-10 text-left font-normal px-3 py-2",
             className
           )}
         >
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1 items-center max-w-[90%]">
             {selected.length === 0 && (
               <span className="text-muted-foreground">{placeholder}</span>
             )}
@@ -69,11 +96,12 @@ export function MultiSelect({
               <Badge
                 key={selected[index]}
                 variant="secondary"
-                className="mr-1"
+                className="mr-1 py-0.5 px-2 text-xs flex items-center gap-1"
               >
-                {label}
+                <span className="truncate max-w-[150px]">{label}</span>
                 <button
-                  className="ml-1 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  type="button"
+                  className="ml-0.5 ring-offset-background rounded-full outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 hover:bg-muted-foreground/20 p-0.5"
                   onMouseDown={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -85,32 +113,68 @@ export function MultiSelect({
               </Badge>
             ))}
           </div>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50 ml-2" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-full p-0" align="start">
-        <div className="max-h-60 overflow-auto p-1">
-          {options.map((option) => {
-            const isSelected = selected.includes(option.value);
-            return (
-              <div
-                key={option.value}
-                onClick={() => handleSelect(option.value)}
-                className={cn(
-                  "relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground",
-                  isSelected && "bg-accent"
-                )}
-              >
-                <Check
+      <PopoverContent
+        className="w-[var(--radix-popover-trigger-width)] min-w-[260px] p-0 shadow-lg z-[100]"
+        align="start"
+        onWheel={(e) => e.stopPropagation()}
+      >
+        <div className="p-2 border-b flex items-center gap-1.5 bg-muted/30">
+          <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+          <Input
+            ref={inputRef}
+            className="h-7 text-xs bg-background border-none focus-visible:ring-0 focus-visible:ring-offset-0 px-1"
+            placeholder="Type to filter..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+        {options.length > 2 && (
+          <div className="px-2 py-1 border-b flex justify-between items-center text-[11px] text-muted-foreground bg-muted/10">
+            <span>{selected.length} of {options.length} selected</span>
+            <button
+              type="button"
+              onClick={handleSelectAll}
+              className="text-primary hover:underline font-medium"
+            >
+              {selected.length === options.length ? "Deselect All" : "Select All"}
+            </button>
+          </div>
+        )}
+        <div
+          className="max-h-64 overflow-y-auto overscroll-contain p-1 touch-auto"
+          onWheel={(e) => e.stopPropagation()}
+        >
+          {filteredOptions.length === 0 ? (
+            <div className="py-3 text-center text-xs text-muted-foreground">
+              No results found
+            </div>
+          ) : (
+            filteredOptions.map((option) => {
+              const isSelected = selected.includes(option.value);
+              return (
+                <div
+                  key={option.value}
+                  onClick={() => handleSelect(option.value)}
                   className={cn(
-                    "mr-2 h-4 w-4",
-                    isSelected ? "opacity-100" : "opacity-0"
+                    "relative flex cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground",
+                    isSelected && "bg-accent/60 font-medium"
                   )}
-                />
-                {option.label}
-              </div>
-            );
-          })}
+                >
+                  <Check
+                    className={cn(
+                      "mr-2 h-4 w-4 shrink-0 text-primary",
+                      isSelected ? "opacity-100" : "opacity-0"
+                    )}
+                  />
+                  <span className="truncate">{option.label}</span>
+                </div>
+              );
+            })
+          )}
         </div>
       </PopoverContent>
     </Popover>

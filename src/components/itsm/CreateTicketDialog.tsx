@@ -6,14 +6,21 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCreateTicket, TICKET_PRIORITIES, PRIORITY_LABEL, TicketPriority } from '@/hooks/useItsmTickets';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTicketCategories } from '@/hooks/useTicketCategories';
+import { useTenant } from '@/contexts/TenantContext';
+import { toast } from 'sonner';
+import { Plus } from 'lucide-react';
 
 interface Props { open: boolean; onOpenChange: (v: boolean) => void; }
 
+type AddEntityType = 'category' | 'subcategory' | 'company' | 'contact' | 'engineer' | null;
+
 const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const create = useCreateTicket();
+  const queryClient = useQueryClient();
+  const { tenant } = useTenant();
   const { parents, childrenOf } = useTicketCategories();
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
@@ -30,6 +37,13 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [slaHours, setSlaHours] = useState(24);
+
+  // Direct Add New entity states
+  const [addType, setAddType] = useState<AddEntityType>(null);
+  const [newName, setNewName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [isSavingNew, setIsSavingNew] = useState(false);
 
   const subs = categoryId ? childrenOf(categoryId) : [];
   const selectedCat = parents.find((p) => p.id === categoryId);
@@ -88,7 +102,9 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
 
   // Reset contact when company changes
   useEffect(() => {
-    setContactUserId('');
+    if (!contactUserId) {
+      setContactUserId('');
+    }
   }, [companyId]);
 
   // Assets scoped to selected company's CRM client
@@ -116,6 +132,117 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
     enabled: open,
   });
 
+  const handleSaveNewEntity = async () => {
+    if (!newName.trim()) return;
+    setIsSavingNew(true);
+    try {
+      const tenantId = tenant?.id || null;
+
+      if (addType === 'category') {
+        const { data, error } = await supabase
+          .from('ticket_categories')
+          .insert({ name: newName.trim(), is_active: true, tenant_id: tenantId } as any)
+          .select()
+          .single();
+        if (error) throw error;
+        queryClient.invalidateQueries({ queryKey: ['ticket-categories'] });
+        setCategoryId(data.id);
+        setSubcategoryId('');
+        toast.success(`Category "${newName.trim()}" created`);
+      } else if (addType === 'subcategory') {
+        if (!categoryId) {
+          toast.error('Please select a Category first');
+          return;
+        }
+        const { data, error } = await supabase
+          .from('ticket_categories')
+          .insert({ name: newName.trim(), parent_id: categoryId, is_active: true, tenant_id: tenantId } as any)
+          .select()
+          .single();
+        if (error) throw error;
+        queryClient.invalidateQueries({ queryKey: ['ticket-categories'] });
+        setSubcategoryId(data.id);
+        toast.success(`Subcategory "${newName.trim()}" created`);
+      } else if (addType === 'company') {
+        const { data: cData } = await supabase
+          .from('clients')
+          .insert({ business_name: newName.trim(), status: 'active', tenant_id: tenantId } as any)
+          .select()
+          .single();
+
+        const { data: pComp, error } = await supabase
+          .from('portal_companies')
+          .insert({
+            name: newName.trim(),
+            client_id: cData?.id || null,
+            tenant_id: tenantId,
+          } as any)
+          .select()
+          .single();
+        if (error) throw error;
+
+        queryClient.invalidateQueries({ queryKey: ['itsm-customer-companies'] });
+        queryClient.invalidateQueries({ queryKey: ['clients-for-fsv'] });
+        setCompanyId(pComp.id);
+        toast.success(`Client "${newName.trim()}" created`);
+      } else if (addType === 'contact') {
+        const { data: pUser, error } = await supabase
+          .from('portal_users')
+          .insert({
+            full_name: newName.trim(),
+            email: newEmail.trim() || null,
+            phone: newPhone.trim() || null,
+            tenant_id: tenantId,
+          } as any)
+          .select()
+          .single();
+        if (error) throw error;
+
+        if (companyId) {
+          await supabase.from('portal_company_members').insert({
+            company_id: companyId,
+            portal_user_id: pUser.id,
+            status: 'active',
+            tenant_id: tenantId,
+          } as any);
+        }
+
+        queryClient.invalidateQueries({ queryKey: ['itsm-company-contacts', companyId] });
+        setContactUserId(pUser.id);
+        setContactName(newName.trim());
+        setContactEmail(newEmail.trim());
+        setContactPhone(newPhone.trim());
+        toast.success(`Contact "${newName.trim()}" created`);
+      } else if (addType === 'engineer') {
+        const { data: eng, error } = await supabase
+          .from('profiles')
+          .insert({
+            full_name: newName.trim(),
+            email: newEmail.trim() || `${newName.toLowerCase().replace(/\s+/g, '.')}@company.local`,
+            role: 'engineer',
+            is_active: true,
+            tenant_id: tenantId,
+          } as any)
+          .select()
+          .single();
+        if (error) throw error;
+        queryClient.invalidateQueries({ queryKey: ['itsm-users-mini'] });
+        queryClient.invalidateQueries({ queryKey: ['field-ops-engineers'] });
+        setAssignedTo(eng.id);
+        toast.success(`Engineer "${newName.trim()}" created`);
+      }
+
+      setAddType(null);
+      setNewName('');
+      setNewEmail('');
+      setNewPhone('');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to create item');
+    } finally {
+      setIsSavingNew(false);
+    }
+  };
+
   const reset = () => {
     setSubject(''); setDescription(''); setPriority('medium');
     setCompanyId(''); setContactUserId(''); setAssetId('');
@@ -129,7 +256,6 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
       subject,
       description,
       priority,
-      // Pass both — DB trigger fills the missing side, but we set both when we have them.
       client_id: clientId,
       company_id: companyId || null,
       requester_user_id: contactUserId || null,
@@ -149,133 +275,299 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-        <DialogHeader><DialogTitle>New Ticket</DialogTitle></DialogHeader>
-        <div className="grid grid-cols-2 gap-4 py-2">
-          <div className="col-span-2 space-y-1.5">
-            <Label>Subject *</Label>
-            <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Brief summary of the issue" />
-          </div>
-          <div className="col-span-2 space-y-1.5">
-            <Label>Description</Label>
-            <Textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
-          </div>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>New Ticket</DialogTitle></DialogHeader>
+          <div className="grid grid-cols-2 gap-4 py-2">
+            <div className="col-span-2 space-y-1.5">
+              <Label>Subject *</Label>
+              <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Brief summary of the issue" />
+            </div>
+            <div className="col-span-2 space-y-1.5">
+              <Label>Description</Label>
+              <Textarea rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+            </div>
 
-          <div className="space-y-1.5">
-            <Label>Category</Label>
-            <Select value={categoryId} onValueChange={(v) => { setCategoryId(v); setSubcategoryId(''); }}>
-              <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
-              <SelectContent>
-                {parents.filter((p) => p.is_active).map((p) => (
-                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>Subcategory</Label>
-            <Select value={subcategoryId} onValueChange={setSubcategoryId} disabled={!categoryId || subs.length === 0}>
-              <SelectTrigger><SelectValue placeholder={categoryId ? (subs.length ? 'Select subcategory' : 'None') : 'Pick a category first'} /></SelectTrigger>
-              <SelectContent>
-                {subs.filter((s) => s.is_active).map((s) => (
-                  <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>Priority</Label>
-            <Select value={priority} onValueChange={(v) => setPriority(v as TicketPriority)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {TICKET_PRIORITIES.map((p) => <SelectItem key={p} value={p}>{PRIORITY_LABEL[p]}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>SLA (hours)</Label>
-            <Input type="number" value={slaHours} onChange={(e) => setSlaHours(parseInt(e.target.value) || 24)} />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>Client (Customer Company)</Label>
-            <Select value={companyId} onValueChange={setCompanyId}>
-              <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
-              <SelectContent>
-                {(companies as any[]).map((c) => (
-                  <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>Contact Person {companyId ? '' : '(select client first)'}</Label>
-            <Select value={contactUserId} onValueChange={setContactUserId} disabled={!companyId}>
-              <SelectTrigger>
-                <SelectValue placeholder={
-                  !companyId ? 'Select client first' :
-                  (contacts as any[]).length === 0 ? 'No portal users in this company' :
-                  'Select contact'
-                } />
-              </SelectTrigger>
-              <SelectContent>
-                {(contacts as any[]).map((u: any) => (
-                  <SelectItem key={u.id} value={u.id}>
-                    {u.full_name}{u.email ? ` · ${u.email}` : ''}
+            {/* 1. Category */}
+            <div className="space-y-1.5">
+              <Label>Category</Label>
+              <Select
+                value={categoryId}
+                onValueChange={(v) => {
+                  if (v === '__ADD_NEW__') {
+                    setNewName('');
+                    setAddType('category');
+                  } else {
+                    setCategoryId(v);
+                    setSubcategoryId('');
+                  }
+                }}
+              >
+                <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__ADD_NEW__" className="font-semibold text-primary flex items-center gap-1 border-b mb-1">
+                    + Add New Category
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+                  {parents.filter((p) => p.is_active).map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="space-y-1.5">
-            <Label>Linked Asset</Label>
-            <Select value={assetId} onValueChange={setAssetId}>
-              <SelectTrigger><SelectValue placeholder="Select asset" /></SelectTrigger>
-              <SelectContent>
-                {(assets as any[]).map((a) => (
-                  <SelectItem key={a.id} value={a.id}>{a.asset_tag} — {a.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+            {/* 2. Subcategory */}
+            <div className="space-y-1.5">
+              <Label>Subcategory</Label>
+              <Select
+                value={subcategoryId}
+                onValueChange={(v) => {
+                  if (v === '__ADD_NEW__') {
+                    setNewName('');
+                    setAddType('subcategory');
+                  } else {
+                    setSubcategoryId(v);
+                  }
+                }}
+                disabled={!categoryId}
+              >
+                <SelectTrigger><SelectValue placeholder={categoryId ? (subs.length ? 'Select subcategory' : 'None') : 'Pick a category first'} /></SelectTrigger>
+                <SelectContent>
+                  {categoryId && (
+                    <SelectItem value="__ADD_NEW__" className="font-semibold text-primary flex items-center gap-1 border-b mb-1">
+                      + Add New Subcategory
+                    </SelectItem>
+                  )}
+                  {subs.filter((s) => s.is_active).map((s) => (
+                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="space-y-1.5">
-            <Label>Assign Engineer</Label>
-            <Select value={assignedTo} onValueChange={setAssignedTo}>
-              <SelectTrigger><SelectValue placeholder="Assign to..." /></SelectTrigger>
-              <SelectContent>
-                {(users as any[]).map((u) => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
+            <div className="space-y-1.5">
+              <Label>Priority</Label>
+              <Select value={priority} onValueChange={(v) => setPriority(v as TicketPriority)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {TICKET_PRIORITIES.map((p) => <SelectItem key={p} value={p}>{PRIORITY_LABEL[p]}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="space-y-1.5">
-            <Label>Contact Name</Label>
-            <Input value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Auto-filled from contact" />
-          </div>
+            <div className="space-y-1.5">
+              <Label>SLA (hours)</Label>
+              <Input type="number" value={slaHours} onChange={(e) => setSlaHours(parseInt(e.target.value) || 24)} />
+            </div>
 
-          <div className="space-y-1.5">
-            <Label>Contact Email</Label>
-            <Input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
-          </div>
+            {/* 3. Client (Customer Company) */}
+            <div className="space-y-1.5">
+              <Label>Client (Customer Company)</Label>
+              <Select
+                value={companyId}
+                onValueChange={(v) => {
+                  if (v === '__ADD_NEW__') {
+                    setNewName('');
+                    setAddType('company');
+                  } else {
+                    setCompanyId(v);
+                  }
+                }}
+              >
+                <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__ADD_NEW__" className="font-semibold text-primary flex items-center gap-1 border-b mb-1">
+                    + Add New Client / Company
+                  </SelectItem>
+                  {(companies as any[]).map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-          <div className="space-y-1.5">
-            <Label>Contact Phone</Label>
-            <Input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+            {/* 4. Contact Person */}
+            <div className="space-y-1.5">
+              <Label>Contact Person {companyId ? '' : '(select client first)'}</Label>
+              <Select
+                value={contactUserId}
+                onValueChange={(v) => {
+                  if (v === '__ADD_NEW__') {
+                    setNewName(''); setNewEmail(''); setNewPhone('');
+                    setAddType('contact');
+                  } else {
+                    setContactUserId(v);
+                  }
+                }}
+                disabled={!companyId}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={
+                    !companyId ? 'Select client first' :
+                    (contacts as any[]).length === 0 ? 'No portal users in this company' :
+                    'Select contact'
+                  } />
+                </SelectTrigger>
+                <SelectContent>
+                  {companyId && (
+                    <SelectItem value="__ADD_NEW__" className="font-semibold text-primary flex items-center gap-1 border-b mb-1">
+                      + Add New Contact Person
+                    </SelectItem>
+                  )}
+                  {(contacts as any[]).map((u: any) => (
+                    <SelectItem key={u.id} value={u.id}>
+                      {u.full_name}{u.email ? ` · ${u.email}` : ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Linked Asset</Label>
+              <Select value={assetId} onValueChange={setAssetId}>
+                <SelectTrigger><SelectValue placeholder="Select asset" /></SelectTrigger>
+                <SelectContent>
+                  {(assets as any[]).map((a) => (
+                    <SelectItem key={a.id} value={a.id}>{a.asset_tag} — {a.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* 5. Assign Engineer */}
+            <div className="space-y-1.5">
+              <Label>Assign Engineer</Label>
+              <Select
+                value={assignedTo}
+                onValueChange={(v) => {
+                  if (v === '__ADD_NEW__') {
+                    setNewName(''); setNewEmail('');
+                    setAddType('engineer');
+                  } else {
+                    setAssignedTo(v);
+                  }
+                }}
+              >
+                <SelectTrigger><SelectValue placeholder="Assign to..." /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__ADD_NEW__" className="font-semibold text-primary flex items-center gap-1 border-b mb-1">
+                    + Add New Engineer
+                  </SelectItem>
+                  {(users as any[]).map((u) => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Contact Name</Label>
+              <Input value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="Auto-filled from contact" />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Contact Email</Label>
+              <Input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Contact Phone</Label>
+              <Input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+            </div>
           </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={submit} disabled={!subject.trim() || create.isPending}>Create Ticket</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button onClick={submit} disabled={!subject.trim() || create.isPending}>Create Ticket</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Quick Modal for Direct Creation of missing entries */}
+      <Dialog open={!!addType} onOpenChange={(o) => !o && setAddType(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold flex items-center gap-1.5">
+              <Plus className="h-4 w-4 text-primary" />
+              {addType === 'category' && 'Add New Category'}
+              {addType === 'subcategory' && 'Add New Subcategory'}
+              {addType === 'company' && 'Add New Client / Company'}
+              {addType === 'contact' && 'Add New Contact Person'}
+              {addType === 'engineer' && 'Add New Engineer'}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            {(addType === 'category' || addType === 'subcategory' || addType === 'company') && (
+              <div>
+                <Label className="text-xs">Name *</Label>
+                <Input
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  placeholder="Enter name"
+                  autoFocus
+                />
+              </div>
+            )}
+            {addType === 'contact' && (
+              <>
+                <div>
+                  <Label className="text-xs">Full Name *</Label>
+                  <Input
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="e.g. John Doe"
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs">Email</Label>
+                  <Input
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="e.g. john@client.com"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs">Phone</Label>
+                  <Input
+                    value={newPhone}
+                    onChange={(e) => setNewPhone(e.target.value)}
+                    placeholder="e.g. +1 555-0199"
+                  />
+                </div>
+              </>
+            )}
+            {addType === 'engineer' && (
+              <>
+                <div>
+                  <Label className="text-xs">Full Name *</Label>
+                  <Input
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="e.g. Alex Smith"
+                    autoFocus
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs">Email</Label>
+                  <Input
+                    type="email"
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="e.g. alex@cybaemtech.com"
+                  />
+                </div>
+              </>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" size="sm" onClick={() => setAddType(null)}>Cancel</Button>
+            <Button size="sm" onClick={handleSaveNewEntity} disabled={!newName.trim() || isSavingNew}>
+              {isSavingNew ? 'Saving...' : 'Save & Select'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 };
 

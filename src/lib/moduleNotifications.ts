@@ -67,7 +67,7 @@ export const notifyByRoles = async (params: {
       (profiles || []).forEach(profile => {
         if (profile.email) {
           const lower = profile.email.toLowerCase();
-          if (!recipientEmails.some(e => e.toLowerCase() === lower) && lower !== 'support@cybaemtech.com') {
+          if (!recipientEmails.some(e => e.toLowerCase() === lower)) {
             recipientEmails.push(profile.email);
           }
         }
@@ -80,7 +80,7 @@ export const notifyByRoles = async (params: {
       const email = String(rawEmail).trim();
       if (!email || !email.includes('@')) return;
       const lower = email.toLowerCase();
-      if (!recipientEmails.some(e => e.toLowerCase() === lower) && lower !== 'support@cybaemtech.com') {
+      if (!recipientEmails.some(e => e.toLowerCase() === lower)) {
         recipientEmails.push(email);
       }
     });

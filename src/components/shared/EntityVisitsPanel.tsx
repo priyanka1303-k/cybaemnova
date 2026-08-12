@@ -21,6 +21,7 @@ import { formatDate, formatDateTime } from '@/lib/formatters';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { toast } from 'sonner';
 
 interface EntityVisitsPanelProps {
@@ -66,6 +67,7 @@ interface QuickVisitForm {
   visit_title: string;
   visit_type: string;
   priority: string;
+  client_ids: string[];
   visit_date: string;
   scheduled_time: string;
   location: string;
@@ -76,6 +78,7 @@ const emptyForm: QuickVisitForm = {
   visit_title: '',
   visit_type: 'support',
   priority: 'medium',
+  client_ids: [],
   visit_date: new Date().toISOString().split('T')[0],
   scheduled_time: '',
   location: '',
@@ -87,12 +90,25 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm] = useState<QuickVisitForm>(emptyForm);
+  const [form, setForm] = useState<QuickVisitForm>({
+    ...emptyForm,
+    client_ids: entityType === 'client' ? [entityId] : (clientId ? [clientId] : []),
+  });
   const [isCreating, setIsCreating] = useState(false);
   const [editVisit, setEditVisit] = useState<any | null>(null);
   const [editForm, setEditForm] = useState<any>({});
   const [editAssignees, setEditAssignees] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+
+  const { data: clientsList = [] } = useQuery({
+    queryKey: ['clients-for-entity-visits', tenant?.id],
+    queryFn: async () => {
+      if (!tenant?.id) return [];
+      const { data } = await supabase.from('clients').select('id, business_name').order('business_name');
+      return data || [];
+    },
+    enabled: !!tenant?.id,
+  });
 
   // Tenant users for multi-assignment picker
   const { data: tenantUsers = [] } = useQuery({
@@ -103,11 +119,9 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
         .from('profiles')
         .select('id, full_name, email, is_active, lifecycle_state, deleted_at')
         .eq('tenant_id', tenant.id)
-        .is('deleted_at', null)
-        .eq('is_active', true)
-        .not('lifecycle_state', 'in', '(exited,disabled)')
         .order('full_name');
-      return (data || []).filter((u: any) => !!u.full_name && !String(u.email || '').startsWith('deleted_'));
+      const { filterActiveUsers } = await import('@/lib/itsm/filterDeletedUsers');
+      return filterActiveUsers(data || []);
     },
     enabled: !!tenant?.id,
   });
@@ -149,12 +163,18 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
     }
     if (!tenant?.id) return;
 
+    const targetClients = form.client_ids.length > 0
+      ? form.client_ids
+      : [entityType === 'client' ? entityId : (clientId || null)];
+
     setIsCreating(true);
     try {
-      const { error } = await supabase
-        .from('field_service_visits')
-        .insert({
-          visit_title: form.visit_title || `${entityType === 'lead' ? 'Lead' : entityType === 'deal' ? 'Deal' : 'Client'} Visit`,
+      const rows = targetClients.map(cId => {
+        const cObj = clientsList.find((c: any) => c.id === cId);
+        return {
+          visit_title: form.visit_title
+            ? (targetClients.length > 1 && cObj ? `${form.visit_title} (${cObj.business_name})` : form.visit_title)
+            : `${entityType === 'lead' ? 'Lead' : entityType === 'deal' ? 'Deal' : 'Client'} Visit${cObj ? ` - ${cObj.business_name}` : ''}`,
           visit_type: form.visit_type,
           priority: form.priority,
           visit_date: form.visit_date,
@@ -163,21 +183,26 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
           problem_description: form.problem_description || null,
           status: 'scheduled',
           tenant_id: tenant.id,
-          client_id: entityType === 'client' ? entityId : (clientId || null),
+          client_id: cId,
           lead_id: entityType === 'lead' ? entityId : null,
           deal_id: entityType === 'deal' ? entityId : null,
           assigned_user_id: user?.id || null,
           created_by: user?.id || null,
           assigned_by: user?.id || null,
-        } as any);
+        };
+      });
+
+      const { error } = await supabase
+        .from('field_service_visits')
+        .insert(rows as any);
 
       if (error) throw error;
 
       setShowCreate(false);
-      setForm(emptyForm);
+      setForm({ ...emptyForm, client_ids: entityType === 'client' ? [entityId] : (clientId ? [clientId] : []) });
       queryClient.invalidateQueries({ queryKey: ['entity-visits', entityType, entityId] });
       queryClient.invalidateQueries({ queryKey: ['field-service-visits'] });
-      toast.success('Visit scheduled successfully');
+      toast.success(`${rows.length} visit${rows.length > 1 ? 's' : ''} scheduled successfully`);
     } catch (e: any) {
       toast.error(e.message || 'Failed to schedule visit');
     } finally {
@@ -481,6 +506,16 @@ const EntityVisitsPanel: React.FC<EntityVisitsPanelProps> = ({ entityType, entit
                 placeholder="Visit location/address"
                 value={form.location}
                 onChange={e => setForm(f => ({ ...f, location: e.target.value }))}
+              />
+            </div>
+
+            <div>
+              <Label>Client(s) *</Label>
+              <MultiSelect
+                options={clientsList.map((c: any) => ({ value: c.id, label: c.business_name }))}
+                selected={form.client_ids}
+                onChange={selectedIds => setForm(f => ({ ...f, client_ids: selectedIds }))}
+                placeholder="Select one or multiple clients..."
               />
             </div>
 

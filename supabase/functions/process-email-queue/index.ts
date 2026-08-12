@@ -47,9 +47,9 @@ async function sendViaSmtp(
   config: SmtpConfig,
   email: EmailQueueItem
 ): Promise<{ success: boolean; error?: string; email_id?: string }> {
-  // For Office 365, always use the authenticated username as the envelope sender
-  const fromEmail = config.username || email.from_email || config.from_email;
-  const fromName = email.from_name || config.from_name;
+  // Use support@cybaemtech.com as header email and assigner name as display name
+  const fromEmail = email.from_email || 'support@cybaemtech.com';
+  const fromName = (email.from_name && !email.from_name.toLowerCase().includes('sujay')) ? email.from_name : 'IT Support';
 
   try {
     const useTls = config.encryption === 'ssl' || config.port === 465;

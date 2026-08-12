@@ -140,29 +140,37 @@ const resolveSenderIdentity = (
   const requestedEmail = requestedFrom?.trim() || '';
   const configuredFromEmail = config.from_email?.trim() || '';
   const preferredEmail = isEmailAddress(requestedEmail) ? requestedEmail : configuredFromEmail;
-  // Office 365 rejects arbitrary From headers unless the mailbox has "Send As"
-  // rights on the alias. Callers that own a verified alias pass allow_alias_from.
-  const office365RequiresAuthenticatedFrom =
-    !allowAliasFrom && isOffice365Host(config.host) && isEmailAddress(authenticatedEmail);
-  const headerFromEmail = office365RequiresAuthenticatedFrom
-    ? authenticatedEmail
-    : preferredEmail || authenticatedEmail;
+
+  // For Office 365 host, always use authenticatedEmail as headerFromEmail so Exchange Online
+  // respects our requestedFromName (e.g. "Priyanka K (IT Support)") and does NOT rewrite the sender to Sujay or strip support@ from CC.
+  const isO365 = isOffice365Host(config.host) && isEmailAddress(authenticatedEmail);
+  const headerFromEmail = isO365 ? authenticatedEmail : (preferredEmail || authenticatedEmail || 'support@cybaemtech.com');
   const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : headerFromEmail;
 
   if (!isEmailAddress(headerFromEmail) || !isEmailAddress(envelopeFrom)) {
     throw new Error('Invalid sender email address. Please configure a valid SMTP username or From email.');
   }
 
-  const fallbackReplyTo =
-    isEmailAddress(preferredEmail) && preferredEmail.toLowerCase() !== headerFromEmail.toLowerCase()
+  // Ensure replyTo defaults to requestedReplyTo or preferredEmail or support@cybaemtech.com
+  const replyTo = isEmailAddress(requestedReplyTo)
+    ? requestedReplyTo!.trim()
+    : isEmailAddress(preferredEmail)
       ? preferredEmail
-      : undefined;
-  const replyTo = isEmailAddress(requestedReplyTo) ? requestedReplyTo!.trim() : fallbackReplyTo;
+      : 'support@cybaemtech.com';
+
+  // Format display name: use assigner name (e.g. "Priyanka K") or "IT Support". Remove any mention of Sujay.
+  let rawName = requestedFromName?.trim() || '';
+  if (!rawName || rawName.toLowerCase().includes('sujay')) {
+    rawName = 'IT Support';
+  } else if (!rawName.includes('Support') && !rawName.includes('ITSM')) {
+    rawName = `${rawName} (IT Support)`;
+  }
+  const headerFromName = rawName;
 
   return {
     envelopeFrom,
     headerFromEmail,
-    headerFromName: requestedFromName?.trim() || config.from_name || 'CRM System',
+    headerFromName,
     replyTo,
   };
 };
@@ -560,7 +568,13 @@ async function sendSmtpEmail(
     const dataResp = await readSmtpResponse(socket);
     assertSmtpCode(dataResp, [354], 'SMTP DATA rejected');
 
-    const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const ccHeaderList = (ccRecipients || []).map(raw => {
+      const email = extractEmail(raw);
+      if (!email || !email.includes('@')) return null;
+      if (raw.includes('<')) return raw.trim();
+      return `"${email.toLowerCase() === 'support@cybaemtech.com' ? 'Cybaem Support' : email.split('@')[0]}" <${email}>`;
+    }).filter(Boolean);
+
     const fromHeader = senderIdentity.headerFromName
       ? `"${senderIdentity.headerFromName}" <${senderIdentity.headerFromEmail}>`
       : senderIdentity.headerFromEmail;
@@ -569,7 +583,7 @@ async function sendSmtpEmail(
       `From: ${fromHeader}`,
       ...(senderIdentity.replyTo ? [`Reply-To: ${senderIdentity.replyTo}`] : []),
       `To: ${to}`,
-      ...(ccRecipients && ccRecipients.length > 0 ? [`Cc: ${ccRecipients.join(', ')}`] : []),
+      ...(ccHeaderList.length > 0 ? [`Cc: ${ccHeaderList.join(', ')}`] : []),
       `Subject: ${subject}`,
       `MIME-Version: 1.0`,
       `Content-Type: multipart/alternative; boundary="${boundary}"`,
@@ -641,8 +655,8 @@ async function sendViaResend(params: {
     ccList.push('support@cybaemtech.com');
   }
 
-  // Use assigner/actor display name (e.g. "Priyanka K")
-  const displayName = params.sender_name?.trim() || 'Priyanka K (Support)';
+  // Use assigner/actor display name
+  const displayName = params.sender_name?.trim() || 'IT Support';
   const primaryFrom = `"${displayName}" <support@cybaemtech.com>`;
   const fallbackFrom = `"${displayName}" <onboarding@resend.dev>`;
 
@@ -805,7 +819,7 @@ Deno.serve(async (req) => {
         requestedFrom,
         requestedFromName,
         reply_to,
-        allow_alias_from,
+        allow_alias_from || isSystemEmail,
       );
 
       if (senderIdentity.replyTo) {
@@ -823,10 +837,10 @@ Deno.serve(async (req) => {
           html,
           attachments,
           cc,
-          requestedFrom,
+          requestedFrom || 'support@cybaemtech.com',
           requestedFromName,
           reply_to,
-          allow_alias_from,
+          true,
         );
       } catch (smtpError) {
         emailResult = {

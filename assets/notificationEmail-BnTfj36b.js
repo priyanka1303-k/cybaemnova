@@ -1,0 +1,1 @@
+import{s as i}from"./index-BBDzhTkg.js";const a=o=>{i.functions.invoke("send-notification-email",{body:o}).catch(e=>{console.error("Notification email fire-and-forget failed:",e)})},t=o=>i.functions.invoke("send-welcome-email",{body:{action:"send_all",tenant_id:o}});export{a as f,t as s};

@@ -96,6 +96,7 @@ interface CreateForm {
   visit_type: string;
   priority: string;
   client_id: string;
+  client_ids?: string[];
   client_location_id: string;
   deal_id: string;
   lead_id: string;
@@ -113,7 +114,7 @@ interface CreateForm {
 }
 
 const emptyForm: CreateForm = {
-  visit_title: '', visit_type: 'support', priority: 'medium', client_id: '', client_location_id: '',
+  visit_title: '', visit_type: 'support', priority: 'medium', client_id: '', client_ids: [], client_location_id: '',
   deal_id: '', lead_id: '', amc_contract_id: '', assigned_user_id: '', engineer_ids: [],
   visit_date: '', scheduled_time: '', end_time: '', expected_duration: '', location: '',
   problem_description: '', instructions: '', asset_id: '',
@@ -169,8 +170,9 @@ const ITVisitsTab: React.FC = () => {
   const { data: engineers = [] } = useQuery({
     queryKey: ['engineers-it-visits'],
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('id, full_name').order('full_name');
-      return data || [];
+      const { data } = await supabase.from('profiles').select('id, full_name, email, is_active, deleted_at, lifecycle_state').order('full_name');
+      const { filterActiveUsers } = await import('@/lib/itsm/filterDeletedUsers');
+      return filterActiveUsers(data || []);
     },
   });
 
@@ -380,36 +382,51 @@ const ITVisitsTab: React.FC = () => {
   }, [visits, todayStr]);
 
   // Create visit
-  const handleCreate = () => {
-    if (!form.client_id || !form.visit_date) {
-      toast.error('Client and Visit Date are required');
+  const handleCreate = async () => {
+    const targetClientIds = (form.client_ids && form.client_ids.length > 0)
+      ? form.client_ids
+      : (form.client_id ? [form.client_id] : []);
+
+    if (targetClientIds.length === 0 || !form.visit_date) {
+      toast.error('At least one client and Visit Date are required');
       return;
     }
-    createVisit.mutate({
-      visit_title: form.visit_title || null,
-      visit_type: form.visit_type,
-      priority: form.priority,
-      client_id: form.client_id,
-      client_location_id: form.client_location_id || null,
-      deal_id: form.deal_id || null,
-      lead_id: form.lead_id || null,
-      amc_contract_id: form.amc_contract_id || null,
-      assigned_user_id: form.assigned_user_id || null,
-      asset_id: form.asset_id || null,
-      visit_date: form.visit_date,
-      scheduled_time: form.scheduled_time ? new Date(`${form.visit_date}T${form.scheduled_time}:00`).toISOString() : null,
-      expected_duration: form.expected_duration || null,
-      location: form.location || null,
-      problem_description: form.problem_description || null,
-      instructions: form.instructions || null,
-      status: form.assigned_user_id || form.engineer_ids.length > 0 ? 'assigned' : 'scheduled',
-      engineer_ids: form.engineer_ids,
-    } as any, {
-      onSuccess: () => {
-        setShowCreate(false);
-        setForm(emptyForm);
-      },
-    });
+
+    try {
+      for (const cId of targetClientIds) {
+        const clientObj = clients.find((c: any) => c.id === cId);
+        const locs = clientLocations.filter((l: any) => l.client_id === cId);
+        const locationStr = form.location || (locs[0] ? [locs[0].address, locs[0].city].filter(Boolean).join(', ') : (clientObj?.address || null));
+
+        await createVisit.mutateAsync({
+          visit_title: form.visit_title
+            ? (targetClientIds.length > 1 ? `${form.visit_title} (${clientObj?.business_name || ''})` : form.visit_title)
+            : (targetClientIds.length > 1 ? `Visit for ${clientObj?.business_name || 'Client'}` : null),
+          visit_type: form.visit_type,
+          priority: form.priority,
+          client_id: cId,
+          client_location_id: form.client_location_id || (locs[0]?.id || null),
+          deal_id: form.deal_id || null,
+          lead_id: form.lead_id || null,
+          amc_contract_id: form.amc_contract_id || null,
+          assigned_user_id: form.assigned_user_id || null,
+          asset_id: form.asset_id || null,
+          visit_date: form.visit_date,
+          scheduled_time: form.scheduled_time ? new Date(`${form.visit_date}T${form.scheduled_time}:00`).toISOString() : null,
+          expected_duration: form.expected_duration || null,
+          location: locationStr,
+          problem_description: form.problem_description || null,
+          instructions: form.instructions || null,
+          status: form.assigned_user_id || form.engineer_ids.length > 0 ? 'assigned' : 'scheduled',
+          engineer_ids: form.engineer_ids,
+        } as any);
+      }
+      setShowCreate(false);
+      setForm(emptyForm);
+      toast.success(`${targetClientIds.length} visit${targetClientIds.length > 1 ? 's' : ''} scheduled successfully`);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to schedule visit');
+    }
   };
 
   // Edit visit
@@ -926,17 +943,53 @@ const ITVisitsTab: React.FC = () => {
         </div>
       </div>
 
+      {/* Multi-Engineer Assignment */}
+      <div className="border rounded-lg p-3 space-y-3 bg-muted/20">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+          <Users className="h-3 w-3" /> Engineer Assignment
+        </p>
+        <div>
+          <Label>Primary Engineer</Label>
+          <Select value={formData.assigned_user_id} onValueChange={v => setFormData(f => ({ ...f, assigned_user_id: v }))}>
+            <SelectTrigger><SelectValue placeholder="Select primary engineer" /></SelectTrigger>
+            <SelectContent>{engineerOptionsWithAvailability.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}</SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label>Additional Engineers (optional)</Label>
+          <MultiSelect
+            options={engineerOptionsWithAvailability}
+            selected={formData.engineer_ids}
+            onChange={v => setFormData(f => ({ ...f, engineer_ids: v }))}
+            placeholder="Assign additional engineers..."
+          />
+        </div>
+      </div>
+
       {/* CRM Linkage Section */}
       <div className="border rounded-lg p-3 space-y-3 bg-muted/20">
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-          <LinkIcon className="h-3 w-3" /> CRM Linkage
+          <LinkIcon className="h-3 w-3" /> CRM Linkage & Client Selection
         </p>
         <div>
-          <Label>Client *</Label>
-          <Select value={formData.client_id} onValueChange={clientChangeHandler}>
-            <SelectTrigger><SelectValue placeholder="Select client" /></SelectTrigger>
-            <SelectContent>{clients.map(c => <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>)}</SelectContent>
-          </Select>
+          <Label>Client(s) *</Label>
+          <MultiSelect
+            options={clients.map(c => ({ value: c.id, label: c.business_name }))}
+            selected={formData.client_ids && formData.client_ids.length > 0 ? formData.client_ids : (formData.client_id ? [formData.client_id] : [])}
+            onChange={selectedIds => {
+              const primaryId = selectedIds[0] || '';
+              setFormData(f => ({
+                ...f,
+                client_ids: selectedIds,
+                client_id: primaryId,
+                client_location_id: selectedIds.length === 1 ? f.client_location_id : '',
+              }));
+              if (primaryId) {
+                clientChangeHandler(primaryId);
+              }
+            }}
+            placeholder="Select one or multiple clients..."
+          />
         </div>
 
         {/* Location Picker - shows when client is selected */}
@@ -1014,29 +1067,6 @@ const ITVisitsTab: React.FC = () => {
               <SelectContent>{assets.map(a => <SelectItem key={a.id} value={a.id}>{a.name} ({a.asset_tag})</SelectItem>)}</SelectContent>
             </Select>
           </div>
-        </div>
-      </div>
-
-      {/* Multi-Engineer Assignment */}
-      <div className="border rounded-lg p-3 space-y-3 bg-muted/20">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
-          <Users className="h-3 w-3" /> Engineer Assignment
-        </p>
-        <div>
-          <Label>Primary Engineer</Label>
-          <Select value={formData.assigned_user_id} onValueChange={v => setFormData(f => ({ ...f, assigned_user_id: v }))}>
-            <SelectTrigger><SelectValue placeholder="Select primary engineer" /></SelectTrigger>
-            <SelectContent>{engineerOptionsWithAvailability.map(e => <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>)}</SelectContent>
-          </Select>
-        </div>
-        <div>
-          <Label>Additional Engineers (optional)</Label>
-          <MultiSelect
-            options={engineerOptionsWithAvailability}
-            selected={formData.engineer_ids}
-            onChange={v => setFormData(f => ({ ...f, engineer_ids: v }))}
-            placeholder="Assign additional engineers..."
-          />
         </div>
       </div>
 
