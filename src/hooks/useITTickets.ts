@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { useToast } from '@/hooks/use-toast';
 import { differenceInHours, differenceInMinutes } from 'date-fns';
+import { fireItsmNotify } from '@/lib/itsmNotify';
 
 export interface ITTicket {
   id: string;
@@ -135,6 +136,12 @@ export const useCreateITTicket = () => {
         .select()
         .single();
       if (error) throw error;
+      if (data?.id) {
+        fireItsmNotify({ event_key: 'ticket.created', ticket_id: data.id, actor_user_id: user.user?.id }).catch(() => {});
+        if (ticket.assigned_to) {
+          fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: data.id, actor_user_id: user.user?.id }).catch(() => {});
+        }
+      }
       return data;
     },
     onSuccess: () => {

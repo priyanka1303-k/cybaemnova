@@ -223,24 +223,26 @@ export const useCreateTicket = () => {
         }
       }
 
-      // Fire notifications (non-blocking)
-      const clientEmail = await fetchClientEmail(payload.client_id);
-      notifyByRoles({
-        roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead', 'operations_manager'],
-        additionalUserIds: [...assignedIds, payload.raised_by],
-        additionalEmails: [...ITSM_STATIC_CC, clientEmail, payload.contact_person_email],
-        eventType: 'itsm_ticket_created',
-        title: `New Ticket: ${payload.ticket_number}`,
-        message: `${payload.subject} (Priority: ${payload.priority})`,
-        module: 'itsm',
-        entityId: (data as any)?.id,
-        entityType: 'support_ticket',
-        tenantId: tenantId!,
-      });
-      fireItsmNotify({ event_key: 'ticket.created', ticket_id: (data as any)?.id, actor_user_id: user?.id });
+      // Fire ITSM notifications immediately and reliably
+      fireItsmNotify({ event_key: 'ticket.created', ticket_id: (data as any)?.id, actor_user_id: user?.id }).catch(() => {});
       if (assignedIds.length > 0) {
-        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: (data as any)?.id, actor_user_id: user?.id });
+        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: (data as any)?.id, actor_user_id: user?.id }).catch(() => {});
       }
+
+      fetchClientEmail(payload.client_id).then((clientEmail) => {
+        notifyByRoles({
+          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead', 'operations_manager'],
+          additionalUserIds: [...assignedIds, payload.raised_by],
+          additionalEmails: [...ITSM_STATIC_CC, clientEmail, payload.contact_person_email],
+          eventType: 'itsm_ticket_created',
+          title: `New Ticket: ${payload.ticket_number}`,
+          message: `${payload.subject} (Priority: ${payload.priority})`,
+          module: 'itsm',
+          entityId: (data as any)?.id,
+          entityType: 'support_ticket',
+          tenantId: tenantId!,
+        }).catch(() => {});
+      }).catch(() => {});
       return data;
     },
     onSuccess: () => {
