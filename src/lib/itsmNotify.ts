@@ -209,22 +209,6 @@ export const fireItsmNotify = async (payload: {
           },
         });
 
-        // Insert in-app notification logs directly to database
-        if (userIdsToFetch.size > 0) {
-          const logRows = Array.from(userIdsToFetch).map((uid) => ({
-            event_key: payload.event_key,
-            ticket_id: payload.ticket_id,
-            user_id: uid,
-            channel: 'inapp',
-            status: 'sent',
-            sent_at: new Date().toISOString(),
-          }));
-          try {
-            await supabase.from('itsm_notification_log' as any).insert(logRows);
-          } catch (e) {
-            console.warn('[itsm-notify] log insert warning:', e);
-          }
-        }
       }
     }
   } catch (err) {
