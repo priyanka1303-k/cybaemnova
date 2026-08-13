@@ -219,7 +219,11 @@ export const fireItsmNotify = async (payload: {
             status: 'sent',
             sent_at: new Date().toISOString(),
           }));
-          await supabase.from('itsm_notification_log' as any).insert(logRows).catch(() => {});
+          try {
+            await supabase.from('itsm_notification_log' as any).insert(logRows);
+          } catch (e) {
+            console.warn('[itsm-notify] log insert warning:', e);
+          }
         }
       }
     }
