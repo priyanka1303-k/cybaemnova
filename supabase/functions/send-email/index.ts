@@ -147,7 +147,7 @@ const resolveSenderIdentity = (
   requestedFrom?: string,
   requestedFromName?: string,
   requestedReplyTo?: string,
-  allowAliasFrom?: boolean,
+  _allowAliasFrom?: boolean,
 ): ResolvedSenderIdentity => {
   const authenticatedEmail = config.username?.trim() || 'priyanka.k@cybaemtech.com';
   const requestedEmail = requestedFrom?.trim() || '';
@@ -157,21 +157,23 @@ const resolveSenderIdentity = (
     ? requestedEmail
     : isEmailAddress(configuredFromEmail)
       ? configuredFromEmail
-      : 'nova@cybaemtech.com';
+      : 'support@cybaemtech.com';
 
+  // Envelope authentication sender & MIME From header must use the authenticated M365 account
+  // to prevent Microsoft 365 Exchange Online from rejecting emails with 554 5.2.252 SendAsDenied.
   const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : 'priyanka.k@cybaemtech.com';
+  const headerFromEmail = envelopeFrom;
 
-  // If allowAliasFrom is false (during SendAsDenied retry), fall back to envelopeFrom (priyanka.k@cybaemtech.com)
-  // so Exchange Online guarantees delivery to inbox, while keeping the user's email in Reply-To and Display Name.
-  const headerFromEmail = (allowAliasFrom !== false && preferredEmail)
-    ? preferredEmail
-    : envelopeFrom;
-
+  // The acting user's email address (that-user@cybaemtech.com) is preserved in Reply-To
   const replyTo = isEmailAddress(requestedReplyTo)
     ? requestedReplyTo!.trim()
     : preferredEmail;
 
-  const headerFromName = requestedFromName?.trim() || config.from_name || 'Nova ITSM';
+  // Display Name incorporates the acting user's name (e.g. "Sujay Palande (IT Support)")
+  const userDisplayName = requestedFromName?.trim() || config.from_name || 'IT Support';
+  const headerFromName = userDisplayName.includes('IT Support') || userDisplayName.includes('Nova')
+    ? userDisplayName
+    : `${userDisplayName} (IT Support)`;
 
   return {
     envelopeFrom,
