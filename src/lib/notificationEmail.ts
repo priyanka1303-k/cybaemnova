@@ -30,15 +30,15 @@ export const fireNotificationEmail = async (payload: {
     const ccList = ['support@cybaemtech.com'];
     const toEmail = payload.user_email;
 
-    supabase.functions.invoke('send-email', {
+    await supabase.functions.invoke('send-email', {
       body: {
         to: toEmail,
         cc: ccList,
-        from: 'support@cybaemtech.com',
         sender_name: senderName,
-        allow_alias_from: true,
+        reply_to: 'support@cybaemtech.com',
         system_email: true,
         subject: `[Nova ITSM] ${payload.title}`,
+
         html: `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
