@@ -98,11 +98,13 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
       } else if (!primary && currentStatus === 'assigned') {
         update.status = 'open';
       }
-      const { data: t } = await supabase
+      const { data: tRaw } = await supabase
         .from(parentTable as any)
         .select('subject, ticket_number, tenant_id, raised_by, client_id, contact_person_email')
         .eq('id', ticketId)
         .maybeSingle();
+      const t = tRaw as any;
+
 
       if (t) {
         notifyByRoles({
