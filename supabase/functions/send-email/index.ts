@@ -3,12 +3,13 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
+  'Access-Control-Max-Age': '86400',
 };
 
 const SMTP_VERIFY_STEP_TIMEOUT_MS = 8000;
 const SMTP_VERIFY_TOTAL_TIMEOUT_MS = 15000;
 const SMTP_SEND_TIMEOUT_MS = 20000;
-const RESEND_TIMEOUT_MS = 10000;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -639,83 +640,6 @@ async function sendSmtpEmail(
   }
 }
 
-const RESEND_REPLY_TO = 'support@cybaemtech.com';
-
-async function sendViaResend(params: {
-  to: string;
-  subject: string;
-  html: string;
-  sender_name?: string;
-  cc?: string[];
-  reply_to?: string;
-  attachments?: Array<{ filename: string; content: string }>;
-}): Promise<{ success: boolean; message: string; email_id?: string | null; source?: string }> {
-  const resendApiKey = Deno.env.get('RESEND_API_KEY');
-  if (!resendApiKey) {
-    return { success: false, message: 'RESEND_API_KEY is not configured', email_id: null };
-  }
-
-  const extractEmail = (raw: string): string => {
-    const match = raw.match(/<([^>]+)>/);
-    return match ? match[1].trim() : raw.trim();
-  };
-
-  const toList = params.to.split(/[,;]/).map(extractEmail).filter(s => s.includes('@'));
-  const ccList = (params.cc || ['support@cybaemtech.com']).flatMap(c => c.split(/[,;]/)).map(extractEmail).filter(s => s.includes('@'));
-
-  // Ensure support@cybaemtech.com is present in CC list
-  if (!ccList.some(email => email.toLowerCase() === 'support@cybaemtech.com')) {
-    ccList.push('support@cybaemtech.com');
-  }
-
-  // Use assigner/actor display name
-  const displayName = params.sender_name?.trim() || 'IT Support';
-  const primaryFrom = `"${displayName}" <support@cybaemtech.com>`;
-  const fallbackFrom = `"${displayName}" <onboarding@resend.dev>`;
-
-  const attempt = async (fromAddress: string) => {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
-      body: JSON.stringify({
-        from: fromAddress,
-        to: toList,
-        cc: ccList.length > 0 ? ccList : undefined,
-        reply_to: params.reply_to || RESEND_REPLY_TO,
-        subject: params.subject,
-        html: params.html,
-        attachments: params.attachments,
-      }),
-    });
-    const body = await response.text();
-    return { ok: response.ok, status: response.status, body };
-  };
-
-  let result = await attempt(primaryFrom);
-  if (!result.ok) {
-    console.warn(`Resend primary sender failed (${result.status}): ${result.body}`);
-    result = await attempt(fallbackFrom);
-  }
-
-  if (!result.ok) {
-    return {
-      success: false,
-      message: `Resend error (${result.status}): ${result.body}`,
-      email_id: null,
-    };
-  }
-
-  let id: string | null = null;
-  try { id = JSON.parse(result.body)?.id ?? null; } catch { /* ignore */ }
-  return { success: true, message: 'Email sent successfully via Resend', email_id: id, source: 'resend' };
-}
-
-
-
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -880,57 +804,13 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Automatic fallback: Microsoft 365 basic-auth (535 5.7.139) and any other
-      // SMTP authentication/connection failure falls through to Resend.
-      if (!emailResult.success && action !== 'verify_smtp' && !test_mode) {
-        console.warn(`SMTP send failed, falling back to Resend: ${emailResult.message}`);
-        const smtpFailure = emailResult.message;
-        const resendResult = await sendViaResend({
-          to,
-          subject,
-          html,
-          cc,
-          reply_to: reply_to || RESEND_REPLY_TO,
-          attachments,
-        });
-
-        if (resendResult.success) {
-          senderEmail = RESEND_REPLY_TO;
-          emailResult = resendResult;
-        } else {
-          emailResult = {
-            success: false,
-            message: `${smtpFailure} | Resend fallback failed: ${resendResult.message}`,
-            email_id: null,
-          };
-        }
-      }
     } else {
-      const resendResult = await sendViaResend({
-        to,
-        subject,
-        html,
-        cc,
-        reply_to: reply_to || RESEND_REPLY_TO,
-        attachments,
-      });
-
-      if (resendResult.success) {
-        senderEmail = RESEND_REPLY_TO;
-        emailResult = resendResult;
-      } else if (!Deno.env.get('RESEND_API_KEY')) {
-        console.log('Email demo mode - no email provider configured');
-        emailResult = {
-          success: true,
-          demo: true,
-          message: 'Email logged (no provider configured). Configure SMTP in Settings → Integrations → Email.',
-          email_id: `demo_${Date.now()}`,
-        };
-      } else {
-        emailResult = resendResult;
-      }
+      emailResult = {
+        success: false,
+        message: 'No SMTP configuration found. Configure SMTP in Settings → Integrations → Email.',
+        email_id: null,
+      };
     }
-
 
     const { error: logError } = await supabase
       .from('email_logs')
@@ -963,14 +843,14 @@ Deno.serve(async (req) => {
 
     return new Response(JSON.stringify(responseBody), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: emailResult.success ? 200 : 500,
+      status: 200,
     });
 
   } catch (error: unknown) {
     console.error('Email error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
     return new Response(JSON.stringify({ success: false, error: message }), {
-      status: 500,
+      status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
