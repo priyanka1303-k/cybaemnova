@@ -687,7 +687,7 @@ Deno.serve(async (req) => {
     if (action !== 'verify_smtp' && (!to || !subject || !html)) {
       return new Response(
         JSON.stringify({ success: false, error: 'Missing required fields: to, subject, html' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
       );
     }
 
@@ -714,7 +714,7 @@ Deno.serve(async (req) => {
       if (!smtpResolution.config) {
         return new Response(
           JSON.stringify({ success: false, error: 'No SMTP configuration found to verify.' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
 
