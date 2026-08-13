@@ -71,14 +71,20 @@ export const fireItsmNotify = async (payload: {
         if (ticket.assigned_to) userIdsToFetch.add(ticket.assigned_to);
         if (ticket.raised_by) userIdsToFetch.add(ticket.raised_by);
 
-        // Fetch junction assignees
-        const [suppAssignees, itAssignees] = await Promise.all([
-          supabase.from('support_ticket_assignees').select('user_id').eq('ticket_id', ticket.id),
-          supabase.from('it_ticket_assignees').select('user_id').eq('ticket_id', ticket.id),
-        ]);
+        // Fetch junction assignees safely with fallbacks
+        try {
+          const { data: suppData } = await supabase.from('support_ticket_assignees').select('user_id').eq('ticket_id', ticket.id);
+          (suppData || []).forEach((r: any) => userIdsToFetch.add(r.user_id));
+        } catch (e) {
+          console.warn('[itsm-notify] junction fetch warning:', e);
+        }
 
-        (suppAssignees.data || []).forEach((r: any) => userIdsToFetch.add(r.user_id));
-        (itAssignees.data || []).forEach((r: any) => userIdsToFetch.add(r.user_id));
+        try {
+          const { data: itData } = await supabase.from('it_ticket_assignees').select('user_id').eq('ticket_id', ticket.id);
+          (itData || []).forEach((r: any) => userIdsToFetch.add(r.user_id));
+        } catch (e) {
+          console.warn('[itsm-notify] it junction fetch warning:', e);
+        }
 
         if (userIdsToFetch.size > 0) {
           const { data: profiles } = await supabase

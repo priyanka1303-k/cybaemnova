@@ -208,18 +208,17 @@ export const useCreateTicket = () => {
         .single();
       if (error) throw error;
 
-      // Populate support_ticket_assignees for multi-engineer tracking
+      // Populate support_ticket_assignees for multi-engineer tracking (non-blocking)
       if (assignedIds.length > 0 && data?.id) {
         const assigneeRows = assignedIds.map((uid) => ({
           ticket_id: data.id,
           user_id: uid,
           assigned_by: user?.id || null,
         }));
-        const { error: assignError } = await supabase
-          .from('support_ticket_assignees')
-          .insert(assigneeRows as any);
-        if (assignError) {
-          console.error('Failed to insert support_ticket_assignees:', assignError);
+        try {
+          await supabase.from('support_ticket_assignees').insert(assigneeRows as any);
+        } catch (assignError) {
+          console.warn('Failed to insert support_ticket_assignees:', assignError);
         }
       }
 
