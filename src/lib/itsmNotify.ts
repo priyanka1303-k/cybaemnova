@@ -202,10 +202,9 @@ export const fireItsmNotify = async (payload: {
           body: {
             to: recipientList.join(', '),
             cc: ['support@cybaemtech.com'],
-            from: actorEmail || 'nova@cybaemtech.com',
             sender_name: actorName,
-            reply_to: actorEmail || 'nova@cybaemtech.com',
-            allow_alias_from: true,
+            reply_to: actorEmail || 'support@cybaemtech.com',
+
             system_email: true,
             subject,
             html,
