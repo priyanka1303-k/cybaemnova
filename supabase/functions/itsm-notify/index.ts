@@ -616,9 +616,13 @@ Deno.serve(async (req: Request) => {
     // Send single combined email (Format 1 purple header template)
     // Multi-recipient To header lists all assignees together, Cc contains support@cybaemtech.com,
     // and From header presents the logged-in assigner's clean name (e.g. "Priyanka K").
+    // SMTP authentication (master mailbox) is separate from the visible From address.
+    // The From header shows the acting user's own mailbox; support@ stays in Cc.
     const cleanActorName = vars.ActorName ? vars.ActorName.replace(/\s*\([^)]*@.*\)/g, "").trim() : "";
     const senderName = cleanActorName || "IT Support";
-    const replyToFrom = vars.ActorEmail || "support@cybaemtech.com";
+    const actorEmail = (vars.ActorEmail || "").trim();
+    const fromEmail = actorEmail.includes("@") ? actorEmail : "support@cybaemtech.com";
+    const replyToFrom = actorEmail.includes("@") ? actorEmail : "support@cybaemtech.com";
 
     const toEmails: string[] = [];
     const ccEmails: string[] = ["support@cybaemtech.com"];
