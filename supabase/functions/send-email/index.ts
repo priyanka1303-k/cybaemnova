@@ -799,7 +799,7 @@ Deno.serve(async (req) => {
           html,
           attachments,
           cc,
-          requestedFrom || 'support@cybaemtech.com',
+          requestedFrom || smtpResolution.config.username || 'priyanka.k@cybaemtech.com',
           requestedFromName,
           reply_to,
           true,
