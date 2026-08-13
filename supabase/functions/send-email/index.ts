@@ -157,7 +157,7 @@ const resolveSenderIdentity = (
     ? requestedEmail
     : isEmailAddress(configuredFromEmail)
       ? configuredFromEmail
-      : 'support@cybaemtech.com';
+      : 'nova@cybaemtech.com';
 
   const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : 'priyanka.k@cybaemtech.com';
 
@@ -171,7 +171,7 @@ const resolveSenderIdentity = (
     ? requestedReplyTo!.trim()
     : preferredEmail;
 
-  const headerFromName = requestedFromName?.trim() || config.from_name || 'IT Support';
+  const headerFromName = requestedFromName?.trim() || config.from_name || 'Nova ITSM';
 
   return {
     envelopeFrom,

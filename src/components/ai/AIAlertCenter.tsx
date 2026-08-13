@@ -49,7 +49,7 @@ export const AIAlertCenter: React.FC = () => {
       const stalledRes: any = await (supabase as any)
         .from('leads')
         .select('id', { count: 'exact', head: false })
-        .eq('status', 'new')
+        .neq('call_status', 'won')
         .lt('updated_at', new Date(Date.now() - 7 * 86400000).toISOString());
       const stalledLeads = stalledRes.count as number | null;
 
