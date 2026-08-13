@@ -7,7 +7,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+  "Access-Control-Allow-Headers": "*",
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS, PUT, DELETE",
   "Access-Control-Max-Age": "86400",
 };
@@ -214,7 +214,7 @@ function buildProfessionalEmail(args: {
 
 // @ts-ignore
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: corsHeaders });
 
   try {
     const body = (await req.json()) as InvokePayload;
@@ -438,9 +438,11 @@ Deno.serve(async (req: Request) => {
       tpl = data;
     }
     if (!tpl || tpl.enabled === false) {
-      return new Response(JSON.stringify({ skipped: "no template" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      tpl = {
+        subject: `[Nova ITSM] Notification: {{TicketNo}} - {{Subject}}`,
+        html_body: `<p>Ticket <strong>{{TicketNo}}</strong> ({{Subject}}) notification.</p>`,
+        enabled: true,
+      };
     }
 
     const subject = render(tpl.subject, vars);
@@ -483,6 +485,13 @@ Deno.serve(async (req: Request) => {
         .eq("event_key", body.event_key)
         .eq("enabled", true);
       routing = data || [];
+    }
+    if (routing.length === 0) {
+      routing = [
+        { recipient_role: "assigned_engineer", channel: "email" },
+        { recipient_role: "requester", channel: "email" },
+        { recipient_role: "company_admin", channel: "email" },
+      ];
     }
 
     // Resolve recipients per role

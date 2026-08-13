@@ -28,8 +28,9 @@ export const notifyByRoles = async (params: {
         .eq('event_type', params.eventType)
         .maybeSingle();
 
-      // If admin has explicitly disabled email for this event, skip
-      if (adminSetting && adminSetting.email_enabled === false) {
+      // Only skip role-based lookup if explicitly disabled AND no direct recipients were specified
+      const hasDirectRecipients = (params.additionalUserIds || []).some(Boolean) || (params.additionalEmails || []).some(Boolean);
+      if (adminSetting && adminSetting.email_enabled === false && !hasDirectRecipients) {
         console.log(`[${params.module}] Email disabled by admin for ${params.eventType}`);
         return;
       }

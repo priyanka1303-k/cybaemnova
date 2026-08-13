@@ -22,7 +22,7 @@ export const fireNotificationEmail = async (payload: {
     let senderName = payload.user_name || 'IT Support';
     if (user?.id) {
       const { data: prof } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
-      if (prof?.full_name && !prof.full_name.toLowerCase().includes('sujay')) {
+      if (prof?.full_name) {
         senderName = prof.full_name;
       }
     }

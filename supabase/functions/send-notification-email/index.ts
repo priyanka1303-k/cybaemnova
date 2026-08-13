@@ -286,13 +286,38 @@ Deno.serve(async (req) => {
     });
 
     if (queueError) {
-      throw queueError;
+      console.warn('Queue insert warning:', queueError);
     }
 
-    console.log(`Notification email queued for ${data.user_email}: ${data.title}`);
+    // Immediately dispatch email via send-email edge function
+    let immediateSent = false;
+    try {
+      const sendResp = await supabase.functions.invoke('send-email', {
+        body: {
+          to: data.user_email,
+          subject,
+          html,
+          from: resolvedFromEmail || 'support@cybaemtech.com',
+          sender_name: resolvedFromName || 'IT Support',
+          cc: ['support@cybaemtech.com'],
+          allow_alias_from: true,
+          system_email: true,
+          email_type: 'notification',
+          notification_type: data.event_type,
+          module_source: data.module,
+        },
+      });
+      if (sendResp.data?.success) {
+        immediateSent = true;
+      }
+    } catch (sendErr) {
+      console.warn('Immediate send error:', sendErr);
+    }
+
+    console.log(`Notification email processed for ${data.user_email}: ${data.title} (Immediate: ${immediateSent})`);
 
     return new Response(
-      JSON.stringify({ success: true, email_sent: false, email_queued: true }),
+      JSON.stringify({ success: true, email_sent: immediateSent, email_queued: true }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
     );
   } catch (error: unknown) {

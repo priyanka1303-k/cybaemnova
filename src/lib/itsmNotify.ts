@@ -32,7 +32,7 @@ export const fireItsmNotify = async (payload: {
         .select('full_name, email')
         .eq('id', actorId)
         .maybeSingle();
-      if (prof?.full_name && !prof.full_name.toLowerCase().includes('sujay')) {
+      if (prof?.full_name) {
         actorName = prof.full_name;
       }
       if (prof?.email) {
@@ -87,8 +87,8 @@ export const fireItsmNotify = async (payload: {
             .in('id', Array.from(userIdsToFetch));
 
           (profiles || []).forEach((p: any) => {
-            if (p.email) toEmails.add(p.email);
-            if (p.full_name && p.id !== ticket.raised_by) {
+            if (p.email && p.email.includes('@')) toEmails.add(p.email.trim());
+            if (p.full_name) {
               if (!assigneeNames.includes(p.full_name)) assigneeNames.push(p.full_name);
             }
           });
@@ -100,9 +100,13 @@ export const fireItsmNotify = async (payload: {
         // Remove support@cybaemtech.com from TO so it is strictly in CC
         toEmails.delete('support@cybaemtech.com');
 
-        const recipientList = Array.from(toEmails);
+        const recipientList = Array.from(toEmails).filter((e) => e && e.trim().includes('@'));
         if (recipientList.length === 0) {
-          recipientList.push(actorEmail || 'support@cybaemtech.com');
+          if (actorEmail && actorEmail.includes('@') && actorEmail !== 'support@cybaemtech.com') {
+            recipientList.push(actorEmail);
+          } else {
+            recipientList.push('support@cybaemtech.com');
+          }
         }
 
         const formattedAssigneeStr = assigneeNames.length > 0 ? assigneeNames.join(', ') : 'Unassigned';
@@ -118,7 +122,23 @@ export const fireItsmNotify = async (payload: {
         };
 
         const eventTitle = eventLabelMap[payload.event_key] || `Ticket Notification (${payload.event_key})`;
-        const subject = `[Nova ITSM] ${ticketNum} assigned to ${formattedAssigneeStr} by ${actorName}`;
+
+        let subject = `[Nova ITSM] Ticket ${ticketNum}: ${ticket.subject || 'Notification'}`;
+        let mainMessageText = `Ticket <strong>${ticketNum}</strong> (${ticket.subject || 'No Subject'}) has been updated by <strong>${actorName}</strong>.`;
+
+        if (payload.event_key === 'ticket.created') {
+          subject = `[Nova ITSM] New Ticket ${ticketNum}: ${ticket.subject || 'No Subject'} (Assigned to ${formattedAssigneeStr})`;
+          mainMessageText = `Ticket <strong>${ticketNum}</strong> has been created and assigned to <strong>${formattedAssigneeStr}</strong> by <strong>${actorName}</strong>.`;
+        } else if (payload.event_key === 'ticket.assigned') {
+          subject = `[Nova ITSM] Ticket ${ticketNum} assigned to ${formattedAssigneeStr} by ${actorName}`;
+          mainMessageText = `Ticket <strong>${ticketNum}</strong> has been assigned to <strong>${formattedAssigneeStr}</strong> by <strong>${actorName}</strong> &lt;<a href="mailto:${actorEmail}" style="color:#7c3aed;text-decoration:none;">${actorEmail}</a>&gt;.`;
+        } else if (payload.event_key === 'ticket.status_changed') {
+          subject = `[Nova ITSM] Ticket ${ticketNum} status updated to ${ticket.status}`;
+          mainMessageText = `Ticket <strong>${ticketNum}</strong> status has been updated to <strong>${ticket.status}</strong> by <strong>${actorName}</strong>.`;
+        } else if (payload.event_key === 'ticket.resolved') {
+          subject = `[Nova ITSM] Ticket ${ticketNum} Resolved`;
+          mainMessageText = `Ticket <strong>${ticketNum}</strong> has been marked as <strong>Resolved</strong> by <strong>${actorName}</strong>.`;
+        }
 
         const html = `<!DOCTYPE html>
 <html>
@@ -144,14 +164,14 @@ export const fireItsmNotify = async (payload: {
     <!-- Main Content Area -->
     <div style="padding:32px 32px 24px;">
       <p style="font-size:15px;line-height:1.6;color:#1f2937;margin:0 0 20px;font-weight:600;">
-        Ticket <strong>${ticketNum}</strong> has been assigned to <strong>${formattedAssigneeStr}</strong> by <strong>${actorName}</strong> &lt;<a href="mailto:${actorEmail}" style="color:#7c3aed;text-decoration:none;">${actorEmail}</a>&gt;.
+        ${mainMessageText}
       </p>
 
       <!-- Ticket Details Card -->
       <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:8px;padding:20px;margin-bottom:24px;">
         <h2 style="margin:0 0 8px;font-size:18px;color:#6b21a8;">Ticket Details</h2>
         <p style="margin:0 0 10px;font-size:14px;color:#374151;line-height:1.5;">
-          Ticket <strong>${ticketNum}</strong> (${ticket.subject || 'No Subject'}) has been assigned to <strong>${formattedAssigneeStr}</strong>.
+          Ticket <strong>${ticketNum}</strong> (${ticket.subject || 'No Subject'}) — Assigned to <strong>${formattedAssigneeStr}</strong>.
         </p>
         <div style="font-size:13px;color:#6b7280;line-height:1.6;">
           <strong>Priority:</strong> ${ticket.priority || 'medium'} &nbsp;|&nbsp; 
@@ -162,7 +182,7 @@ export const fireItsmNotify = async (payload: {
 
       <!-- CC & Support Desk Footer -->
       <div style="border-top:1px solid #e5e7eb;padding-top:16px;font-size:12px;color:#6b7280;display:flex;justify-content:space-between;align-items:center;">
-        <span><strong>Assigned by:</strong> ${actorName}</span>
+        <span><strong>Action by:</strong> ${actorName}</span>
         <span><strong>Support Desk CC:</strong> support@cybaemtech.com</span>
       </div>
     </div>

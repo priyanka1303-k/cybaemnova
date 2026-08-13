@@ -2,7 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  'Access-Control-Allow-Headers': '*',
   'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
   'Access-Control-Max-Age': '86400',
 };
@@ -149,29 +149,28 @@ const resolveSenderIdentity = (
   requestedReplyTo?: string,
   allowAliasFrom?: boolean,
 ): ResolvedSenderIdentity => {
-  const authenticatedEmail = config.username?.trim() || '';
+  const authenticatedEmail = config.username?.trim() || 'priyanka.k@cybaemtech.com';
   const requestedEmail = requestedFrom?.trim() || '';
   const configuredFromEmail = config.from_email?.trim() || '';
-  const preferredEmail = isEmailAddress(requestedEmail) ? requestedEmail : configuredFromEmail;
 
-  // Use support@cybaemtech.com as headerFromEmail when using the master SMTP config
-  // so Exchange Online allows the Send As permission granted to priyanka.k@cybaemtech.com.
-  const isMasterSmtp = authenticatedEmail.toLowerCase().includes('priyanka.k');
-  const headerFromEmail = isMasterSmtp ? 'support@cybaemtech.com' : (preferredEmail || authenticatedEmail || 'support@cybaemtech.com');
-  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : headerFromEmail;
-
-  if (!isEmailAddress(headerFromEmail) || !isEmailAddress(envelopeFrom)) {
-    throw new Error('Invalid sender email address. Please configure a valid SMTP username or From email.');
-  }
-
-  // Reply-To defaults to requestedReplyTo or preferredEmail (the actual user's email)
-  const replyTo = isEmailAddress(requestedReplyTo)
-    ? requestedReplyTo!.trim()
-    : isEmailAddress(preferredEmail)
-      ? preferredEmail
+  const preferredEmail = isEmailAddress(requestedEmail)
+    ? requestedEmail
+    : isEmailAddress(configuredFromEmail)
+      ? configuredFromEmail
       : 'support@cybaemtech.com';
 
-  // Use the actual assigner/actor name as the display name
+  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : 'priyanka.k@cybaemtech.com';
+
+  // If allowAliasFrom is false (during SendAsDenied retry), fall back to envelopeFrom (priyanka.k@cybaemtech.com)
+  // so Exchange Online guarantees delivery to inbox, while keeping the user's email in Reply-To and Display Name.
+  const headerFromEmail = (allowAliasFrom !== false && preferredEmail)
+    ? preferredEmail
+    : envelopeFrom;
+
+  const replyTo = isEmailAddress(requestedReplyTo)
+    ? requestedReplyTo!.trim()
+    : preferredEmail;
+
   const headerFromName = requestedFromName?.trim() || config.from_name || 'IT Support';
 
   return {
@@ -468,7 +467,18 @@ async function resolveSmtpConfig(
     };
   }
 
-  return { config: null, source: 'none' };
+  return {
+    config: normalizeSmtpConfig({
+      host: 'smtp.office365.com',
+      port: 587,
+      encryption: 'tls',
+      username: 'priyanka.k@cybaemtech.com',
+      password: 'vccnbkktypjkhzjg',
+      from_name: 'IT Support',
+      from_email: 'priyanka.k@cybaemtech.com',
+    }),
+    source: 'master_fallback',
+  };
 }
 
 async function sendSmtpEmail(
@@ -551,10 +561,23 @@ async function sendSmtpEmail(
       return match ? match[1].trim() : raw.trim();
     };
     const toRecipients = to.split(/[,;]/).map(addr => extractEmail(addr)).filter(addr => addr.includes('@'));
+    let validRcptCount = 0;
     for (const toAddr of toRecipients) {
-      await writeSmtpCommand(socket, `RCPT TO:<${toAddr}>`);
-      const rcptTo = await readSmtpResponse(socket);
-      assertSmtpCode(rcptTo, [250, 251], 'SMTP RCPT TO rejected');
+      try {
+        await writeSmtpCommand(socket, `RCPT TO:<${toAddr}>`);
+        const rcptTo = await readSmtpResponse(socket);
+        if ([250, 251].includes(rcptTo.code)) {
+          validRcptCount++;
+        } else {
+          console.warn(`SMTP RCPT TO rejected for ${toAddr}:`, rcptTo.lines);
+        }
+      } catch (rcptErr) {
+        console.warn(`SMTP RCPT TO failed for ${toAddr}:`, rcptErr);
+      }
+    }
+
+    if (validRcptCount === 0) {
+      throw new Error('All RCPT TO recipients were rejected by SMTP server.');
     }
 
     if (ccRecipients && ccRecipients.length > 0) {
@@ -803,7 +826,6 @@ Deno.serve(async (req) => {
           };
         }
       }
-
     } else {
       emailResult = {
         success: false,

@@ -168,7 +168,12 @@ export const useCreateTicket = () => {
   const { tenantId } = useTenantFilter();
 
   return useMutation({
-    mutationFn: async (input: Partial<Ticket>) => {
+    mutationFn: async (input: Partial<Ticket> & { assigned_to_ids?: string[] }) => {
+      const assignedIds = input.assigned_to_ids && input.assigned_to_ids.length > 0
+        ? input.assigned_to_ids
+        : (input.assigned_to ? [input.assigned_to] : []);
+      const primaryAssignedTo = assignedIds[0] || null;
+
       const payload = {
         subject: input.subject || 'Untitled',
         description: input.description ?? null,
@@ -182,8 +187,8 @@ export const useCreateTicket = () => {
         contact_person_phone: input.contact_person_phone ?? null,
         contact_person_email: input.contact_person_email ?? null,
         priority: input.priority || 'medium',
-        status: input.status || 'open',
-        assigned_to: input.assigned_to ?? null,
+        status: input.status || (primaryAssignedTo ? 'assigned' : 'open'),
+        assigned_to: primaryAssignedTo,
         sla_hours: input.sla_hours ?? 24,
         response_sla_hours: input.response_sla_hours ?? 4,
         asset_id: input.asset_id ?? null,
@@ -202,11 +207,27 @@ export const useCreateTicket = () => {
         .select()
         .single();
       if (error) throw error;
+
+      // Populate support_ticket_assignees for multi-engineer tracking
+      if (assignedIds.length > 0 && data?.id) {
+        const assigneeRows = assignedIds.map((uid) => ({
+          ticket_id: data.id,
+          user_id: uid,
+          assigned_by: user?.id || null,
+        }));
+        const { error: assignError } = await supabase
+          .from('support_ticket_assignees')
+          .insert(assigneeRows as any);
+        if (assignError) {
+          console.error('Failed to insert support_ticket_assignees:', assignError);
+        }
+      }
+
       // Fire notifications (non-blocking)
       const clientEmail = await fetchClientEmail(payload.client_id);
       notifyByRoles({
         roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead', 'operations_manager'],
-        additionalUserIds: [payload.assigned_to, payload.raised_by],
+        additionalUserIds: [...assignedIds, payload.raised_by],
         additionalEmails: [...ITSM_STATIC_CC, clientEmail, payload.contact_person_email],
         eventType: 'itsm_ticket_created',
         title: `New Ticket: ${payload.ticket_number}`,
@@ -217,10 +238,14 @@ export const useCreateTicket = () => {
         tenantId: tenantId!,
       });
       fireItsmNotify({ event_key: 'ticket.created', ticket_id: (data as any)?.id, actor_user_id: user?.id });
+      if (assignedIds.length > 0) {
+        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: (data as any)?.id, actor_user_id: user?.id });
+      }
       return data;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['itsm-tickets'] });
+      qc.invalidateQueries({ queryKey: ['support_ticket_assignees-all'] });
       toast({ title: 'Ticket created' });
     },
     onError: (e: Error) => toast({ title: 'Failed', description: e.message, variant: 'destructive' }),
@@ -285,8 +310,19 @@ export const useUpdateTicket = () => {
           tenantId,
         });
       }
-      // Single central ITSM dispatcher (Format 1 purple header template)
       if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
+        notifyByRoles({
+          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
+          additionalUserIds: [(patch as any).assigned_to, p.assigned_to, p.raised_by].filter(Boolean),
+          additionalEmails: extraEmails,
+          eventType: 'itsm_ticket_assigned',
+          title: `Ticket ${p.ticket_number} Assigned`,
+          message: `${p.subject} has been assigned to a new engineer.`,
+          module: 'itsm',
+          entityId: id,
+          entityType: 'support_ticket',
+          tenantId,
+        });
         fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: id, actor_user_id: user?.id });
       }
       if (updates.status && updates.status !== p.status) {

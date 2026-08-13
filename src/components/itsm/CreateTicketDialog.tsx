@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MultiSelect } from '@/components/ui/multi-select';
 import { useCreateTicket, TICKET_PRIORITIES, PRIORITY_LABEL, TicketPriority } from '@/hooks/useItsmTickets';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -32,7 +33,7 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   // Contact / requester = portal_user from that company
   const [contactUserId, setContactUserId] = useState<string>('');
   const [assetId, setAssetId] = useState<string>('');
-  const [assignedTo, setAssignedTo] = useState<string>('');
+  const [assignedTo, setAssignedTo] = useState<string[]>([]);
   const [contactName, setContactName] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -186,12 +187,15 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
         setCompanyId(pComp.id);
         toast.success(`Client "${newName.trim()}" created`);
       } else if (addType === 'contact') {
+        const fallbackEmail = `${newName.toLowerCase().replace(/[^a-z0-9]/g, '')}_${Date.now().toString().slice(-4)}@contact.local`;
         const { data: pUser, error } = await supabase
           .from('portal_users')
           .insert({
             full_name: newName.trim(),
-            email: newEmail.trim() || null,
+            email: newEmail.trim() || fallbackEmail,
             phone: newPhone.trim() || null,
+            password_hash: '$2a$10$contact_person_default_hash',
+            password_salt: 'contact_person_default_salt',
             tenant_id: tenantId,
           } as any)
           .select()
@@ -228,7 +232,7 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
         if (error) throw error;
         queryClient.invalidateQueries({ queryKey: ['itsm-users-mini'] });
         queryClient.invalidateQueries({ queryKey: ['field-ops-engineers'] });
-        setAssignedTo(eng.id);
+        setAssignedTo((prev) => Array.from(new Set([...prev, eng.id])));
         toast.success(`Engineer "${newName.trim()}" created`);
       }
 
@@ -246,7 +250,7 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const reset = () => {
     setSubject(''); setDescription(''); setPriority('medium');
     setCompanyId(''); setContactUserId(''); setAssetId('');
-    setAssignedTo(''); setContactName(''); setContactPhone(''); setContactEmail(''); setSlaHours(24);
+    setAssignedTo([]); setContactName(''); setContactPhone(''); setContactEmail(''); setSlaHours(24);
     setCategoryId(''); setSubcategoryId('');
   };
 
@@ -263,12 +267,13 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
       asset_id: assetId || null,
       category_id: categoryId || null,
       subcategory_id: subcategoryId || null,
-      assigned_to: assignedTo || null,
+      assigned_to: assignedTo[0] || null,
+      assigned_to_ids: assignedTo,
       contact_person_name: contactName || null,
       contact_person_phone: contactPhone || null,
       contact_person_email: contactEmail || null,
       sla_hours: slaHours,
-      status: assignedTo ? 'assigned' : 'open',
+      status: assignedTo.length > 0 ? 'assigned' : 'open',
     } as any);
     reset();
     onOpenChange(false);
@@ -438,25 +443,21 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
             {/* 5. Assign Engineer */}
             <div className="space-y-1.5">
               <Label>Assign Engineer</Label>
-              <Select
-                value={assignedTo}
-                onValueChange={(v) => {
-                  if (v === '__ADD_NEW__') {
-                    setNewName(''); setNewEmail('');
-                    setAddType('engineer');
-                  } else {
-                    setAssignedTo(v);
-                  }
+              <MultiSelect
+                options={(users as any[]).map((u) => ({
+                  value: u.id,
+                  label: u.full_name || u.email || 'Unnamed Engineer',
+                }))}
+                selected={assignedTo}
+                onChange={setAssignedTo}
+                placeholder="Assign engineer(s)..."
+                onAddNew={() => {
+                  setNewName('');
+                  setNewEmail('');
+                  setAddType('engineer');
                 }}
-              >
-                <SelectTrigger><SelectValue placeholder="Assign to..." /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__ADD_NEW__" className="font-semibold text-primary flex items-center gap-1 border-b mb-1">
-                    + Add New Engineer
-                  </SelectItem>
-                  {(users as any[]).map((u) => <SelectItem key={u.id} value={u.id}>{u.full_name}</SelectItem>)}
-                </SelectContent>
-              </Select>
+                addNewLabel="+ Add New Engineer"
+              />
             </div>
 
             <div className="space-y-1.5">

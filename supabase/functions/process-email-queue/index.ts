@@ -101,54 +101,35 @@ async function sendViaSmtp(
 async function sendEmail(
   config: SmtpConfig | null,
   resendApiKey: string | null,
-  email: EmailQueueItem
+  email: EmailQueueItem,
+  supabase: any
 ): Promise<{ success: boolean; error?: string; email_id?: string }> {
-  const fromEmail = email.from_email || config?.from_email || 'noreply@crm.com';
-  const fromName = email.from_name || config?.from_name || 'CRM System';
+  try {
+    const { data: res, error } = await supabase.functions.invoke('send-email', {
+      body: {
+        to: email.recipient_email,
+        subject: email.subject,
+        html: email.html_body,
+        from: email.from_email || config?.from_email || 'support@cybaemtech.com',
+        sender_name: email.from_name || config?.from_name || 'IT Support',
+        cc: ['support@cybaemtech.com'],
+        allow_alias_from: true,
+        system_email: true,
+        email_type: email.email_type || 'queued_notification',
+        module_source: email.metadata?.module || 'system',
+      },
+    });
 
-  // Try SMTP first if configured
-  if (config?.host && config?.username && config?.password) {
-    console.log(`Sending via SMTP (${config.host}:${config.port}) to ${email.recipient_email}`);
-    return await sendViaSmtp(config, email);
-  }
-
-  // Fallback to Resend
-  if (resendApiKey) {
-    try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: `${fromName} <${fromEmail}>`,
-          to: [email.recipient_email],
-          subject: email.subject,
-          html: email.html_body,
-          text: email.text_body,
-        }),
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        return { success: true, email_id: result.id };
-      } else {
-        const error = await response.text();
-        return { success: false, error: `Resend error: ${error}` };
-      }
-    } catch (error: any) {
-      return { success: false, error: error.message };
+    if (error) {
+      return { success: false, error: error.message || 'send-email function error' };
     }
+    if (res && res.success === false) {
+      return { success: false, error: res.error || res.message || 'Email delivery failed' };
+    }
+    return { success: true, email_id: res?.email_id || `sent_${Date.now()}` };
+  } catch (err: any) {
+    return { success: false, error: err.message || 'Failed to dispatch email' };
   }
-
-  // Demo mode - just log
-  console.log('Demo mode - Email logged:', {
-    to: email.recipient_email,
-    subject: email.subject,
-    type: email.email_type,
-  });
-  return { success: true, email_id: `demo_${Date.now()}` };
 }
 
 async function resolveSmtpConfigForQueue(supabase: any): Promise<SmtpConfig | null> {
@@ -328,7 +309,7 @@ Deno.serve(async (req) => {
         })
         .eq('id', email.id);
 
-      const sendResult = await sendEmail(smtpConfig, resendApiKey || null, email);
+      const sendResult = await sendEmail(smtpConfig, resendApiKey || null, email, supabase);
 
       if (sendResult.success) {
         // Mark as sent

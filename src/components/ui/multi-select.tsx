@@ -1,5 +1,5 @@
 import * as React from "react";
-import { X, Check, ChevronsUpDown, Search } from "lucide-react";
+import { X, Check, ChevronsUpDown, Search, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,8 @@ interface MultiSelectProps {
   onChange: (selected: string[]) => void;
   placeholder?: string;
   className?: string;
+  onAddNew?: () => void;
+  addNewLabel?: string;
 }
 
 export function MultiSelect({
@@ -29,6 +31,8 @@ export function MultiSelect({
   onChange,
   placeholder = "Select items...",
   className,
+  onAddNew,
+  addNewLabel,
 }: MultiSelectProps) {
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
@@ -132,6 +136,18 @@ export function MultiSelect({
             onClick={(e) => e.stopPropagation()}
           />
         </div>
+        {onAddNew && (
+          <div
+            onClick={() => {
+              setOpen(false);
+              onAddNew();
+            }}
+            className="px-2 py-1.5 border-b flex items-center gap-1.5 text-xs font-semibold text-primary hover:bg-primary/10 cursor-pointer transition-colors"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>{addNewLabel || "+ Add New"}</span>
+          </div>
+        )}
         {options.length > 2 && (
           <div className="px-2 py-1 border-b flex justify-between items-center text-[11px] text-muted-foreground bg-muted/10">
             <span>{selected.length} of {options.length} selected</span>

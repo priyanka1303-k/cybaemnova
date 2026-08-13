@@ -98,15 +98,25 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
       } else if (!primary && currentStatus === 'assigned') {
         update.status = 'open';
       }
-      await supabase.from(parentTable as any).update(update).eq('id', ticketId);
-
-      // Fetch ticket meta for notification
       const { data: t } = await supabase
         .from(parentTable as any)
         .select('subject, ticket_number, tenant_id, raised_by, client_id, contact_person_email')
         .eq('id', ticketId)
         .maybeSingle();
-      if (t && toAdd.length) {
+
+      if (t) {
+        notifyByRoles({
+          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
+          additionalUserIds: [...selected, t.raised_by].filter(Boolean),
+          additionalEmails: [t.contact_person_email, 'support@cybaemtech.com'].filter(Boolean),
+          eventType: 'itsm_ticket_assigned',
+          title: `Ticket ${t.ticket_number} Assignees Updated`,
+          message: `${t.subject} assignees have been updated.`,
+          module: 'itsm',
+          entityId: ticketId,
+          entityType: 'support_ticket',
+          tenantId: t.tenant_id,
+        });
         fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: ticketId, actor_user_id: user?.id });
       }
     },
