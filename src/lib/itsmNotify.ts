@@ -191,14 +191,14 @@ export const fireItsmNotify = async (payload: {
 </body>
 </html>`;
 
-        // Dispatch email with support@cybaemtech.com explicitly in CC and assigner email as from
+        // Dispatch email with nova@cybaemtech.com fallback and support@cybaemtech.com explicitly in CC
         await supabase.functions.invoke('send-email', {
           body: {
             to: recipientList.join(', '),
             cc: ['support@cybaemtech.com'],
-            from: actorEmail || 'support@cybaemtech.com',
+            from: actorEmail || 'nova@cybaemtech.com',
             sender_name: actorName,
-            reply_to: actorEmail || 'support@cybaemtech.com',
+            reply_to: actorEmail || 'nova@cybaemtech.com',
             allow_alias_from: true,
             system_email: true,
             subject,
@@ -208,11 +208,21 @@ export const fireItsmNotify = async (payload: {
             module_source: 'itsm',
           },
         });
+
+        // Insert in-app notification logs directly to database
+        if (userIdsToFetch.size > 0) {
+          const logRows = Array.from(userIdsToFetch).map((uid) => ({
+            event_key: payload.event_key,
+            ticket_id: payload.ticket_id,
+            user_id: uid,
+            channel: 'inapp',
+            status: 'sent',
+            sent_at: new Date().toISOString(),
+          }));
+          await supabase.from('itsm_notification_log' as any).insert(logRows).catch(() => {});
+        }
       }
     }
-
-    // Fire in-app cloud notification as well
-    supabase.functions.invoke('itsm-notify', { body: payload }).catch(() => {});
   } catch (err) {
     console.error('[itsm-notify] client dispatch error:', err);
   }
