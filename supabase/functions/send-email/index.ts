@@ -410,12 +410,18 @@ async function resolveSmtpConfig(
     return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
   }
 
-  // Try user-level config first (allows users with personal mailboxes to send as themselves)
-  const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
-  if (userResolution.config) {
-    console.log('Using user-level SMTP configuration');
-    return userResolution;
+  // Try user-level config first (allows users with personal mailboxes to send as themselves).
+  // System/ITSM emails skip this and always use the master config.
+  if (!skipUserConfig) {
+    const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
+    if (userResolution.config) {
+      console.log('Using user-level SMTP configuration');
+      return userResolution;
+    }
+  } else {
+    console.log('Skipping user-level SMTP configuration (system email)');
   }
+
 
 
   const { data: smtpSettings } = await supabase
