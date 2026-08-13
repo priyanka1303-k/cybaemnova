@@ -43,8 +43,8 @@ export const useOwnershipAccess = () => {
   
   // Get page title based on role
   const getLeadsPageTitle = () => {
-    if (canViewAllData) return 'All Prospects';
-    return 'My Prospects';
+    if (canViewAllData) return 'All Leads';
+    return 'My Leads';
   };
   
   const getClosuresPageTitle = () => {

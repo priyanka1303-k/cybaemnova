@@ -14,7 +14,7 @@ import {
   TICKET_STATUSES, TICKET_PRIORITIES, STATUS_LABEL, PRIORITY_LABEL,
   STATUS_COLORS, PRIORITY_COLORS, TicketStatus, TicketPriority,
 } from '@/hooks/useItsmTickets';
-import { ArrowLeft, AlertTriangle, Paperclip, MessageSquare, Activity, Package, CalendarCheck, Shield, Upload, Send, FileIcon, Users, X, Lock, Pencil } from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Paperclip, MessageSquare, Activity, Package, CalendarCheck, Shield, Upload, Send, FileIcon, Users, X, Lock, Pencil, Download, Loader2 } from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -22,13 +22,37 @@ import { AiAssistPanel } from '@/components/itsm/AiAssistPanel';
 import { AssignEngineersDialog } from '@/components/itsm/AssignEngineersDialog';
 import { EditTicketDialog } from '@/components/itsm/EditTicketDialog';
 import { useItsmRole } from '@/hooks/useItsmRole';
+import { downloadTicketReportPdf } from '@/lib/ticketReportPdf';
 
 const TicketDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: ticket, isLoading } = useTicket(id);
+  const { data: comments = [] } = useTicketComments(id);
   const update = useUpdateTicket();
   const [editOpen, setEditOpen] = useState(false);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+
+  const handleDownloadPdf = async () => {
+    if (!ticket) return;
+    setIsGeneratingPdf(true);
+    try {
+      await downloadTicketReportPdf({
+        ticket,
+        companyName: 'Cybaem Nova Support',
+        comments: (comments || []).map((c: any) => ({
+          author_name: c.author?.full_name || 'Support Staff',
+          content: c.content,
+          created_at: c.created_at,
+          is_internal: c.is_internal,
+        })),
+      });
+    } catch (err) {
+      console.error('Failed to generate PDF', err);
+    } finally {
+      setIsGeneratingPdf(false);
+    }
+  };
 
   if (isLoading) return <MainLayout><div className="p-6 text-muted-foreground">Loading…</div></MainLayout>;
   if (!ticket) return <MainLayout><div className="p-6">Ticket not found.</div></MainLayout>;
@@ -57,9 +81,15 @@ const TicketDetail: React.FC = () => {
             </div>
             <h1 className="text-2xl font-bold tracking-tight mt-1">{ticket.subject}</h1>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-            <Pencil className="h-4 w-4 mr-1" /> Edit
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={handleDownloadPdf} disabled={isGeneratingPdf}>
+              {isGeneratingPdf ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Download className="h-4 w-4 mr-1" />}
+              Download PDF
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+              <Pencil className="h-4 w-4 mr-1" /> Edit
+            </Button>
+          </div>
         </div>
         <EditTicketDialog ticket={ticket} open={editOpen} onOpenChange={setEditOpen} />
 

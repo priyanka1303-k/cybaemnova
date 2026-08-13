@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -14,16 +15,22 @@ import {
   TicketStatus, TicketPriority, Ticket,
 } from '@/hooks/useItsmTickets';
 import CreateTicketDialog from '@/components/itsm/CreateTicketDialog';
-import { Plus, Search, Ticket as TicketIcon, AlertTriangle, Clock, Filter } from 'lucide-react';
+import { Plus, Search, Ticket as TicketIcon, AlertTriangle, Clock, Filter, CheckSquare, Loader2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { useToast } from '@/hooks/use-toast';
 
 const Tickets: React.FC = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<TicketStatus | 'all'>('all');
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | 'all'>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const [view, setView] = useState<'list' | 'kanban'>('list');
+
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [targetBulkStatus, setTargetBulkStatus] = useState<TicketStatus | ''>('');
+  const [isBulkUpdating, setIsBulkUpdating] = useState(false);
 
   const { data: tickets = [], isLoading } = useTickets({
     status: statusFilter === 'all' ? undefined : [statusFilter],
@@ -32,6 +39,32 @@ const Tickets: React.FC = () => {
   });
 
   const update = useUpdateTicket();
+
+  const handleBulkStatusApply = async () => {
+    if (!targetBulkStatus || selectedIds.size === 0) return;
+    setIsBulkUpdating(true);
+    let successCount = 0;
+    try {
+      for (const ticketId of Array.from(selectedIds)) {
+        await update.mutateAsync({ id: ticketId, status: targetBulkStatus });
+        successCount++;
+      }
+      toast({
+        title: 'Bulk Status Updated',
+        description: `Successfully updated ${successCount} ticket(s) to "${STATUS_LABEL[targetBulkStatus]}".`,
+      });
+      setSelectedIds(new Set());
+      setTargetBulkStatus('');
+    } catch (err: any) {
+      toast({
+        title: 'Bulk Update Failed',
+        description: err.message || 'Error updating some ticket statuses.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsBulkUpdating(false);
+    }
+  };
 
   const stats = useMemo(() => ({
     total: tickets.length,
@@ -105,11 +138,60 @@ const Tickets: React.FC = () => {
             <TabsTrigger value="kanban">Kanban</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="list" className="mt-4">
+          <TabsContent value="list" className="mt-4 space-y-3">
+            {/* Bulk Selection Bar */}
+            {selectedIds.size > 0 && (
+              <Card className="p-3 bg-muted/60 border-primary/30 flex items-center justify-between gap-4 flex-wrap">
+                <div className="flex items-center gap-2 text-xs font-medium">
+                  <CheckSquare className="h-4 w-4 text-primary" />
+                  <span>{selectedIds.size} ticket(s) selected</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Select value={targetBulkStatus} onValueChange={(v) => setTargetBulkStatus(v as TicketStatus)}>
+                    <SelectTrigger className="w-[180px] h-8 text-xs bg-background">
+                      <SelectValue placeholder="Change Status to…" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TICKET_STATUSES.map(s => <SelectItem key={s} value={s}>{STATUS_LABEL[s]}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    size="sm"
+                    className="h-8 text-xs"
+                    disabled={!targetBulkStatus || isBulkUpdating}
+                    onClick={handleBulkStatusApply}
+                  >
+                    {isBulkUpdating ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : null}
+                    Apply Status
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-8 text-xs text-muted-foreground"
+                    onClick={() => setSelectedIds(new Set())}
+                  >
+                    Clear Selection
+                  </Button>
+                </div>
+              </Card>
+            )}
+
             <Card>
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-10">
+                      <Checkbox
+                        checked={tickets.length > 0 && selectedIds.size === tickets.length}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedIds(new Set(tickets.map(t => t.id)));
+                          } else {
+                            setSelectedIds(new Set());
+                          }
+                        }}
+                      />
+                    </TableHead>
                     <TableHead>Ticket #</TableHead>
                     <TableHead>Subject</TableHead>
                     <TableHead>Client</TableHead>
@@ -121,11 +203,22 @@ const Tickets: React.FC = () => {
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">Loading…</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">Loading…</TableCell></TableRow>
                   ) : tickets.length === 0 ? (
-                    <TableRow><TableCell colSpan={7} className="text-center py-12 text-muted-foreground">No tickets found</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-center py-12 text-muted-foreground">No tickets found</TableCell></TableRow>
                   ) : tickets.map((t) => (
-                    <TableRow key={t.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/itsm/support/tickets/${t.id}`)}>
+                    <TableRow key={t.id} className={`cursor-pointer hover:bg-muted/50 ${selectedIds.has(t.id) ? 'bg-muted/40' : ''}`} onClick={() => navigate(`/itsm/support/tickets/${t.id}`)}>
+                      <TableCell className="w-10" onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          checked={selectedIds.has(t.id)}
+                          onCheckedChange={(checked) => {
+                            const next = new Set(selectedIds);
+                            if (checked) next.add(t.id);
+                            else next.delete(t.id);
+                            setSelectedIds(next);
+                          }}
+                        />
+                      </TableCell>
                       <TableCell className="font-mono text-xs">{t.ticket_number}</TableCell>
                       <TableCell className="font-medium">{t.subject}</TableCell>
                       <TableCell className="text-sm">{t.client?.business_name || '—'}</TableCell>

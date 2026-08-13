@@ -20,13 +20,15 @@ export const useItsmRole = () => {
   const isFieldEngineer = all.has('field_engineer') || all.has('technical_engineer');
   const isClientUser = all.has('client');
 
-  // Visibility scope for tickets/visits queries
-  // 'all' -> tenant-wide, 'team' -> manager/lead scope, 'mine' -> assigned only, 'company' -> client own
-  let scope: 'all' | 'team' | 'mine' | 'company' = 'mine';
-  if (isSuperAdmin) scope = 'all';
-  else if (isTeamLead) scope = 'team';
-  else if (isClientUser) scope = 'company';
-  else if (isSupportEngineer || isFieldEngineer) scope = 'mine';
+  // Visibility scope for tickets/visits queries:
+  // 'all' -> Admin / Manager sees all tickets in tenant (newly created tickets show first)
+  // 'mine' -> Engineer / Client sees assigned or raised tickets only
+  let scope: 'all' | 'mine' = 'mine';
+  if (isSuperAdmin || isItManager || isTeamLead || isSystemAdmin) {
+    scope = 'all';
+  } else {
+    scope = 'mine';
+  }
 
   const hasItsmAccess =
     isSuperAdmin || isItManager || isTeamLead || isSystemAdmin ||

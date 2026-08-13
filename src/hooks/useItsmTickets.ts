@@ -103,11 +103,11 @@ export const useTickets = (filters?: {
   const { scope } = useItsmRole();
 
   return useQuery({
-    queryKey: ['itsm-tickets', tenantId, filters, scope, user?.id],
+    queryKey: ['itsm-tickets', tenantId, filters, scope, user?.id, user?.email],
     queryFn: async () => {
-      // For "mine" scope, also include tickets the engineer is assigned to via
+      // For non-admin "mine" scope, also include tickets the engineer is assigned to via
       // the support_ticket_assignees junction table (multi-engineer assignment),
-      // not just the primary assigned_to column.
+      // or tickets matching contact_person_email / raised_by / assigned_to.
       let junctionTicketIds: string[] = [];
       if (scope === 'mine' && user?.id) {
         const { data: assignRows } = await supabase
@@ -125,6 +125,9 @@ export const useTickets = (filters?: {
 
       if (scope === 'mine' && user?.id) {
         const orParts = [`assigned_to.eq.${user.id}`, `raised_by.eq.${user.id}`];
+        if (user.email) {
+          orParts.push(`contact_person_email.eq.${user.email}`);
+        }
         if (junctionTicketIds.length) {
           orParts.push(`id.in.(${junctionTicketIds.join(',')})`);
         }

@@ -492,7 +492,7 @@ const Leads: React.FC = () => {
             {!canViewAllData && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
           </h1>
           <p className="text-[13px] text-muted-foreground">
-            {canViewAllData ? 'Manage all sales prospects' : 'Prospects assigned to you'}
+            {canViewAllData ? 'Manage all sales leads' : 'Leads assigned to you'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -533,7 +533,7 @@ const Leads: React.FC = () => {
         <StatusFilterBar
           options={[
             { value: 'all', label: 'Active', count: leads?.filter((l: any) => !['won', 'lost', 'not_interested'].includes(l.call_status)).length || 0 },
-            { value: 'new_not_contacted', label: 'New Prospect', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
+            { value: 'new_not_contacted', label: 'New Lead', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
             { value: 'connected_followup', label: 'Contacted - Follow-up', count: leads?.filter((l: any) => l.call_status === 'contacted' || l.call_status === 'follow_up').length || 0 },
             { value: 'requirement_discussion', label: 'Requirement Discussion', count: leads?.filter((l: any) => l.call_status === 'requirement_discussion' || l.call_status === 'interested').length || 0 },
             { value: 'meeting_scheduled', label: 'Meeting Scheduled', count: leads?.filter((l: any) => l.call_status === 'meeting_scheduled' || l.call_status === 'qualified').length || 0 },
@@ -563,7 +563,7 @@ const Leads: React.FC = () => {
           showSavedViews
           actions={
             <DataImportExportMenu
-              entityName="Prospects"
+              entityName="Leads"
               data={leads || []}
               columns={leadExportColumns}
               onImport={handleLeadImport}
