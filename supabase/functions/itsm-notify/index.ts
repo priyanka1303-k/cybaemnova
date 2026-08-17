@@ -498,10 +498,37 @@ Deno.serve(async (req: Request) => {
     const emailRecipients = new Map<string, { user_id?: string; role: string }>();
     const inappRecipients = new Map<string, { role: string }>();
 
+    // Filter out test/dummy/placeholder and non-routable internal domain email addresses
+    const isTestEmail = (rawEmail: string): boolean => {
+      if (!rawEmail) return true;
+      const lower = rawEmail.trim().toLowerCase();
+      if (!lower.includes('@')) return true;
+      const parts = lower.split('@');
+      if (parts.length !== 2) return true;
+      const [user, domain] = parts;
+      if (!user || !domain || !domain.includes('.')) return true;
+
+      const nonRoutableSuffixes = ['.local', '.internal', '.lan', '.corp', '.home', '.localdomain', '.intranet', '.private', '.test', '.example', '.invalid', '.localhost', '.domain'];
+      if (nonRoutableSuffixes.some(suffix => domain.endsWith(suffix))) return true;
+
+      const dummyDomains = ['example.com', 'example.org', 'example.net', 'test.com', 'test.org', 'test.net', 'company.local', 'domain.com'];
+      if (dummyDomains.includes(domain)) return true;
+
+      if (['test', 'dummy', 'fake', 'sample', 'temp', 'testing', 'user', 'guest', 'demo'].includes(user)) return true;
+      if (/^test[\d._-]*$/i.test(user) || /^testuser[\d._-]*$/i.test(user) || /^dummy[\d._-]*$/i.test(user)) return true;
+      if (user.startsWith('test') && ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com'].includes(domain)) return true;
+
+      return false;
+    };
+
     const addEmail = (email: string | null | undefined, role: string, user_id?: string) => {
       if (!email) return;
       const key = email.trim().toLowerCase();
       if (!key.includes("@")) return;
+      if (isTestEmail(key)) {
+        console.log(`[itsm-notify] Skipping test/dummy email: ${key}`);
+        return;
+      }
       if (!emailRecipients.has(key)) emailRecipients.set(key, { user_id, role });
     };
     const addInapp = (uid: string | null | undefined, role: string) => {
@@ -664,7 +691,7 @@ Deno.serve(async (req: Request) => {
               notification_type: body.event_key,
               module_source: "itsm",
               sender_name: senderName,
-              from: "support@cybaemtech.com",
+              from: fromEmail,
               reply_to: replyToFrom,
               allow_alias_from: true,
               system_email: true,

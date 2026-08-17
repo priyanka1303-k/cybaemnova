@@ -89,14 +89,110 @@ export const normalizeSmtpConfig = (
   };
 };
 
+export const isInvalidOrDummyEmail = (rawEmail?: string | null): boolean => {
+  if (!rawEmail) return true;
+  const email = String(rawEmail).trim().toLowerCase();
+
+  if (!email.includes('@')) return true;
+  const parts = email.split('@');
+  if (parts.length !== 2) return true;
+
+  const [user, domain] = parts;
+  if (!user || !domain) return true;
+
+  // Domain must contain a dot (TLD)
+  if (!domain.includes('.')) return true;
+
+  // Non-routable or test domain TLDs / suffixes
+  const nonRoutableSuffixes = [
+    '.local',
+    '.internal',
+    '.lan',
+    '.corp',
+    '.home',
+    '.localdomain',
+    '.intranet',
+    '.private',
+    '.test',
+    '.example',
+    '.invalid',
+    '.localhost',
+    '.domain',
+  ];
+  if (nonRoutableSuffixes.some((suffix) => domain.endsWith(suffix))) return true;
+
+  // Known test/dummy domains
+  const dummyDomains = [
+    'example.com',
+    'example.org',
+    'example.net',
+    'test.com',
+    'test.org',
+    'test.net',
+    'company.local',
+    'domain.com',
+  ];
+  if (dummyDomains.includes(domain)) return true;
+
+  // Known dummy usernames or patterns
+  if (['test', 'dummy', 'fake', 'sample', 'temp', 'testing', 'user', 'guest', 'demo'].includes(user)) {
+    return true;
+  }
+
+  if (/^test[\d._-]*$/i.test(user) || /^testuser[\d._-]*$/i.test(user) || /^dummy[\d._-]*$/i.test(user)) {
+    return true;
+  }
+
+  if (user.startsWith('test') && ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com'].includes(domain)) {
+    return true;
+  }
+
+  return false;
+};
+
 const getEmailErrorMessage = (result?: Partial<SendEmailResult>) => {
   return result?.message || result?.error || 'Email request failed';
 };
 
 export const sendEmail = async (payload: SendEmailPayload): Promise<SendEmailResult> => {
-  const requestBody = payload.smtp_config
-    ? { ...payload, smtp_config: normalizeSmtpConfig(payload.smtp_config) }
-    : payload;
+  if (payload.action === 'verify_smtp') {
+    const requestBody = payload.smtp_config
+      ? { ...payload, smtp_config: normalizeSmtpConfig(payload.smtp_config) }
+      : payload;
+    const { data, error } = await supabase.functions.invoke('send-email', { body: requestBody });
+    if (error) throw new Error(error.message || 'Email request failed');
+    return (data || {}) as SendEmailResult;
+  }
+
+  // Filter TO recipients to remove invalid/dummy/non-routable emails
+  const toList = (payload.to || '')
+    .split(/[,;]/)
+    .map((e) => e.trim())
+    .filter((e) => e && !isInvalidOrDummyEmail(e));
+
+  // Filter CC recipients to remove invalid/dummy/non-routable emails
+  const ccList = (payload.cc || [])
+    .map((e) => e.trim())
+    .filter((e) => e && !isInvalidOrDummyEmail(e));
+
+  if (toList.length === 0) {
+    console.log('[sendEmail] Skipped sending email because all TO recipients are test/dummy/invalid emails:', payload.to);
+    return {
+      success: true,
+      message: 'Skipped sending email to dummy/test recipient',
+      email_id: 'skipped_dummy_recipient',
+    };
+  }
+
+  const cleanedPayload: SendEmailPayload = {
+    ...payload,
+    to: toList.join(', '),
+    cc: ccList.length > 0 ? ccList : undefined,
+  };
+
+  const requestBody = cleanedPayload.smtp_config
+    ? { ...cleanedPayload, smtp_config: normalizeSmtpConfig(cleanedPayload.smtp_config) }
+    : cleanedPayload;
 
   const { data, error } = await supabase.functions.invoke('send-email', {
     body: requestBody,

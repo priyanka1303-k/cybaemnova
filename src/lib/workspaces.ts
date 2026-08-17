@@ -5,7 +5,7 @@ import {
 
 export type WorkspaceKey =
   | 'crm' | 'projects' | 'itsm' | 'hrms' | 'purchase'
-  | 'marketing' | 'comms' | 'finance' | 'legal' | 'intelligence' | 'admin' | 'personal';
+  | 'marketing' | 'comms' | 'finance' | 'legal' | 'intelligence' | 'admin' | 'personal' | 'smartquote';
 
 export type WorkspaceCategory = 'Sales & CRM' | 'Operations' | 'People' | 'Finance & Legal' | 'Intelligence' | 'Workspace';
 
@@ -36,7 +36,7 @@ export const WORKSPACES: WorkspaceDef[] = [
     short: 'Sales',
     description: 'Leads, deals, clients & sales ops',
     icon: Users,
-    groupLabels: ['Workspace', 'Activities', 'Sales Operations', 'Field Operations', 'Performance', 'Analytics'],
+    groupLabels: ['Workspace', 'Activities', 'Sales Operations', 'SmartQuote', 'Field Operations', 'Performance', 'Analytics'],
     pathPrefixes: ['/leads', '/closures', '/clients', '/calling', '/meetings', '/sales', '/lead-funnel', '/prospect-intelligence', '/targets', '/performance', '/incentives', '/documentation'],
     homePath: '/dashboard',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'sales_manager', 'sales_executive', 'branch_manager', 'lead_partner', 'lead_generator', 'data_uploader'],
@@ -161,6 +161,18 @@ export const WORKSPACES: WorkspaceDef[] = [
     homePath: '/settings',
     roles: ['admin', 'tenant_admin', 'founder', 'super_admin'],
     accent: 'hsl(var(--ws-admin))',
+  },
+  {
+    key: 'smartquote',
+    name: 'SmartQuote',
+    short: 'CPQ & Quotes',
+    description: 'Smart CPQ, cost sheets, proposal & quotation engine',
+    icon: Sparkles,
+    groupLabels: ['Sales Operations', 'SmartQuote'],
+    pathPrefixes: ['/smartquote', '/sales/pricing-engine'],
+    homePath: '/smartquote',
+    roles: ['admin', 'tenant_admin', 'founder', 'super_admin', 'sales_manager', 'sales_executive', 'branch_manager', 'lead_partner', 'lead_generator', 'presales', 'finance', 'project_manager'],
+    accent: 'hsl(var(--ws-crm))',
   },
   {
     key: 'personal',

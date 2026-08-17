@@ -5,6 +5,7 @@ import { Construction, Share2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import CustomerPortalLinkCard from '@/components/itsm/CustomerPortalLinkCard';
+import ItsmViewToggle from '@/components/itsm/ItsmViewToggle';
 
 interface Props {
   title: string;
@@ -31,6 +32,7 @@ const ItsmPageShell: React.FC<Props> = ({ title, description, icon, children, hi
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <ItsmViewToggle />
             {actions}
             {!hidePortalShare && (
               <Button size="sm" variant="outline" onClick={() => setOpenShare(true)}>

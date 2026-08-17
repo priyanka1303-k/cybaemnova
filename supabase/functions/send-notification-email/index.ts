@@ -186,6 +186,44 @@ Deno.serve(async (req) => {
     const rawBody = await req.json();
     const data = parseNotificationRequest(rawBody);
 
+    const isInvalidOrDummyEmail = (rawEmail?: string | null): boolean => {
+      if (!rawEmail) return true;
+      const email = String(rawEmail).trim().toLowerCase();
+      if (!email.includes('@')) return true;
+      const parts = email.split('@');
+      if (parts.length !== 2) return true;
+      const [user, domain] = parts;
+      if (!user || !domain || !domain.includes('.')) return true;
+      const nonRoutableSuffixes = ['.local', '.internal', '.lan', '.corp', '.home', '.localdomain', '.intranet', '.private', '.test', '.example', '.invalid', '.localhost', '.domain'];
+      if (nonRoutableSuffixes.some((suffix) => domain.endsWith(suffix))) return true;
+      const dummyDomains = ['example.com', 'example.org', 'example.net', 'test.com', 'test.org', 'test.net', 'company.local', 'domain.com'];
+      if (dummyDomains.includes(domain)) return true;
+      if (['test', 'dummy', 'fake', 'sample', 'temp', 'testing', 'user', 'guest', 'demo'].includes(user)) return true;
+      if (/^test[\d._-]*$/i.test(user) || /^testuser[\d._-]*$/i.test(user) || /^dummy[\d._-]*$/i.test(user)) return true;
+      if (user.startsWith('test') && ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com'].includes(domain)) return true;
+      return false;
+    };
+
+    if (isInvalidOrDummyEmail(data.user_email)) {
+      console.log(`Skipping notification email to test/dummy address: ${data.user_email}`);
+      if (data.user_id) {
+        await supabase.from('notifications').insert({
+          user_id: data.user_id,
+          title: data.title,
+          message: data.message,
+          notification_type: normalizeNotificationType(data.event_type) as any,
+          module_source: data.module,
+          related_entity_id: data.entity_id,
+          related_entity_type: data.entity_type,
+          priority: data.priority || 'normal',
+        });
+      }
+      return new Response(
+        JSON.stringify({ success: true, email_sent: false, reason: 'dummy_email_skipped' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
     const { data: preference } = data.user_id
       ? await supabase
           .from('user_notification_preferences')

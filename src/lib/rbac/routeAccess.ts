@@ -44,6 +44,7 @@ export const ROUTE_MODULE_MAP: Record<string, string> = {
   '/sales/forecasting': 'targets',
   '/sales/drip-sequences': 'leads',
   '/sales/proposal-builder': 'leads',
+  '/smartquote': 'leads',
   '/projects': 'delivery',
   '/time-tracking': 'dashboard',
   '/documents': 'settings',
@@ -84,7 +85,7 @@ export const FULL_ACCESS_ROLES = ['admin', 'tenant_admin', 'founder', 'super_adm
 
 export const UNIVERSAL_ROUTES = [
   '/dashboard', '/profile', '/privacy', '/compliance', '/team-directory',
-  '/my-tasks', '/my-time-tracker', '/notifications', '/contacts',
+  '/my-tasks', '/my-time-tracker', '/notifications', '/contacts', '/smartquote',
 ];
 
 export const DEFAULT_NAV_BY_ROLE: Record<string, string[]> = {

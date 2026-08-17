@@ -218,21 +218,40 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
         setContactPhone(newPhone.trim());
         toast.success(`Contact "${newName.trim()}" created`);
       } else if (addType === 'engineer') {
-        const { data: eng, error } = await supabase
-          .from('profiles')
-          .insert({
-            full_name: newName.trim(),
-            email: newEmail.trim() || `${newName.toLowerCase().replace(/\s+/g, '.')}@company.local`,
-            role: 'engineer',
-            is_active: true,
-            tenant_id: tenantId,
-          } as any)
-          .select()
-          .single();
-        if (error) throw error;
+        // Use the create-user Edge Function (service-role) to create a real
+        // auth user + profile instead of directly inserting into profiles
+        // (which is blocked by RLS).
+        const email = newEmail.trim() || `${newName.toLowerCase().replace(/\s+/g, '.')}@cybaemtech.com`;
+        const tempPassword = `Eng${Date.now().toString().slice(-6)}!`;  // temp password
+
+        const { data: session } = await supabase.auth.getSession();
+        const token = session?.session?.access_token;
+
+        const res = await fetch(
+          `https://pkwlgywowvyztnbsvjff.supabase.co/functions/v1/create-user`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`,
+              apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBrd2xneXdvd3Z5enRuYnN2amZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcyNzg4MTIsImV4cCI6MjA4Mjg1NDgxMn0.qAkJanyOJ-DFqZ5oP9GdxbiFDLmEuJu0SeSjI5ymEs8',
+            },
+            body: JSON.stringify({
+              email,
+              password: tempPassword,
+              full_name: newName.trim(),
+              role: 'technical_engineer',
+            }),
+          }
+        );
+
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Failed to create engineer');
+
+        const newUserId = result.user_id;
         queryClient.invalidateQueries({ queryKey: ['itsm-users-mini'] });
         queryClient.invalidateQueries({ queryKey: ['field-ops-engineers'] });
-        setAssignedTo((prev) => Array.from(new Set([...prev, eng.id])));
+        setAssignedTo((prev) => Array.from(new Set([...prev, newUserId])));
         toast.success(`Engineer "${newName.trim()}" created`);
       }
 

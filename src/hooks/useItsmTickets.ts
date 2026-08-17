@@ -466,6 +466,30 @@ export const useTicketAttachments = (ticketId: string | undefined) => {
   return { ...list, upload };
 };
 
+export const useDeleteTickets = () => {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      if (!ids.length) throw new Error('No tickets selected');
+      // Delete related records first (junction tables, comments, attachments)
+      await supabase.from('support_ticket_assignees').delete().in('ticket_id', ids);
+      await supabase.from('ticket_comments').delete().in('ticket_id', ids);
+      await supabase.from('ticket_attachments').delete().in('ticket_id', ids);
+      await supabase.from('ticket_assets').delete().in('ticket_id', ids);
+      // Delete the tickets themselves
+      const { error } = await supabase.from('support_tickets').delete().in('id', ids);
+      if (error) throw error;
+    },
+    onSuccess: (_d, ids) => {
+      qc.invalidateQueries({ queryKey: ['itsm-tickets'] });
+      toast({ title: 'Tickets Deleted', description: `${ids.length} ticket(s) permanently deleted.` });
+    },
+    onError: (e: Error) => toast({ title: 'Delete Failed', description: e.message, variant: 'destructive' }),
+  });
+};
+
 export const useLinkedAssets = (ticketId: string | undefined) => {
   return useQuery({
     queryKey: ['itsm-ticket-assets', ticketId],
@@ -497,3 +521,4 @@ export const STATUS_COLORS: Record<TicketStatus, string> = {
   resolved: 'bg-emerald-500/10 text-emerald-700 border-emerald-200',
   closed: 'bg-zinc-500/10 text-zinc-700 border-zinc-200',
 };
+

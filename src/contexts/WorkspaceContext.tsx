@@ -34,10 +34,10 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const availableKeys = useMemo<WorkspaceKey[]>(() => {
     return WORKSPACES.filter(ws => {
-      // Personal workspace is always available to logged-in users
-      if (ws.key === 'personal') return true;
+      // Personal and SmartQuote workspaces are always available to logged-in users
+      if (ws.key === 'personal' || ws.key === 'smartquote') return true;
       if (isAdmin) return true;
-      if (!ws.roles || ws.roles.length === 0) return false; // strict: only personal is open
+      if (!ws.roles || ws.roles.length === 0) return false; // strict: only personal/smartquote open
       return ws.roles.some(r => userRoles.includes(r));
     }).map(ws => ws.key);
   }, [userRoles, isAdmin]);

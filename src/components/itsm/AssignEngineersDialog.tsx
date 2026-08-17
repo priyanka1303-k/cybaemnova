@@ -161,7 +161,9 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
                 <Checkbox checked={selected.has(e.id)} onCheckedChange={() => toggle(e.id)} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm truncate">{e.full_name || 'Unnamed'}</p>
-                  <p className="text-[10px] text-muted-foreground truncate">{e.email}</p>
+                  {e.email && !e.email.endsWith('.local') && (
+                    <p className="text-[10px] text-muted-foreground truncate">{e.email}</p>
+                  )}
                 </div>
                 {selected.has(e.id) && <Badge variant="secondary" className="text-[9px]">assigned</Badge>}
               </label>

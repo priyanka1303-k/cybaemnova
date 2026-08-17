@@ -85,6 +85,17 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
+    label: 'SmartQuote',
+    icon: Sparkles,
+    section: 'sales',
+    items: [
+      { path: '/smartquote', label: 'SmartQuote Workspace', icon: Sparkles, moduleKey: 'leads' },
+      { path: '/sales/pricing-engine', label: 'Smart CPQ Engine', icon: TrendingUp, moduleKey: 'leads' },
+      { path: '/sales/quotation-workflow', label: 'Quotation Workflow', icon: FileText, moduleKey: 'leads' },
+      { path: '/sales/proposal-builder', label: 'Proposal Builder', icon: FileText, moduleKey: 'leads' },
+    ],
+  },
+  {
     label: 'Finance & Billing',
     icon: CreditCard,
     section: 'sales',

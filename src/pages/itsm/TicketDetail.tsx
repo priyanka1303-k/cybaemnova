@@ -256,7 +256,9 @@ const AssigneesCard: React.FC<{ ticketId: string }> = ({ ticketId }) => {
             <div key={a.id} className="flex items-center justify-between gap-2 text-sm bg-muted/40 rounded px-2 py-1">
               <div className="min-w-0 flex-1">
                 <p className="truncate">{a.profiles?.full_name || 'Unnamed'}</p>
-                {a.profiles?.email && <p className="text-[10px] text-muted-foreground truncate">{a.profiles.email}</p>}
+                {a.profiles?.email && !a.profiles.email.endsWith('.local') && (
+                  <p className="text-[10px] text-muted-foreground truncate">{a.profiles.email}</p>
+                )}
               </div>
               {canAssign && (
                 <button onClick={() => remove.mutate(a.id)} className="text-muted-foreground hover:text-destructive" title="Remove">

@@ -10,18 +10,27 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
-  useTickets, useUpdateTicket, TICKET_STATUSES, TICKET_PRIORITIES,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  useTickets, useUpdateTicket, useDeleteTickets, TICKET_STATUSES, TICKET_PRIORITIES,
   STATUS_LABEL, PRIORITY_LABEL, STATUS_COLORS, PRIORITY_COLORS,
   TicketStatus, TicketPriority, Ticket,
 } from '@/hooks/useItsmTickets';
+import { useItsmRole } from '@/hooks/useItsmRole';
 import CreateTicketDialog from '@/components/itsm/CreateTicketDialog';
-import { Plus, Search, Ticket as TicketIcon, AlertTriangle, Clock, Filter, CheckSquare, Loader2 } from 'lucide-react';
+import { Plus, Search, Ticket as TicketIcon, AlertTriangle, Clock, Filter, CheckSquare, Loader2, Trash2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
+import { useUsers } from '@/hooks/useUsers';
+import ItsmViewToggle from '@/components/itsm/ItsmViewToggle';
 
 const Tickets: React.FC = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { users = [] } = useUsers();
+  const userMap = useMemo(() => new Map(users.map(u => [u.id, u.full_name || u.email])), [users]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<TicketStatus | 'all'>('all');
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | 'all'>('all');
@@ -31,6 +40,11 @@ const Tickets: React.FC = () => {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [targetBulkStatus, setTargetBulkStatus] = useState<TicketStatus | ''>('');
   const [isBulkUpdating, setIsBulkUpdating] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [isBulkDeleting, setIsBulkDeleting] = useState(false);
+
+  const { isSuperAdmin, isItManager, isTeamLead, isSystemAdmin } = useItsmRole();
+  const isAdmin = isSuperAdmin || isItManager || isTeamLead || isSystemAdmin;
 
   const { data: tickets = [], isLoading } = useTickets({
     status: statusFilter === 'all' ? undefined : [statusFilter],
@@ -39,6 +53,7 @@ const Tickets: React.FC = () => {
   });
 
   const update = useUpdateTicket();
+  const deleteTickets = useDeleteTickets();
 
   const handleBulkStatusApply = async () => {
     if (!targetBulkStatus || selectedIds.size === 0) return;
@@ -63,6 +78,18 @@ const Tickets: React.FC = () => {
       });
     } finally {
       setIsBulkUpdating(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedIds.size === 0) return;
+    setIsBulkDeleting(true);
+    try {
+      await deleteTickets.mutateAsync(Array.from(selectedIds));
+      setSelectedIds(new Set());
+    } finally {
+      setIsBulkDeleting(false);
+      setDeleteConfirmOpen(false);
     }
   };
 
@@ -98,7 +125,10 @@ const Tickets: React.FC = () => {
             <h1 className="text-[22px] font-semibold tracking-tight">Tickets</h1>
             <p className="text-[13px] text-muted-foreground">ITSM ticket queue · list & kanban views</p>
           </div>
-          <Button size="sm" onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4 mr-2" />New Ticket</Button>
+          <div className="flex items-center gap-3">
+            <ItsmViewToggle />
+            <Button size="sm" onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4 mr-2" />New Ticket</Button>
+          </div>
         </div>
 
         {/* Stats */}
@@ -164,6 +194,18 @@ const Tickets: React.FC = () => {
                     {isBulkUpdating ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : null}
                     Apply Status
                   </Button>
+                  {isAdmin && (
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="h-8 text-xs"
+                      disabled={isBulkDeleting}
+                      onClick={() => setDeleteConfirmOpen(true)}
+                    >
+                      {isBulkDeleting ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Trash2 className="h-3.5 w-3.5 mr-1" />}
+                      Delete ({selectedIds.size})
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     size="sm"
@@ -197,7 +239,7 @@ const Tickets: React.FC = () => {
                     <TableHead>Client</TableHead>
                     <TableHead>Priority</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead>SLA</TableHead>
+                    <TableHead>Engineer</TableHead>
                     <TableHead>Created</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -224,11 +266,11 @@ const Tickets: React.FC = () => {
                       <TableCell className="text-sm">{t.client?.business_name || '—'}</TableCell>
                       <TableCell><Badge variant="outline" className={PRIORITY_COLORS[t.priority]}>{PRIORITY_LABEL[t.priority]}</Badge></TableCell>
                       <TableCell><Badge variant="outline" className={STATUS_COLORS[t.status]}>{STATUS_LABEL[t.status]}</Badge></TableCell>
-                      <TableCell>
-                        {t.sla_breached || t.response_breached ? (
-                          <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" />Breached</Badge>
+                      <TableCell className="text-sm">
+                        {t.assigned_to ? (
+                          <span className="font-medium text-foreground">{userMap.get(t.assigned_to) || t.assignee?.full_name || 'Assigned'}</span>
                         ) : (
-                          <span className="text-xs text-muted-foreground">{t.sla_hours}h</span>
+                          <span className="text-xs text-muted-foreground italic">Unassigned</span>
                         )}
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(t.created_at), { addSuffix: true })}</TableCell>
@@ -278,6 +320,29 @@ const Tickets: React.FC = () => {
       </div>
 
       <CreateTicketDialog open={createOpen} onOpenChange={setCreateOpen} />
+
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {selectedIds.size} ticket(s)?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action is permanent and cannot be undone. All comments, attachments, and assignee records associated with the selected ticket(s) will also be removed.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isBulkDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={isBulkDeleting}
+              onClick={handleBulkDelete}
+            >
+              {isBulkDeleting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Trash2 className="h-4 w-4 mr-2" />}
+              Delete Permanently
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </MainLayout>
   );
 };

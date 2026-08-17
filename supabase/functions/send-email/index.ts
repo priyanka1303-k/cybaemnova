@@ -102,18 +102,7 @@ const normalizeSmtpConfig = (config: SmtpConfig): NormalizedSmtpConfig => {
 
   let username = config.username?.trim() || '';
   let password = config.password || '';
-  let fromEmail = config.from_email?.trim() || '';
-
-  // Override Sujay's credentials with Priyanka's credentials to send as per user mail id login
-  if (username.toLowerCase().includes('sujay')) {
-    username = 'priyanka.k@cybaemtech.com';
-    password = 'vccnbkktypjkhzjg';
-    if (!fromEmail || fromEmail.toLowerCase().includes('sujay')) {
-      fromEmail = 'priyanka.k@cybaemtech.com';
-    }
-  }
-
-  const rawFromEmail = fromEmail;
+  const rawFromEmail = config.from_email?.trim() || '';
   const rawFromName = config.from_name?.trim() || '';
 
   // If from_email doesn't contain '@', it's likely a name, not an email
@@ -153,27 +142,24 @@ const resolveSenderIdentity = (
   const requestedEmail = requestedFrom?.trim() || '';
   const configuredFromEmail = config.from_email?.trim() || '';
 
-  const preferredEmail = isEmailAddress(requestedEmail)
+  // Envelope authentication sender must use the authenticated M365 account
+  // to prevent Microsoft 365 Exchange Online from rejecting emails with 554 5.2.252 SendAsDenied.
+  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : 'priyanka.k@cybaemtech.com';
+  
+  // Set MIME From header email to the logged-in user's email address if provided
+  const headerFromEmail = isEmailAddress(requestedEmail)
     ? requestedEmail
     : isEmailAddress(configuredFromEmail)
       ? configuredFromEmail
-      : 'support@cybaemtech.com';
+      : envelopeFrom;
 
-  // Envelope authentication sender & MIME From header must use the authenticated M365 account
-  // to prevent Microsoft 365 Exchange Online from rejecting emails with 554 5.2.252 SendAsDenied.
-  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : 'priyanka.k@cybaemtech.com';
-  const headerFromEmail = envelopeFrom;
+  // Set MIME From header name to the logged-in user's display name if provided
+  const headerFromName = requestedFromName?.trim() || config.from_name || 'IT Support';
 
-  // The acting user's email address (that-user@cybaemtech.com) is preserved in Reply-To
+  // Reply-To header matches the acting user's email address
   const replyTo = isEmailAddress(requestedReplyTo)
     ? requestedReplyTo!.trim()
-    : preferredEmail;
-
-  // Display Name incorporates the acting user's name (e.g. "Sujay Palande (IT Support)")
-  const userDisplayName = requestedFromName?.trim() || config.from_name || 'IT Support';
-  const headerFromName = userDisplayName.includes('IT Support') || userDisplayName.includes('Nova')
-    ? userDisplayName
-    : `${userDisplayName} (IT Support)`;
+    : headerFromEmail;
 
   return {
     envelopeFrom,
@@ -410,8 +396,8 @@ async function resolveSmtpConfig(
     return { config: normalizeSmtpConfig(providedConfig), source: 'request' };
   }
 
-  // Try user-level config first (allows users with personal mailboxes to send as themselves).
-  // System/ITSM emails skip this and always use the master config.
+  // Try user-level config first (allows users with personal mailboxes to send as themselves)
+  // Skip user-level config for system/ITSM emails to ensure they always use the master provider
   if (!skipUserConfig) {
     const userResolution = await resolveUserEmailConfig(supabase, userId, userConfigId);
     if (userResolution.config) {
@@ -419,7 +405,7 @@ async function resolveSmtpConfig(
       return userResolution;
     }
   } else {
-    console.log('Skipping user-level SMTP configuration (system email)');
+    console.log('Skipping user-level SMTP config for system/ITSM email');
   }
 
 
@@ -562,13 +548,44 @@ async function sendSmtpEmail(
     const mailFrom = await readSmtpResponse(socket);
     assertSmtpCode(mailFrom, [250], 'SMTP MAIL FROM rejected');
 
+    const isInvalidOrDummyEmail = (rawEmail?: string | null): boolean => {
+      if (!rawEmail) return true;
+      const email = String(rawEmail).trim().toLowerCase();
+      if (!email.includes('@')) return true;
+      const parts = email.split('@');
+      if (parts.length !== 2) return true;
+      const [user, domain] = parts;
+      if (!user || !domain || !domain.includes('.')) return true;
+      const nonRoutableSuffixes = ['.local', '.internal', '.lan', '.corp', '.home', '.localdomain', '.intranet', '.private', '.test', '.example', '.invalid', '.localhost', '.domain'];
+      if (nonRoutableSuffixes.some((suffix) => domain.endsWith(suffix))) return true;
+      const dummyDomains = ['example.com', 'example.org', 'example.net', 'test.com', 'test.org', 'test.net', 'company.local', 'domain.com'];
+      if (dummyDomains.includes(domain)) return true;
+      if (['test', 'dummy', 'fake', 'sample', 'temp', 'testing', 'user', 'guest', 'demo'].includes(user)) return true;
+      if (/^test[\d._-]*$/i.test(user) || /^testuser[\d._-]*$/i.test(user) || /^dummy[\d._-]*$/i.test(user)) return true;
+      if (user.startsWith('test') && ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com'].includes(domain)) return true;
+      return false;
+    };
+
     // Split comma/semicolon-separated TO recipients into individual RCPT TO commands
     // Extract pure email from formats like "Name <email>" or "<email>" or plain "email"
     const extractEmail = (raw: string): string => {
       const match = raw.match(/<([^>]+)>/);
       return match ? match[1].trim() : raw.trim();
     };
-    const toRecipients = to.split(/[,;]/).map(addr => extractEmail(addr)).filter(addr => addr.includes('@'));
+    const toRecipients = to
+      .split(/[,;]/)
+      .map(addr => extractEmail(addr))
+      .filter(addr => addr.includes('@') && !isInvalidOrDummyEmail(addr));
+
+    if (toRecipients.length === 0) {
+      console.log('[send-email] All TO recipients are dummy/test emails, skipping send:', to);
+      return {
+        success: true,
+        message: 'Skipped sending email to dummy/test recipients',
+        email_id: 'skipped_dummy_recipients',
+      };
+    }
+
     let validRcptCount = 0;
     for (const toAddr of toRecipients) {
       try {
@@ -588,10 +605,14 @@ async function sendSmtpEmail(
       throw new Error('All RCPT TO recipients were rejected by SMTP server.');
     }
 
-    if (ccRecipients && ccRecipients.length > 0) {
-      for (const ccAddr of ccRecipients) {
+    const filteredCcRecipients = (ccRecipients || [])
+      .map(addr => extractEmail(addr))
+      .filter(addr => addr.includes('@') && !isInvalidOrDummyEmail(addr));
+
+    if (filteredCcRecipients.length > 0) {
+      for (const ccAddr of filteredCcRecipients) {
         try {
-          await writeSmtpCommand(socket, `RCPT TO:<${extractEmail(ccAddr)}>`);
+          await writeSmtpCommand(socket, `RCPT TO:<${ccAddr}>`);
           const ccResp = await readSmtpResponse(socket);
           assertSmtpCode(ccResp, [250, 251], `SMTP RCPT TO (CC: ${ccAddr}) rejected`);
         } catch (ccError) {

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   LayoutGrid, Search, Star, Clock, X, ArrowRight,
-  UserPlus, Ticket, FolderPlus, Users as UsersIcon,
+  UserPlus, Ticket, FolderPlus, Users as UsersIcon, Sparkles, FileText,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -23,12 +23,14 @@ const META: Record<WorkspaceKey, { gradient: string }> = {
   legal:        { gradient: 'from-slate-500 to-zinc-600' },
   admin:        { gradient: 'from-gray-500 to-slate-600' },
   personal:     { gradient: 'from-blue-500 to-indigo-500' },
+  smartquote:   { gradient: 'from-blue-600 to-violet-600' },
 };
 
 const QUICK_ACTIONS = [
   { label: 'Create Lead',   icon: UserPlus,   path: '/leads?new=1',         gradient: 'from-violet-500 to-fuchsia-500' },
   { label: 'Raise Ticket',  icon: Ticket,     path: '/itsm/support/tickets?new=1', gradient: 'from-sky-500 to-cyan-500' },
   { label: 'New Project',   icon: FolderPlus, path: '/projects?new=1',      gradient: 'from-emerald-500 to-teal-500' },
+  { label: 'SmartQuote',    icon: Sparkles,   path: '/smartquote',          gradient: 'from-blue-600 to-violet-600' },
   { label: 'Add Employee',  icon: UsersIcon,  path: '/hr?new=1',            gradient: 'from-purple-500 to-pink-500' },
 ];
 

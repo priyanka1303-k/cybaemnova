@@ -1,41 +1,68 @@
 import { supabase } from '@/integrations/supabase/client';
 
-/**
- * Fire-and-forget notification email via the send-notification-email edge function.
- * This is a non-blocking call - failures are silently logged.
- */
-export const fireNotificationEmail = async (payload: {
-  event_type: string;
-  user_id?: string;
+export interface ModuleNotificationEmail {
   user_email: string;
-  user_name?: string;
   title: string;
   message: string;
   module: string;
-  entity_id?: string;
-  entity_type?: string;
-  details?: Record<string, string>;
-  priority?: string;
-}) => {
+  entityId?: string;
+}
+
+/** Check if an email address is invalid, dummy, or non-routable */
+function isInvalidOrDummyEmail(email: string): boolean {
+  if (!email || typeof email !== 'string') return true;
+  const e = email.trim().toLowerCase();
+  return (
+    e.endsWith('@contact.local') ||
+    e.endsWith('@company.local') ||
+    e.endsWith('@removed.local') ||
+    e.endsWith('.local') ||
+    e.includes('test@') ||
+    e.includes('example.com') ||
+    !e.includes('@')
+  );
+}
+
+/**
+ * Sends module notification emails via send-email edge function.
+ */
+export async function sendModuleNotificationEmail(payload: ModuleNotificationEmail) {
   try {
     const { data: { user } } = await supabase.auth.getUser();
-    let senderName = payload.user_name || 'IT Support';
-    if (user?.id) {
-      const { data: prof } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle();
-      if (prof?.full_name) {
-        senderName = prof.full_name;
+    let senderName = 'System';
+    let senderEmail = 'support@cybaemtech.com';
+    if (user) {
+      const { data: prof } = await supabase
+        .from('profiles')
+        .select('full_name, email')
+        .eq('id', user.id)
+        .maybeSingle();
+      senderName = prof?.full_name || user.email || 'System';
+      if (prof?.email) {
+        senderEmail = prof.email;
+      } else if (user.email) {
+        senderEmail = user.email;
       }
     }
 
     const ccList = ['support@cybaemtech.com'];
     const toEmail = payload.user_email;
 
+    // Filter out invalid, test, and non-routable emails from comma-separated list
+    const filteredEmails = toEmail.split(',').map(e => e.trim()).filter(e => !isInvalidOrDummyEmail(e));
+    if (filteredEmails.length === 0) {
+      console.log(`[notificationEmail] All recipient emails are test/dummy/invalid, skipping: ${toEmail}`);
+      return;
+    }
+    const finalToEmail = filteredEmails.join(', ');
+
     await supabase.functions.invoke('send-email', {
       body: {
-        to: toEmail,
+        to: finalToEmail,
         cc: ccList,
         sender_name: senderName,
-        reply_to: 'support@cybaemtech.com',
+        from: senderEmail,
+        reply_to: senderEmail,
         system_email: true,
         subject: `[Nova ITSM] ${payload.title}`,
 
@@ -57,42 +84,9 @@ export const fireNotificationEmail = async (payload: {
   </div>
 </body>
 </html>`,
-        email_type: 'notification',
-        notification_type: payload.event_type,
-        module_source: payload.module,
       },
-    }).catch((err) => {
-      console.error('Notification email fire-and-forget failed:', err);
     });
-  } catch (err) {
-    console.error('fireNotificationEmail error:', err);
+  } catch (error) {
+    console.error('Error sending module notification email:', error);
   }
-};
-
-/**
- * Send welcome email to a single user
- */
-export const sendWelcomeEmail = (payload: {
-  user_email: string;
-  user_name?: string;
-}) => {
-  return supabase.functions.invoke('send-welcome-email', {
-    body: {
-      action: 'send_single',
-      user_email: payload.user_email,
-      user_name: payload.user_name,
-    },
-  });
-};
-
-/**
- * Send welcome emails to all users in a tenant
- */
-export const sendWelcomeEmailToAll = (tenantId: string) => {
-  return supabase.functions.invoke('send-welcome-email', {
-    body: {
-      action: 'send_all',
-      tenant_id: tenantId,
-    },
-  });
-};
+}

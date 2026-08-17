@@ -293,6 +293,22 @@ const PageLoader = () => (
   </div>
 );
 
+// SmartQuote standalone app — force hard navigation so IIS serves the sub-application
+// (React Router client-side navigation is bypassed; the browser reloads and IIS serves
+//  C:\inetpub\wwwroot\smartquote\dist directly)
+const SmartQuoteRedirect = () => {
+  React.useEffect(() => {
+    // Full page redirect — bypasses React Router so IIS serves the smartquote sub-app
+    window.location.replace('/smartquote/');
+  }, []);
+  return (
+    <div className="flex items-center justify-center min-h-[60vh] flex-col gap-4">
+      <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      <p className="text-sm text-muted-foreground">Opening SmartQuote…</p>
+    </div>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
@@ -352,7 +368,8 @@ const App = () => (
 
                     {/* App routes — protected by role/module access */}
                     <Route path="/dashboard" element={<ProtectedRoute path="/dashboard"><Dashboard /></ProtectedRoute>} />
-                    <Route path="/leads" element={<ProtectedRoute path="/leads"><Leads /></ProtectedRoute>} />
+                    <Route path="/leads" element={<ProtectedRoute path="/leads"><ProspectIntelligence /></ProtectedRoute>} />
+                    <Route path="/prospect-intelligence" element={<ProtectedRoute path="/prospect-intelligence"><Leads /></ProtectedRoute>} />
                     <Route path="/closures" element={<ProtectedRoute path="/closures"><Closures /></ProtectedRoute>} />
                     <Route path="/meetings" element={<ProtectedRoute path="/meetings"><Meetings /></ProtectedRoute>} />
                     <Route path="/calls" element={<ProtectedRoute path="/calls"><Calls /></ProtectedRoute>} />
@@ -435,7 +452,7 @@ const App = () => (
                     <Route path="/lead-integrations" element={<ProtectedRoute path="/lead-integrations"><LeadIntegrations /></ProtectedRoute>} />
                     <Route path="/ai-prospects" element={<ProtectedRoute path="/ai-prospects"><AIProspects /></ProtectedRoute>} />
                     <Route path="/ai-research" element={<ProtectedRoute path="/ai-research"><AIResearch /></ProtectedRoute>} />
-                    <Route path="/prospect-intelligence" element={<ProtectedRoute path="/prospect-intelligence"><ProspectIntelligence /></ProtectedRoute>} />
+                    <Route path="/prospects" element={<ProtectedRoute path="/prospect-intelligence"><Leads /></ProtectedRoute>} />
                     <Route path="/lead-discovery" element={<ProtectedRoute path="/lead-discovery"><LeadDiscovery /></ProtectedRoute>} />
                     <Route path="/prospect-intelligence/:id" element={<ProtectedRoute path="/prospect-intelligence"><ProspectDetail /></ProtectedRoute>} />
                     <Route path="/prospects/:id" element={<ProtectedRoute path="/prospects"><ProspectDetailPage /></ProtectedRoute>} />
@@ -473,6 +490,8 @@ const App = () => (
                     <Route path="/proposals/v2" element={<ProtectedRoute path="/sales/proposal-builder"><ProposalBuilderV2 /></ProtectedRoute>} />
                     <Route path="/proposals/v2/:id" element={<ProtectedRoute path="/sales/proposal-builder"><ProposalWizard /></ProtectedRoute>} />
                     <Route path="/sales/pricing-engine" element={<ProtectedRoute path="/sales/pricing-engine"><CostingPricingEngine /></ProtectedRoute>} />
+                     <Route path="/smartquote" element={<SmartQuoteRedirect />} />
+                     <Route path="/smartquote/*" element={<SmartQuoteRedirect />} />
                     <Route path="/agreements" element={<ProtectedRoute path="/agreements" requiredRoles={['admin', 'super_admin', 'tenant_admin', 'founder', 'legal']}><AgreementsDashboard /></ProtectedRoute>} />
                     <Route path="/agreements/list" element={<ProtectedRoute path="/agreements" requiredRoles={['admin', 'super_admin', 'tenant_admin', 'founder', 'legal']}><Agreements /></ProtectedRoute>} />
                     <Route path="/agreements/:id" element={<ProtectedRoute path="/agreements" requiredRoles={['admin', 'super_admin', 'tenant_admin', 'founder', 'legal']}><AgreementBuilder /></ProtectedRoute>} />

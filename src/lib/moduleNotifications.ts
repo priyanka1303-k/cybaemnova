@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { fireNotificationEmail } from '@/lib/notificationEmail';
+import { isInvalidOrDummyEmail } from '@/lib/sendEmail';
 
 /**
  * Notify users by role. Checks admin-level notification settings first,
@@ -66,7 +67,7 @@ export const notifyByRoles = async (params: {
         .in('id', [...userIds]);
 
       (profiles || []).forEach(profile => {
-        if (profile.email) {
+        if (profile.email && !isInvalidOrDummyEmail(profile.email)) {
           const lower = profile.email.toLowerCase();
           if (!recipientEmails.some(e => e.toLowerCase() === lower)) {
             recipientEmails.push(profile.email);
@@ -79,7 +80,7 @@ export const notifyByRoles = async (params: {
     (params.additionalEmails || []).forEach(rawEmail => {
       if (!rawEmail) return;
       const email = String(rawEmail).trim();
-      if (!email || !email.includes('@')) return;
+      if (!email || isInvalidOrDummyEmail(email)) return;
       const lower = email.toLowerCase();
       if (!recipientEmails.some(e => e.toLowerCase() === lower)) {
         recipientEmails.push(email);

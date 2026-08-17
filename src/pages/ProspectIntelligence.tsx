@@ -122,10 +122,10 @@ const ProspectIntelligence: React.FC = () => {
           <div>
             <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
               <Brain className="w-6 h-6 text-primary" />
-              Leads Hub
+              Prospects Hub
             </h1>
             <p className="text-muted-foreground text-sm mt-0.5">
-              Lead Lists · Intelligence Engine · AI Auto Discovery
+              Lead List · Intelligence Engine · AI Auto Discovery
             </p>
           </div>
           <div className="flex items-center gap-4">
@@ -167,7 +167,7 @@ const ProspectIntelligence: React.FC = () => {
             {activeTab === 'calling' && (
               <>
                 <DataImportExportMenu
-                  entityName="Leads"
+                  entityName="Prospects"
                   data={classicProspects || []}
                   columns={prospectExportColumns}
                   onImport={handleProspectImport}
@@ -184,7 +184,7 @@ const ProspectIntelligence: React.FC = () => {
                 {(isAdmin || isManager || isLeadGenerator || role === 'sales_executive' || role === 'digital_marketing') && (
                   <Button size="sm" onClick={() => setShowAddProspect(true)}>
                     <Plus className="w-4 h-4 mr-2" />
-                    Add Lead
+                    Add Prospect
                   </Button>
                 )}
               </>
@@ -221,12 +221,12 @@ const ProspectIntelligence: React.FC = () => {
           </div>
         )}
 
-        {/* Stats Row — Lead Lists */}
+        {/* Stats Row — Prospect Lists */}
         {activeTab === 'calling' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              { label: 'Total Leads', value: classicStats.totalProspects, icon: Users, color: 'text-primary', bg: 'bg-primary/10' },
-              { label: 'Converted', value: classicStats.totalConverted, icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/10' },
+              { label: 'Total Prospects', value: classicStats.totalProspects, icon: Users, color: 'text-primary', bg: 'bg-primary/10' },
+              { label: 'Converted to Lead', value: classicStats.totalConverted, icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/10' },
             ].map(item => (
               <Card key={item.label}>
                 <CardContent className="p-4">
@@ -254,7 +254,7 @@ const ProspectIntelligence: React.FC = () => {
             </TabsTrigger>
             <TabsTrigger value="calling">
               <PhoneCall className="w-4 h-4 mr-2" />
-              Lead Lists
+              Lead List
               {classicStats.totalProspects > 0 && (
                 <Badge variant="secondary" className="ml-2 text-xs">{classicStats.totalProspects}</Badge>
               )}
