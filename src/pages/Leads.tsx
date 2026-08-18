@@ -447,7 +447,7 @@ const Leads: React.FC = () => {
         tenant_id: movingToProspect.tenant_id,
       });
       if (error) throw error;
-      toast({ title: 'Prospect moved to Lead', description: `${movingToProspect.business_name} has been added to the Leads list.` });
+      toast({ title: 'Moved to Prospect List', description: `${movingToProspect.business_name} has been added to the Prospects list.` });
       setMovingToProspect(null);
     } catch (e: any) {
       toast({ title: 'Move failed', description: e.message, variant: 'destructive' });

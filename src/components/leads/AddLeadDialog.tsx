@@ -529,7 +529,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
       <DuplicateWarningDialog
         open={dupOpen}
         onOpenChange={setDupOpen}
-        entityLabel="prospect"
+        entityLabel="lead"
         matches={dupMatches.map(m => ({
           id: m.id,
           primary: m.business_name || m.email || m.mobile || 'Unknown',
