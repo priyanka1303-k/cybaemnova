@@ -174,12 +174,12 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        {trigger || <Button><Plus className="w-4 h-4 mr-2" />Add Prospect</Button>}
+        {trigger || <Button><Plus className="w-4 h-4 mr-2" />Add Lead</Button>}
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl lg:max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Add New Prospect</DialogTitle>
-          <DialogDescription>Create a new prospect. Select an existing client or enter new details.</DialogDescription>
+          <DialogTitle>Add New Lead</DialogTitle>
+          <DialogDescription>Create a new sales lead. Select an existing client or enter new details.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -289,7 +289,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
                   name="lead_source"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Prospect Source *</FormLabel>
+                      <FormLabel>Lead Source *</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -342,7 +342,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
                   name="call_status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Prospect Status *</FormLabel>
+                      <FormLabel>Lead Status *</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -520,7 +520,7 @@ const AddLeadDialog: React.FC<AddLeadDialogProps> = ({ trigger }) => {
               </Button>
               <Button type="submit" disabled={createLead.isPending}>
                 {createLead.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                Save Prospect
+                Save Lead
               </Button>
             </div>
           </form>
