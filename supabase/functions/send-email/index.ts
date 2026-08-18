@@ -138,13 +138,13 @@ const resolveSenderIdentity = (
   requestedReplyTo?: string,
   _allowAliasFrom?: boolean,
 ): ResolvedSenderIdentity => {
-  const authenticatedEmail = config.username?.trim() || 'priyanka.k@cybaemtech.com';
+  const authenticatedEmail = config.username?.trim() || 'support@cybaemtech.com';
   const requestedEmail = requestedFrom?.trim() || '';
   const configuredFromEmail = config.from_email?.trim() || '';
 
   // Envelope authentication sender must use the authenticated M365 account
   // to prevent Microsoft 365 Exchange Online from rejecting emails with 554 5.2.252 SendAsDenied.
-  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : 'priyanka.k@cybaemtech.com';
+  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : 'support@cybaemtech.com';
   
   // Set MIME From header email to the logged-in user's email address if provided
   const headerFromEmail = isEmailAddress(requestedEmail)
@@ -466,10 +466,10 @@ async function resolveSmtpConfig(
       host: 'smtp.office365.com',
       port: 587,
       encryption: 'tls',
-      username: 'priyanka.k@cybaemtech.com',
-      password: 'vccnbkktypjkhzjg',
+      username: 'support@cybaemtech.com',
+      password: '',
       from_name: 'IT Support',
-      from_email: 'priyanka.k@cybaemtech.com',
+      from_email: 'support@cybaemtech.com',
     }),
     source: 'master_fallback',
   };
@@ -826,7 +826,7 @@ Deno.serve(async (req) => {
           html,
           attachments,
           cc,
-          requestedFrom || smtpResolution.config.username || 'priyanka.k@cybaemtech.com',
+          requestedFrom || smtpResolution.config.username || 'support@cybaemtech.com',
           requestedFromName,
           reply_to,
           true,
