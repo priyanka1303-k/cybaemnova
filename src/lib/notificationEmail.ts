@@ -91,22 +91,24 @@ export async function sendModuleNotificationEmail(payload: ModuleNotificationEma
   }
 }
 
-/** Fire-and-forget helper alias for module notifications */
 export const fireNotificationEmail = async (payload: {
   event_type?: string;
+  eventType?: string;
   user_email: string;
   title: string;
   message: string;
   module: string;
   entity_id?: string;
+  entityId?: string;
   entity_type?: string;
+  entityType?: string;
 }) => {
   return sendModuleNotificationEmail({
     user_email: payload.user_email,
     title: payload.title,
     message: payload.message,
     module: payload.module,
-    entityId: payload.entity_id,
+    entityId: payload.entity_id || payload.entityId,
   });
 };
 
