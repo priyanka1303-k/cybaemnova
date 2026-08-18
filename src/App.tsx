@@ -368,8 +368,8 @@ const App = () => (
 
                     {/* App routes — protected by role/module access */}
                     <Route path="/dashboard" element={<ProtectedRoute path="/dashboard"><Dashboard /></ProtectedRoute>} />
-                    <Route path="/leads" element={<ProtectedRoute path="/leads"><ProspectIntelligence /></ProtectedRoute>} />
-                    <Route path="/prospect-intelligence" element={<ProtectedRoute path="/prospect-intelligence"><Leads /></ProtectedRoute>} />
+                    <Route path="/leads" element={<ProtectedRoute path="/leads"><Leads /></ProtectedRoute>} />
+                    <Route path="/prospect-intelligence" element={<ProtectedRoute path="/prospect-intelligence"><ProspectIntelligence /></ProtectedRoute>} />
                     <Route path="/closures" element={<ProtectedRoute path="/closures"><Closures /></ProtectedRoute>} />
                     <Route path="/meetings" element={<ProtectedRoute path="/meetings"><Meetings /></ProtectedRoute>} />
                     <Route path="/calls" element={<ProtectedRoute path="/calls"><Calls /></ProtectedRoute>} />
@@ -452,7 +452,7 @@ const App = () => (
                     <Route path="/lead-integrations" element={<ProtectedRoute path="/lead-integrations"><LeadIntegrations /></ProtectedRoute>} />
                     <Route path="/ai-prospects" element={<ProtectedRoute path="/ai-prospects"><AIProspects /></ProtectedRoute>} />
                     <Route path="/ai-research" element={<ProtectedRoute path="/ai-research"><AIResearch /></ProtectedRoute>} />
-                    <Route path="/prospects" element={<ProtectedRoute path="/prospect-intelligence"><Leads /></ProtectedRoute>} />
+                    <Route path="/prospects" element={<ProtectedRoute path="/prospect-intelligence"><ProspectIntelligence /></ProtectedRoute>} />
                     <Route path="/lead-discovery" element={<ProtectedRoute path="/lead-discovery"><LeadDiscovery /></ProtectedRoute>} />
                     <Route path="/prospect-intelligence/:id" element={<ProtectedRoute path="/prospect-intelligence"><ProspectDetail /></ProtectedRoute>} />
                     <Route path="/prospects/:id" element={<ProtectedRoute path="/prospects"><ProspectDetailPage /></ProtectedRoute>} />

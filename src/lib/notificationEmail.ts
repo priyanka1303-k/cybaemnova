@@ -90,3 +90,50 @@ export async function sendModuleNotificationEmail(payload: ModuleNotificationEma
     console.error('Error sending module notification email:', error);
   }
 }
+
+/** Fire-and-forget helper alias for module notifications */
+export const fireNotificationEmail = async (payload: {
+  event_type?: string;
+  user_email: string;
+  title: string;
+  message: string;
+  module: string;
+  entity_id?: string;
+  entity_type?: string;
+}) => {
+  return sendModuleNotificationEmail({
+    user_email: payload.user_email,
+    title: payload.title,
+    message: payload.message,
+    module: payload.module,
+    entityId: payload.entity_id,
+  });
+};
+
+/**
+ * Send welcome email to a single user
+ */
+export const sendWelcomeEmail = (payload: {
+  user_email: string;
+  user_name?: string;
+}) => {
+  return supabase.functions.invoke('send-welcome-email', {
+    body: {
+      action: 'send_single',
+      user_email: payload.user_email,
+      user_name: payload.user_name,
+    },
+  });
+};
+
+/**
+ * Send welcome emails to all users in a tenant
+ */
+export const sendWelcomeEmailToAll = (tenantId: string) => {
+  return supabase.functions.invoke('send-welcome-email', {
+    body: {
+      action: 'send_all',
+      tenant_id: tenantId,
+    },
+  });
+};
