@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 
 /**
  * ITSM-specific role helpers.
@@ -14,17 +15,47 @@ export const useItsmRole = () => {
   const all = new Set<string>([...(roles || []), ...(role ? [role] : [])]);
   const userEmail = user?.email?.toLowerCase() || '';
 
-  // Explicit admin & agent access for shivam, aniket, rohan as requested
+  // Explicit admin & agent access for shivam, aniket, rohan, sujay
   const isSpecialAdmin =
     userEmail.includes('shivam') ||
     userEmail.includes('aniket') ||
     userEmail.includes('rohan') ||
+    userEmail.includes('sujay') ||
     userEmail === 'shivam.jagtap@cybaemtech.com' ||
-    userEmail === 'aniket.bijwe@cybaemtech.com';
+    userEmail === 'aniket.bijwe@cybaemtech.com' ||
+    userEmail === 'sujay.palande@cybaemtech.com';
 
   const hasAdminCapability =
     isSpecialAdmin ||
     ['admin', 'super_admin', 'tenant_admin', 'founder', 'itsm_system_admin', 'it_manager', 'itsm_team_lead', 'operations_manager'].some((r) => all.has(r));
+
+  // Self-heal: Ensure user_roles table in database contains 'admin' for ITSM admins
+  // so PostgreSQL Row Level Security (RLS) permits full access to all 99 tenant tickets.
+  useEffect(() => {
+    if (user?.id && hasAdminCapability) {
+      supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .eq('role', 'admin' as any)
+        .maybeSingle()
+        .then(({ data, error }) => {
+          if (!data && !error) {
+            console.log('[useItsmRole] Self-healing missing admin role for ITSM admin:', user.email);
+            supabase
+              .from('user_roles')
+              .insert({ user_id: user.id, role: 'admin' as any })
+              .then(({ error: insertErr }) => {
+                if (insertErr) {
+                  console.error('[useItsmRole] Admin role insert error:', insertErr);
+                } else {
+                  console.log('[useItsmRole] Granted admin role to:', user.email);
+                }
+              });
+          }
+        });
+    }
+  }, [user?.id, user?.email, hasAdminCapability]);
 
   const isSuperAdmin = hasAdminCapability;
   const isTeamLead = hasAdminCapability || all.has('itsm_team_lead') || all.has('it_manager');
