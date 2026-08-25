@@ -117,7 +117,9 @@ const RichTextEditor = ({ value, onChange, placeholder = "Type '/' for commands 
   const uploadImage = async (file: File) => {
     try {
       const ext = file.name.split('.').pop() || 'png';
-      const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) throw new Error('Not authenticated');
+      const path = `${userData.user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
       const { error } = await supabase.storage.from('note-attachments').upload(path, file, { upsert: false });
       if (error) throw error;
       // note-attachments is a private bucket — use a long-lived signed URL
