@@ -102,6 +102,10 @@ export const fireNotificationEmail = async (payload: {
   entityId?: string;
   entity_type?: string;
   entityType?: string;
+  user_id?: string;
+  user_name?: string;
+  details?: Record<string, unknown>;
+  [key: string]: unknown;
 }) => {
   return sendModuleNotificationEmail({
     user_email: payload.user_email,
