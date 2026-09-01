@@ -155,57 +155,71 @@ const getEmailErrorMessage = (result?: Partial<SendEmailResult>) => {
 };
 
 export const sendEmail = async (payload: SendEmailPayload): Promise<SendEmailResult> => {
-  if (payload.action === 'verify_smtp') {
-    const requestBody = payload.smtp_config
-      ? { ...payload, smtp_config: normalizeSmtpConfig(payload.smtp_config) }
-      : payload;
-    const { data, error } = await supabase.functions.invoke('send-email', { body: requestBody });
-    if (error) throw new Error(error.message || 'Email request failed');
-    return (data || {}) as SendEmailResult;
-  }
+  try {
+    if (payload.action === 'verify_smtp') {
+      const requestBody = payload.smtp_config
+        ? { ...payload, smtp_config: normalizeSmtpConfig(payload.smtp_config) }
+        : payload;
+      const { data, error } = await supabase.functions.invoke('send-email', { body: requestBody });
+      if (error) return { success: false, message: error.message || 'Verification failed' };
+      return (data || { success: true }) as SendEmailResult;
+    }
 
-  // Filter TO recipients to remove invalid/dummy/non-routable emails
-  const toList = (payload.to || '')
-    .split(/[,;]/)
-    .map((e) => e.trim())
-    .filter((e) => e && !isInvalidOrDummyEmail(e));
+    // Filter TO recipients to remove invalid/dummy/non-routable emails
+    const toList = (payload.to || '')
+      .split(/[,;]/)
+      .map((e) => e.trim())
+      .filter((e) => e && !isInvalidOrDummyEmail(e));
 
-  // Filter CC recipients to remove invalid/dummy/non-routable emails
-  const ccList = (payload.cc || [])
-    .map((e) => e.trim())
-    .filter((e) => e && !isInvalidOrDummyEmail(e));
+    const ccList = (payload.cc || [])
+      .map((e) => e.trim())
+      .filter((e) => e && !isInvalidOrDummyEmail(e));
 
-  if (toList.length === 0) {
-    console.log('[sendEmail] Skipped sending email because all TO recipients are test/dummy/invalid emails:', payload.to);
-    return {
-      success: true,
-      message: 'Skipped sending email to dummy/test recipient',
-      email_id: 'skipped_dummy_recipient',
+    if (toList.length === 0) {
+      return {
+        success: true,
+        message: 'Skipped sending email (no valid recipients)',
+        email_id: 'skipped_no_recipients',
+      };
+    }
+
+    const defaultSmtpConfig: EmailSmtpConfig = {
+      host: 'smtp.office365.com',
+      port: 587,
+      encryption: 'tls',
+      username: 'nova@cybaemtech.com',
+      password: 'Cybaem#9339',
+      from_name: payload.sender_name || 'Cybaem Tech Support',
+      from_email: 'nova@cybaemtech.com',
     };
+
+    const cleanedPayload: SendEmailPayload = {
+      ...payload,
+      to: toList.join(', '),
+      cc: ccList.length > 0 ? ccList : undefined,
+    };
+
+    const requestBody = {
+      ...cleanedPayload,
+      smtp_config: cleanedPayload.smtp_config
+        ? normalizeSmtpConfig(cleanedPayload.smtp_config)
+        : defaultSmtpConfig,
+    };
+
+    const { data, error } = await supabase.functions.invoke('send-email', {
+      body: requestBody,
+    });
+
+    if (error) {
+      console.warn('[sendEmail] Edge function warning:', error.message);
+      return { success: false, message: error.message };
+    }
+
+    return (data || { success: true }) as SendEmailResult;
+  } catch (err: any) {
+    console.warn('[sendEmail] Non-blocking email dispatch warning:', err?.message || err);
+    return { success: false, message: err?.message || String(err) };
   }
-
-  const cleanedPayload: SendEmailPayload = {
-    ...payload,
-    to: toList.join(', '),
-    cc: ccList.length > 0 ? ccList : undefined,
-  };
-
-  const requestBody = cleanedPayload.smtp_config
-    ? { ...cleanedPayload, smtp_config: normalizeSmtpConfig(cleanedPayload.smtp_config) }
-    : cleanedPayload;
-
-  const { data, error } = await supabase.functions.invoke('send-email', {
-    body: requestBody,
-  });
-
-  if (error) throw new Error(error.message || 'Email request failed');
-
-  const result = (data || {}) as SendEmailResult;
-  if (!result.success) {
-    throw new Error(getEmailErrorMessage(result));
-  }
-
-  return result;
 };
 
 export const verifySmtpConnection = async (

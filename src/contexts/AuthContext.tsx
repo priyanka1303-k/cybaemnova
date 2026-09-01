@@ -36,6 +36,25 @@ const AuthContext = createContext<AuthContextType>({
   signOut: async () => {},
 });
 
+const loadCachedUserRole = (userId: string) => {
+  try {
+    const raw = localStorage.getItem(`auth.roles.${userId}`);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.roles) && parsed.role) {
+        return { roles: parsed.roles as AppRole[], role: parsed.role as AppRole };
+      }
+    }
+  } catch {}
+  return null;
+};
+
+const saveCachedUserRole = (userId: string, roles: AppRole[], role: AppRole) => {
+  try {
+    localStorage.setItem(`auth.roles.${userId}`, JSON.stringify({ roles, role, timestamp: Date.now() }));
+  } catch {}
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
@@ -47,51 +66,62 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [lifecycleState, setLifecycleState] = useState<LifecycleState>(null);
 
   const fetchUserRole = async (userId: string) => {
-    // Fetch primary roles and secondary roles in parallel
-    const [primaryResult, secondaryResult, profileResult] = await Promise.all([
-      supabase.from('user_roles').select('role').eq('user_id', userId),
-      supabase.from('user_secondary_roles').select('role_id, custom_roles(role_key)').eq('user_id', userId),
-      supabase.from('profiles').select('is_active, lifecycle_state, tenant_id').eq('id', userId).maybeSingle(),
-    ]);
+    try {
+      // Fetch primary roles and secondary roles in parallel
+      const [primaryResult, secondaryResult, profileResult] = await Promise.all([
+        supabase.from('user_roles').select('role').eq('user_id', userId),
+        supabase.from('user_secondary_roles').select('role_id, custom_roles(role_key)').eq('user_id', userId),
+        supabase.from('profiles').select('is_active, lifecycle_state, tenant_id').eq('id', userId).maybeSingle(),
+      ]);
 
-    // Combine primary + secondary roles into one set
-    const combinedRoles = new Set<AppRole>();
+      // Combine primary + secondary roles into one set
+      const combinedRoles = new Set<AppRole>();
 
-    if (!primaryResult.error && primaryResult.data?.length) {
-      primaryResult.data.forEach((r: any) => combinedRoles.add(r.role as AppRole));
-    }
-
-    if (secondaryResult.data?.length) {
-      secondaryResult.data.forEach((sr: any) => {
-        const key = sr.custom_roles?.role_key;
-        if (key) combinedRoles.add(key as AppRole);
-      });
-    }
-
-    const allRoles = Array.from(combinedRoles);
-    setRoles(allRoles);
-
-    // Set primary role - prioritize super_admin, then admin/tenant_admin/founder, else first
-    if (allRoles.length === 0) {
-      setRole(null);
-    } else if (allRoles.includes('super_admin' as AppRole)) {
-      setRole('super_admin' as AppRole);
-    } else {
-      const adminLike = allRoles.find(r => ['admin', 'tenant_admin', 'founder'].includes(r as string));
-      const primaryFromDb = primaryResult.data?.[0]?.role as AppRole | undefined;
-      setRole(adminLike || primaryFromDb || allRoles[0]);
-    }
-
-    // Handle profile data
-    if (profileResult.data) {
-      const profileData = profileResult.data;
-      setIsActive(profileData.is_active ?? true);
-      setLifecycleState((profileData.lifecycle_state as LifecycleState) ?? 'active');
-      setTenantId((profileData as any).tenant_id ?? null);
-      
-      if (profileData.lifecycle_state === 'exited' || profileData.lifecycle_state === 'disabled') {
-        setIsActive(false);
+      if (!primaryResult.error && primaryResult.data?.length) {
+        primaryResult.data.forEach((r: any) => combinedRoles.add(r.role as AppRole));
       }
+
+      if (secondaryResult.data?.length) {
+        secondaryResult.data.forEach((sr: any) => {
+          const key = sr.custom_roles?.role_key;
+          if (key) combinedRoles.add(key as AppRole);
+        });
+      }
+
+      const allRoles = Array.from(combinedRoles);
+      let selectedRole: AppRole;
+
+      if (allRoles.length === 0) {
+        selectedRole = (session?.user?.user_metadata?.role as AppRole) || 'marketing_manager';
+        setRoles([selectedRole]);
+        setRole(selectedRole);
+      } else if (allRoles.includes('super_admin' as AppRole)) {
+        selectedRole = 'super_admin' as AppRole;
+        setRoles(allRoles);
+        setRole(selectedRole);
+      } else {
+        setRoles(allRoles);
+        const adminLike = allRoles.find(r => ['admin', 'tenant_admin', 'founder'].includes(r as string));
+        const primaryFromDb = primaryResult.data?.[0]?.role as AppRole | undefined;
+        selectedRole = adminLike || primaryFromDb || allRoles[0];
+        setRole(selectedRole);
+      }
+
+      saveCachedUserRole(userId, allRoles.length > 0 ? allRoles : [selectedRole], selectedRole);
+
+      // Handle profile data
+      if (profileResult.data) {
+        const profileData = profileResult.data;
+        setIsActive(profileData.is_active ?? true);
+        setLifecycleState((profileData.lifecycle_state as LifecycleState) ?? 'active');
+        setTenantId((profileData as any).tenant_id ?? null);
+        
+        if (profileData.lifecycle_state === 'exited' || profileData.lifecycle_state === 'disabled') {
+          setIsActive(false);
+        }
+      }
+    } catch (e) {
+      console.warn('[AuthContext] Background fetchUserRole warning:', e);
     }
   };
 
@@ -102,37 +132,47 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    let isMounted = true;
+
+    const handleSession = (currentSession: Session | null) => {
+      if (!isMounted) return;
+      setSession(currentSession);
+      setUser(currentSession?.user ?? null);
+
+      if (currentSession?.user) {
+        const cached = loadCachedUserRole(currentSession.user.id);
+        if (cached) {
+          setRoles(cached.roles);
+          setRole(cached.role);
+        } else {
+          const fallback = (currentSession.user.user_metadata?.role as AppRole) || 'marketing_manager';
+          setRoles([fallback]);
+          setRole(fallback);
+        }
+        setLoading(false);
+        fetchUserRole(currentSession.user.id);
+      } else {
+        setRole(null);
+        setRoles([]);
+        setLifecycleState(null);
+        setLoading(false);
+      }
+    };
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-
-        if (session?.user) {
-          setTimeout(() => {
-            fetchUserRole(session.user.id);
-          }, 0);
-        } else {
-          setRole(null);
-          setRoles([]);
-          setLifecycleState(null);
-        }
-
-        setLoading(false);
+        handleSession(session);
       }
     );
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-
-      if (session?.user) {
-        fetchUserRole(session.user.id);
-      }
-
-      setLoading(false);
+      handleSession(session);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signIn = async (email: string, password: string) => {

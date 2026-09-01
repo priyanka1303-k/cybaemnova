@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card } from '@/components/ui/card';
@@ -13,6 +13,9 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useTicketCategories } from '@/hooks/useTicketCategories';
 import {
   useTickets, useUpdateTicket, useDeleteTickets, TICKET_STATUSES, TICKET_PRIORITIES,
   STATUS_LABEL, PRIORITY_LABEL, STATUS_COLORS, PRIORITY_COLORS,
@@ -20,7 +23,7 @@ import {
 } from '@/hooks/useItsmTickets';
 import { useItsmRole } from '@/hooks/useItsmRole';
 import CreateTicketDialog from '@/components/itsm/CreateTicketDialog';
-import { Plus, Search, Ticket as TicketIcon, AlertTriangle, Clock, Filter, CheckSquare, Loader2, Trash2 } from 'lucide-react';
+import { Plus, Search, Ticket as TicketIcon, AlertTriangle, Clock, Filter, CheckSquare, Loader2, Trash2, Building2, UserCheck, Layers } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { useUsers } from '@/hooks/useUsers';
@@ -34,6 +37,29 @@ const Tickets: React.FC = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<TicketStatus | 'all'>('all');
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | 'all'>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [assignedToFilter, setAssignedToFilter] = useState<string>('all');
+  const [companyFilter, setCompanyFilter] = useState<string>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, statusFilter, priorityFilter, categoryFilter, assignedToFilter, companyFilter]);
+
+  const { categories = [] } = useTicketCategories();
+
+  const { data: clients = [] } = useQuery({
+    queryKey: ['itsm-clients-filter'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('clients')
+        .select('id, business_name')
+        .order('business_name');
+      return (data || []) as { id: string; business_name: string }[];
+    },
+  });
+
   const [createOpen, setCreateOpen] = useState(false);
   const [view, setView] = useState<'list' | 'kanban'>('list');
 
@@ -49,6 +75,9 @@ const Tickets: React.FC = () => {
   const { data: tickets = [], isLoading } = useTickets({
     status: statusFilter === 'all' ? undefined : [statusFilter],
     priority: priorityFilter === 'all' ? undefined : [priorityFilter],
+    categoryId: categoryFilter === 'all' ? undefined : categoryFilter,
+    assignedTo: assignedToFilter === 'all' ? undefined : assignedToFilter,
+    clientId: companyFilter === 'all' ? undefined : companyFilter,
     search: search || undefined,
   });
 
@@ -99,6 +128,38 @@ const Tickets: React.FC = () => {
     breached: tickets.filter(t => t.sla_breached || t.response_breached).length,
     critical: tickets.filter(t => t.priority === 'critical' && t.status !== 'closed' && t.status !== 'resolved').length,
   }), [tickets]);
+
+  const sortedTickets = useMemo(() => {
+    const statusWeight: Record<TicketStatus, number> = {
+      open: 1,
+      assigned: 2,
+      in_progress: 3,
+      waiting_customer: 4,
+      on_hold: 5,
+      resolved: 6,
+      closed: 7,
+    };
+
+    return [...tickets].sort((a, b) => {
+      const isAClosed = a.status === 'resolved' || a.status === 'closed';
+      const isBClosed = b.status === 'resolved' || b.status === 'closed';
+
+      if (!isAClosed && isBClosed) return -1;
+      if (isAClosed && !isBClosed) return 1;
+
+      const weightDiff = (statusWeight[a.status] || 99) - (statusWeight[b.status] || 99);
+      if (weightDiff !== 0) return weightDiff;
+
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+  }, [tickets]);
+
+  const totalPages = Math.ceil(sortedTickets.length / pageSize) || 1;
+
+  const paginatedTickets = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return sortedTickets.slice(start, start + pageSize);
+  }, [sortedTickets, currentPage, pageSize]);
 
   const grouped = useMemo(() => {
     const map: Record<TicketStatus, Ticket[]> = {
@@ -153,10 +214,47 @@ const Tickets: React.FC = () => {
             </SelectContent>
           </Select>
           <Select value={priorityFilter} onValueChange={(v) => setPriorityFilter(v as any)}>
-            <SelectTrigger className="w-[160px]"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-[160px]"><SelectValue placeholder="All Priorities" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Priorities</SelectItem>
               {TICKET_PRIORITIES.map(p => <SelectItem key={p} value={p}>{PRIORITY_LABEL[p]}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-[160px]">
+              <Layers className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
+              <SelectValue placeholder="Category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {categories.map(c => (
+                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={assignedToFilter} onValueChange={setAssignedToFilter}>
+            <SelectTrigger className="w-[160px]">
+              <UserCheck className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
+              <SelectValue placeholder="Assigned to" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Assignees</SelectItem>
+              <SelectItem value="unassigned">Unassigned</SelectItem>
+              {users.map(u => (
+                <SelectItem key={u.id} value={u.id}>{u.full_name || u.email}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={companyFilter} onValueChange={setCompanyFilter}>
+            <SelectTrigger className="w-[180px]">
+              <Building2 className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
+              <SelectValue placeholder="Company Name" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Companies</SelectItem>
+              {clients.map(c => (
+                <SelectItem key={c.id} value={c.id}>{c.business_name}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </Card>
@@ -224,13 +322,15 @@ const Tickets: React.FC = () => {
                   <TableRow>
                     <TableHead className="w-10">
                       <Checkbox
-                        checked={tickets.length > 0 && selectedIds.size === tickets.length}
+                        checked={paginatedTickets.length > 0 && paginatedTickets.every(t => selectedIds.has(t.id))}
                         onCheckedChange={(checked) => {
+                          const next = new Set(selectedIds);
                           if (checked) {
-                            setSelectedIds(new Set(tickets.map(t => t.id)));
+                            paginatedTickets.forEach(t => next.add(t.id));
                           } else {
-                            setSelectedIds(new Set());
+                            paginatedTickets.forEach(t => next.delete(t.id));
                           }
+                          setSelectedIds(next);
                         }}
                       />
                     </TableHead>
@@ -246,9 +346,9 @@ const Tickets: React.FC = () => {
                 <TableBody>
                   {isLoading ? (
                     <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">Loading…</TableCell></TableRow>
-                  ) : tickets.length === 0 ? (
+                  ) : sortedTickets.length === 0 ? (
                     <TableRow><TableCell colSpan={8} className="text-center py-12 text-muted-foreground">No tickets found</TableCell></TableRow>
-                  ) : tickets.map((t) => (
+                  ) : paginatedTickets.map((t) => (
                     <TableRow key={t.id} className={`cursor-pointer hover:bg-muted/50 ${selectedIds.has(t.id) ? 'bg-muted/40' : ''}`} onClick={() => navigate(`/itsm/support/tickets/${t.id}`)}>
                       <TableCell className="w-10" onClick={(e) => e.stopPropagation()}>
                         <Checkbox
@@ -279,6 +379,53 @@ const Tickets: React.FC = () => {
                 </TableBody>
               </Table>
             </Card>
+
+            {/* Pagination Controls */}
+            {!isLoading && sortedTickets.length > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground pt-1">
+                <div className="flex items-center gap-2">
+                  <span>
+                    Showing {Math.min((currentPage - 1) * pageSize + 1, sortedTickets.length)}–
+                    {Math.min(currentPage * pageSize, sortedTickets.length)} of {sortedTickets.length} tickets
+                  </span>
+                  <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); setCurrentPage(1); }}>
+                    <SelectTrigger className="h-7 w-[70px] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="10">10</SelectItem>
+                      <SelectItem value="20">20</SelectItem>
+                      <SelectItem value="50">50</SelectItem>
+                      <SelectItem value="100">100</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <span>per page</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    disabled={currentPage <= 1}
+                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                  >
+                    Previous
+                  </Button>
+                  <span className="px-2 font-medium text-foreground">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    disabled={currentPage >= totalPages}
+                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="kanban" className="mt-4">

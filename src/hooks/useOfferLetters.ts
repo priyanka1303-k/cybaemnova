@@ -41,59 +41,30 @@ export interface OfferLetter {
 
 export const DEFAULT_OFFER_TEMPLATE = `Dear {{candidate_name}},
 
-We are pleased to offer you the position of {{job_title}} in the {{department}} department at our organization.
+Further to the discussion you had with us, we are pleased to offer you the position of {{job_title}} at our {{location}} office.
 
-Details of your offer:
-• Position: {{job_title}}
-• Department: {{department}}
-• CTC: ₹{{salary_ctc}}
-• Joining Date: {{joining_date}}
-• Location: {{location}}
-• Reporting Manager: {{reporting_manager}}
+Your Annual Cost to Company (CTC) will be {{salary_ctc}} Only per annum, payable in accordance with the Company's salary structure.
 
-We are confident that your skills and experience will be a valuable asset to our team. Please confirm your acceptance of this offer by the mentioned joining date.
+You will be on probation for a period of six (6) months from your date of joining. During this period, your performance, conduct, and suitability for the role will be evaluated. Upon successful completion of the probation period, your employment will be confirmed in writing, subject to satisfactory performance.
+This offer of employment is valid until {{joining_date}}. You are required to join the Company on {{joining_date}} as a {{job_title}}.
 
-We look forward to welcoming you aboard!
+A detailed Appointment Letter outlining the terms and conditions of your employment will be issued within 7 working days from your date of joining.
 
-Best regards,
-HR Department`;
+We are excited to welcome you to Cybaem Tech and look forward to your valuable contribution and a long-term professional association with the organization.
 
-export const PAID_INTERNSHIP_TEMPLATE = `Dear {{candidate_name}},
+1)Aadhar Card.
+2)PAN Card.
+3)All Educational Certificates.
+4)Present residential Address Proof (Light bill for own house and rent agreement for rented house).
+5) Appointment Letter of previous organization.
+6) Reliving Letter of previous organization.
+7) Last 3 salary slips.
+8) 2 Passport size photo.
 
-We are pleased to offer you a paid internship opportunity as {{job_title}} in the {{department}} department at {{company_name}}.
+We welcome you to Cybaem Tech family and look forward for a long term and mutually beneficial association`;
 
-Internship details:
-• Role: {{job_title}}
-• Department: {{department}}
-• Stipend / Compensation: ₹{{salary_ctc}}
-• Start Date: {{joining_date}}
-• Location: {{location}}
-• Reporting Manager / Mentor: {{reporting_manager}}
-
-During the internship, you will work on assigned projects, follow company policies, and maintain confidentiality of all business information. This internship does not guarantee permanent employment unless confirmed separately in writing.
-
-We look forward to supporting your learning journey with us.
-
-Best regards,
-HR Department`;
-
-export const UNPAID_INTERNSHIP_TEMPLATE = `Dear {{candidate_name}},
-
-We are pleased to offer you an unpaid internship opportunity as {{job_title}} in the {{department}} department at {{company_name}}.
-
-Internship details:
-• Role: {{job_title}}
-• Department: {{department}}
-• Start Date: {{joining_date}}
-• Location: {{location}}
-• Reporting Manager / Mentor: {{reporting_manager}}
-
-This internship is designed for learning, exposure, and practical experience. No stipend or salary will be payable for this internship unless confirmed separately in writing. You are expected to follow company policies and maintain confidentiality throughout the internship period.
-
-We look forward to welcoming you as an intern.
-
-Best regards,
-HR Department`;
+export const PAID_INTERNSHIP_TEMPLATE = DEFAULT_OFFER_TEMPLATE;
+export const UNPAID_INTERNSHIP_TEMPLATE = DEFAULT_OFFER_TEMPLATE;
 
 export const OFFER_STATUS_COLORS: Record<string, string> = {
   draft: 'bg-muted text-muted-foreground',
@@ -219,7 +190,7 @@ export const useOfferLetters = () => {
     Object.entries(values).forEach(([key, val]) => {
       result = result.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), val || '');
     });
-    return result;
+    return result.replace(/₹+/g, '₹');
   };
 
   return { ...query, create, update, fillTemplate };

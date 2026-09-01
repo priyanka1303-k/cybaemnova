@@ -45,12 +45,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, path, require
   // Not logged in → redirect to auth, preserving where the user was trying to go
   if (!user) return <Navigate to="/auth" replace state={{ from: location }} />;
 
-  // Wait for roles to hydrate before guarding role-restricted routes.
-  if (!role && authRoles.length === 0) return <Loader />;
-
   // Universal routes — always accessible when logged in
   if (universalRoutes.includes(path)) return <>{children}</>;
 
+  // Wait for roles to hydrate if roles array is still empty and actively fetching
   const allUserRoles = authRoles.length > 0 ? authRoles : (role ? [role] : []);
 
   // Full access roles

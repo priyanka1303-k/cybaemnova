@@ -104,7 +104,7 @@ export const useDashboardKPIs = () => {
         const { data } = await supabase.from('ai_prospects')
           .select('id')
           .gte('created_at', fromISO).lte('created_at', toISO)
-          .gte('score', 70);
+          .gte('lead_score', 70);
         hotProspects = data?.length ?? 0;
       }
 

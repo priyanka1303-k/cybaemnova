@@ -97,6 +97,8 @@ export const useTickets = (filters?: {
   priority?: TicketPriority[];
   search?: string;
   assignedTo?: string;
+  categoryId?: string;
+  clientId?: string;
 }) => {
   const { user } = useAuth();
   const { tenantId } = useTenantFilter();
@@ -135,14 +137,79 @@ export const useTickets = (filters?: {
       }
       if (filters?.status?.length) q = q.in('status', filters.status);
       if (filters?.priority?.length) q = q.in('priority', filters.priority);
-      if (filters?.assignedTo) q = q.eq('assigned_to', filters.assignedTo);
+      if (filters?.assignedTo) {
+        if (filters.assignedTo === 'unassigned') {
+          q = q.is('assigned_to', null);
+        } else {
+          q = q.eq('assigned_to', filters.assignedTo);
+        }
+      }
+      if (filters?.categoryId) q = q.eq('category_id', filters.categoryId);
+      if (filters?.clientId) q = q.eq('client_id', filters.clientId);
       if (filters?.search) {
         q = q.or(`subject.ilike.%${filters.search}%,ticket_number.ilike.%${filters.search}%`);
       }
 
       const { data, error } = await q;
       if (error) throw error;
-      return data as unknown as Ticket[];
+
+      if (!data || data.length === 0) return [];
+
+      const ticketIds = data.map((t: any) => t.id);
+
+      // Fetch junction assignees for these tickets to mirror multi-engineer assignment
+      const { data: assignRows } = await supabase
+        .from('support_ticket_assignees')
+        .select('ticket_id, user_id')
+        .in('ticket_id', ticketIds);
+
+      const assigneesByTicket: Record<string, string[]> = {};
+      (assignRows || []).forEach((r: any) => {
+        if (!assigneesByTicket[r.ticket_id]) assigneesByTicket[r.ticket_id] = [];
+        assigneesByTicket[r.ticket_id].push(r.user_id);
+      });
+
+      // Synchronize support_tickets assigned_to and status with support_ticket_assignees junction table
+      const outOfSyncIdsToClean: string[] = [];
+
+      const processedTickets = data.map((t: any) => {
+        const activeAssignees = assigneesByTicket[t.id] || [];
+        if (activeAssignees.length === 0) {
+          // If junction table has 0 assignees, ticket MUST be unassigned
+          if (t.assigned_to !== null || t.status === 'assigned') {
+            outOfSyncIdsToClean.push(t.id);
+            return {
+              ...t,
+              assigned_to: null,
+              status: t.status === 'assigned' ? 'open' : t.status,
+            };
+          }
+        } else {
+          // If junction table has assignees, ensure assigned_to mirrors primary assignee
+          const primary = activeAssignees[0];
+          if (t.assigned_to !== primary) {
+            return {
+              ...t,
+              assigned_to: primary,
+              status: (t.status === 'open' || t.status === 'new') ? 'assigned' : t.status,
+            };
+          }
+        }
+        return t;
+      });
+
+      // Fire background database repair for out-of-sync tickets
+      if (outOfSyncIdsToClean.length > 0) {
+        supabase
+          .from('support_tickets')
+          .update({ assigned_to: null, status: 'open', updated_at: new Date().toISOString() })
+          .in('id', outOfSyncIdsToClean)
+          .then(({ error: syncErr }) => {
+            if (syncErr) console.warn('[useTickets] Background sync warning:', syncErr);
+          });
+      }
+
+      return processedTickets as unknown as Ticket[];
     },
     enabled: !!tenantId && !!user?.id,
   });
@@ -198,7 +265,7 @@ export const useCreateTicket = () => {
         amc_contract_id: input.amc_contract_id ?? null,
         source: input.source || 'web',
         due_date: input.due_date ?? null,
-        ticket_number: `TKT-${Date.now().toString().slice(-8)}`,
+        ticket_number: input.ticket_number || `TKT-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`,
         raised_by: user!.id,
         raised_by_type: role === 'client' ? 'client' : 'staff',
         tenant_id: tenantId!,
@@ -225,26 +292,8 @@ export const useCreateTicket = () => {
         }
       }
 
-      // Fire ITSM notifications immediately and reliably
-      fireItsmNotify({ event_key: 'ticket.created', ticket_id: (data as any)?.id, actor_user_id: user?.id }).catch(() => {});
-      if (assignedIds.length > 0) {
-        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: (data as any)?.id, actor_user_id: user?.id }).catch(() => {});
-      }
-
-      fetchClientEmail(payload.client_id).then((clientEmail) => {
-        notifyByRoles({
-          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead', 'operations_manager'],
-          additionalUserIds: [...assignedIds, payload.raised_by],
-          additionalEmails: [...ITSM_STATIC_CC, clientEmail, payload.contact_person_email],
-          eventType: 'itsm_ticket_created',
-          title: `New Ticket: ${payload.ticket_number}`,
-          message: `${payload.subject} (Priority: ${payload.priority})`,
-          module: 'itsm',
-          entityId: (data as any)?.id,
-          entityType: 'support_ticket',
-          tenantId: tenantId!,
-        }).catch(() => {});
-      }).catch(() => {});
+      // Fire single ITSM notification immediately and reliably on ticket creation
+      fireItsmNotify({ event_key: assignedIds.length > 0 ? 'ticket.assigned' : 'ticket.created', ticket_id: (data as any)?.id, actor_user_id: user?.id }).catch(() => {});
       return data;
     },
     onSuccess: () => {
@@ -289,45 +338,30 @@ export const useUpdateTicket = () => {
         .select()
         .maybeSingle();
       if (error) throw error;
-      // If RLS hides the row from the post-update SELECT (e.g. closing/resolving
-      // moves it out of the user's visible scope), the update itself still
-      // succeeded — fall back to prev so the rest of the flow works.
-      const updatedRow: any = data ?? { id, ...(prev as any), ...patch };
 
       const p: any = prev || {};
-      const tenantId = p.tenant_id;
-      const recipients = [p.assigned_to, p.raised_by, (patch as any).assigned_to].filter(Boolean);
-      const clientEmail = await fetchClientEmail(p.client_id);
-      const extraEmails = [...ITSM_STATIC_CC, clientEmail, p.contact_person_email];
-
-      if (updates.status && updates.status !== p.status) {
-        notifyByRoles({
-          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
-          additionalUserIds: recipients,
-          additionalEmails: extraEmails,
-          eventType: updates.status === 'resolved' ? 'itsm_ticket_resolved' : 'itsm_ticket_status_changed',
-          title: `Ticket ${p.ticket_number}: ${updates.status}`,
-          message: `${p.subject} status changed from ${p.status} to ${updates.status}.`,
-          module: 'itsm',
-          entityId: id,
-          entityType: 'support_ticket',
-          tenantId,
-        });
-      }
-      if ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to) {
-        notifyByRoles({
-          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
-          additionalUserIds: [(patch as any).assigned_to, p.assigned_to, p.raised_by].filter(Boolean),
-          additionalEmails: extraEmails,
-          eventType: 'itsm_ticket_assigned',
-          title: `Ticket ${p.ticket_number} Assigned`,
-          message: `${p.subject} has been assigned to a new engineer.`,
-          module: 'itsm',
-          entityId: id,
-          entityType: 'support_ticket',
-          tenantId,
-        });
-        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: id, actor_user_id: user?.id });
+      const hasAssignedToChanged = Object.prototype.hasOwnProperty.call(updates, 'assigned_to') &&
+        (updates as any).assigned_to !== p.assigned_to;
+      if (hasAssignedToChanged || ((patch as any).assigned_to && (patch as any).assigned_to !== p.assigned_to)) {
+        const notifyResult = await fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: id, actor_user_id: user?.id });
+        if (notifyResult.noSmtp) {
+          toast({
+            title: '⚠️ Email not sent — SMTP not configured',
+            description: 'Go to Settings → ITSM Email Sender and save Auth Account credentials.',
+            variant: 'destructive',
+          });
+        } else if (notifyResult.error) {
+          toast({
+            title: '❌ Email delivery failed',
+            description: (notifyResult.error || '').slice(0, 200),
+            variant: 'destructive',
+          });
+        } else if (notifyResult.emailSent && notifyResult.toEmails?.length) {
+          toast({
+            title: '✅ Email sent',
+            description: `From: ${notifyResult.fromEmail} → To: ${notifyResult.toEmails.join(', ')}`,
+          });
+        }
       }
       if (updates.status && updates.status !== p.status) {
         const map: Record<string, any> = {

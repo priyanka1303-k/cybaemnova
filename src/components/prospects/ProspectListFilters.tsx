@@ -68,7 +68,7 @@ const DEFAULT_FILTERS: ProspectFilterState = {
   dateFrom: null,
   dateTo: null,
   scope: 'all',
-  showClosed: true,
+  showClosed: false,
   lastActivityDays: 'all',
 };
 
@@ -234,7 +234,6 @@ export const ProspectListFilters: React.FC<ProspectListFiltersProps> = ({
               <SelectItem value="all">All Statuses</SelectItem>
               {Object.entries(PROSPECT_STATUS_LABELS)
                 .filter(([key]) => {
-                  if (!filters.showClosed && CLOSED_STATUSES.includes(key as ProspectStatus)) return false;
                   if (filters.pipelineStage !== 'all') {
                     return STATUS_TO_PIPELINE[key as ProspectStatus] === filters.pipelineStage;
                   }
@@ -589,8 +588,13 @@ export function applyProspectFilters(prospects: Prospect[], filters: ProspectFil
       if (!matchesSearch) return false;
     }
 
-    // Hide closed statuses unless toggled
-    if (!filters.showClosed && CLOSED_STATUSES.includes(p.status)) {
+    // Hide closed/converted statuses unless showClosed is toggled ON or an explicit closed status filter is selected
+    const isExplicitClosedFilter =
+      filters.status === 'converted_to_lead' ||
+      filters.statusTab === 'converted_to_lead' ||
+      (filters.status !== 'all' && CLOSED_STATUSES.includes(filters.status as ProspectStatus));
+
+    if (!filters.showClosed && !isExplicitClosedFilter && (CLOSED_STATUSES.includes(p.status) || p.is_converted || !!p.converted_lead_id)) {
       return false;
     }
 

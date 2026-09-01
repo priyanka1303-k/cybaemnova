@@ -1,9 +1,17 @@
+import {
+  OFFER_LOGO_BASE64,
+  OFFER_ACCENT_BASE64,
+  OFFER_WATERMARK_BASE64,
+  OFFER_STAMP_BASE64,
+} from './offerLetterAssets';
+
 export interface OfferLetterPdfData {
   candidateName: string;
   jobTitle: string;
   department?: string;
   salaryCTC?: string;
   joiningDate?: string;
+  validUntilDate?: string;
   location?: string;
   reportingManager?: string;
   letterContent?: string;
@@ -24,181 +32,256 @@ export interface OfferLetterPdfData {
 }
 
 const esc = (str: string) =>
-  str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+export function numberToIndianWords(num: number): string {
+  if (!num || isNaN(num)) return '';
+  const a = [
+    '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'
+  ];
+  const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+  const inWords = (n: number): string => {
+    if (n < 20) return a[n];
+    if (n < 100) return b[Math.floor(n / 10)] + (n % 10 ? ' ' + a[n % 10] : '');
+    if (n < 1000) return a[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' ' + inWords(n % 100) : '');
+    if (n < 100000) return inWords(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 ? ' ' + inWords(n % 1000) : '');
+    if (n < 10000000) return inWords(Math.floor(n / 100000)) + ' Lakh' + (n % 100000 ? ' ' + inWords(n % 100000) : '');
+    return inWords(Math.floor(n / 10000000)) + ' Crore' + (n % 10000000 ? ' ' + inWords(n % 10000000) : '');
+  };
+
+  const words = inWords(Math.floor(num));
+  return words ? `${words} Rupees` : '';
+}
 
 const formatLetterContent = (content?: string) => {
   if (!content) return '';
-  return content
-    .split('\n')
-    .map(line => line.trim())
-    .filter(Boolean)
-    .map(line => `<p>${esc(line)}</p>`)
-    .join('');
+  let lines = content.split('\n').map(line => line.trim()).filter(Boolean);
+  if (lines.length > 0 && /^dear\s+/i.test(lines[0])) {
+    lines.shift();
+  }
+  return lines.map(line => `<p class="body-p">${esc(line.replace(/₹+/g, '₹'))}</p>`).join('');
 };
 
 export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
-  const accent = data.brandColor || '#1e40af';
-  const today = data.signatureDate || new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
+  const today = data.signatureDate || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+  const candidateNameVal = data.candidateName && data.candidateName !== 'Employee Name'
+    ? esc(data.candidateName)
+    : '(Employee Name)';
+  const jobTitleVal = data.jobTitle && data.jobTitle !== 'Designation'
+    ? esc(data.jobTitle)
+    : '(Designation)';
+  const locationVal = esc(data.location || 'Pune');
+  const joiningDateVal = data.joiningDate && data.joiningDate !== 'Joining Date'
+    ? esc(data.joiningDate)
+    : '(Joining Date)';
+  const signatoryNameVal = esc(data.signatoryName || 'Rohan Bhosale');
+  const signatoryTitleVal = esc(data.signatoryDesignation || 'Chief Executive Officer');
+  const companyNameVal = esc(data.companyName || 'Cybaem Tech.');
+
+  const numericCtc = data.salaryCTC
+    ? parseFloat(data.salaryCTC.replace(/[^0-9.]/g, ''))
+    : 0;
+  const ctcWords = numericCtc ? numberToIndianWords(numericCtc) : '';
+  const formattedCtcVal = numericCtc
+    ? `₹${numericCtc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${ctcWords})`
+    : '₹0,00,000.00 (_ Lakh _ Thousand _ Hundred and _ Rupees)';
 
   return `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Offer Letter — ${esc(data.candidateName)}</title>
+<title>Offer Letter — ${candidateNameVal}</title>
 <style>
-  @page { size: A4; margin: 0; }
+  @page { size: A4 portrait; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: Arial, Helvetica, sans-serif;
-    margin: 0;
-    padding: 0;
-    color: #333;
-    background: #fff;
+  html, body {
     width: 210mm;
-    min-height: 297mm;
+    height: 297mm;
     margin: 0 auto;
-    position: relative;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    font-family: 'Times New Roman', Times, serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .page-wrap {
-    padding: 40px 48px 80px;
-    min-height: 297mm;
+    width: 210mm;
+    height: 297mm;
+    max-height: 297mm;
+    padding: 42px 55px 45px 55px;
     position: relative;
+    background: #fff;
+    overflow: hidden;
   }
-  .header {
+
+  /* Exact Original Top Right Decorative Accent Graphic */
+  .top-right-accent {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 140px;
+    height: 114px;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Exact Original Center Background Watermark Graphic */
+  .watermark-container {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+    width: 82%;
+    text-align: center;
+  }
+  .watermark-img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* Header */
+  .header-row {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 28px;
+  }
+  .logo-box {
+    display: flex;
+    align-items: center;
+  }
+  .logo-img {
+    height: 52px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* To and Date row */
+  .recipient-date-row {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding-bottom: 16px;
-    border-bottom: 3px solid ${accent};
-    margin-bottom: 0;
+    font-size: 16px;
+    line-height: 1.4;
+    margin-bottom: 2px;
   }
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+  .to-text {
+    font-size: 16px;
   }
-  .logo {
-    max-width: 140px;
-    max-height: 56px;
-    object-fit: contain;
+  .date-text {
+    font-size: 16px;
+    font-weight: bold;
+    color: #000;
   }
-  .company-name-header {
-    font-size: 22px;
-    font-weight: 700;
-    color: ${accent};
-  }
-  .company-details {
-    text-align: right;
-    font-size: 11px;
-    color: #666;
-    line-height: 1.7;
-  }
-  .title-bar {
-    background: ${accent};
-    color: #fff;
-    text-align: center;
-    padding: 12px 48px;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    margin: 0 -48px;
-    width: calc(100% + 96px);
-  }
-  .date-line {
-    text-align: right;
-    margin-top: 20px;
-    font-size: 12px;
-    color: #888;
-  }
-  .content {
-    margin-top: 24px;
-    line-height: 1.7;
-    font-size: 13.5px;
-    color: #374151;
-  }
-  .content p {
-    margin: 8px 0;
-  }
-  .section {
-    margin-top: 18px;
-  }
-  .section strong {
-    color: #1f2937;
-  }
-  .details-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin: 14px 0 6px;
-  }
-  .details-table td {
-    padding: 9px 16px;
-    font-size: 13px;
-    border-bottom: 1px solid #e5e7eb;
-    vertical-align: top;
-  }
-  .details-table td:first-child {
-    width: 180px;
-    font-weight: 600;
-    color: #1f2937;
-    background: #f9fafb;
-  }
-  .terms-list {
-    margin: 6px 0 0 6px;
-    padding: 0;
-    list-style: none;
-  }
-  .terms-list li {
-    padding: 2px 0 2px 16px;
+  .candidate-name-header {
     position: relative;
+    z-index: 2;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 22px;
   }
-  .terms-list li::before {
-    content: '–';
-    position: absolute;
-    left: 0;
-    color: #999;
+
+  .subject-row {
+    position: relative;
+    z-index: 2;
+    font-size: 16px;
+    margin-bottom: 18px;
   }
-  .closing {
-    margin-top: 24px;
-    font-style: italic;
-    color: #555;
+  .salutation-row {
+    position: relative;
+    z-index: 2;
+    font-size: 16px;
+    margin-bottom: 18px;
   }
-  .footer-sig {
-    margin-top: 48px;
+
+  /* Main Body Text */
+  .body-content {
+    position: relative;
+    z-index: 2;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #000;
   }
-  .sig-line {
-    width: 200px;
-    border-top: 1px solid #9ca3af;
+  .body-p {
+    margin-bottom: 14px;
+    text-align: justify;
+  }
+
+  /* Document Checklist */
+  .checklist-container {
+    margin: 14px 0 18px 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+  .checklist-line {
+    margin-bottom: 2px;
+  }
+
+  .closing-p {
+    margin-top: 14px;
+    margin-bottom: 22px;
+    font-size: 15px;
+  }
+
+  /* Signatory Section */
+  .signatory-block {
+    position: relative;
+    z-index: 2;
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .stamp-wrapper {
+    position: relative;
+    width: 110px;
+    height: 90px;
     margin-bottom: 6px;
   }
-  .sig-name {
-    font-weight: 700;
-    font-size: 14px;
+  .stamp-img {
+    width: 110px;
+    height: auto;
+    mix-blend-mode: multiply;
+    object-fit: contain;
   }
-  .sig-role {
-    font-size: 12px;
-    color: #666;
+  .sig-person-name {
+    font-weight: bold;
   }
-  .sig-date {
-    font-size: 11px;
-    color: #999;
-    margin-top: 4px;
+  .sig-person-title {
+    font-weight: bold;
   }
-  .page-footer {
-    position: fixed;
-    bottom: 0;
+  .sig-person-company {
+    font-weight: bold;
+  }
+
+  /* Footer */
+  .page-footer-container {
+    position: absolute;
+    bottom: 22px;
     left: 0;
     right: 0;
-    background: ${accent};
-    color: rgba(255,255,255,0.9);
     text-align: center;
-    padding: 10px 48px;
-    font-size: 10px;
-    letter-spacing: 0.3px;
+    font-size: 12px;
+    color: #222;
+    line-height: 1.45;
+    z-index: 2;
+    width: calc(100% - 110px);
+    margin: 0 auto;
   }
+
   @media print {
     body { width: 100%; margin: 0; }
-    .page-footer { position: fixed; }
+    .page-footer-container { position: absolute; bottom: 22px; }
   }
 </style>
 </head>
@@ -206,77 +289,95 @@ export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
 
 <div class="page-wrap">
 
-  <div class="header">
-    <div class="header-left">
-      ${data.companyLogo ? `<img src="${data.companyLogo}" class="logo" alt="Logo"/>` : ''}
-    </div>
-    <div class="company-details">
-      <strong>${esc(data.companyName)}</strong><br/>
-      ${data.companyAddress ? `${esc(data.companyAddress)}<br/>` : ''}
-      ${[data.companyEmail, data.companyPhone].filter(Boolean).join(' | ')}
-      ${data.companyWebsite ? `<br/>${esc(data.companyWebsite)}` : ''}
+  <!-- Exact Original Top Right Decorative Accent Graphic -->
+  <img src="${OFFER_ACCENT_BASE64}" class="top-right-accent" alt="" />
+
+  <!-- Exact Original Center Background Watermark Graphic -->
+  <div class="watermark-container">
+    <img src="${OFFER_WATERMARK_BASE64}" class="watermark-img" alt="" />
+  </div>
+
+  <!-- Header -->
+  <div class="header-row">
+    <div class="logo-box">
+      <img src="${data.companyLogo || OFFER_LOGO_BASE64}" class="logo-img" alt="CYBAEM TECH" />
     </div>
   </div>
 
-  <div class="title-bar">Offer Letter</div>
+  <!-- To and Date -->
+  <div class="recipient-date-row">
+    <div class="to-text">To,</div>
+    <div class="date-text"><strong>Date: ${today}</strong></div>
+  </div>
+  <div class="candidate-name-header">
+    <strong>${candidateNameVal},</strong>
+  </div>
 
-  <div class="date-line">Date: ${today}</div>
+  <!-- Subject -->
+  <div class="subject-row">
+    Subject: <strong>Offer of Employment.</strong>
+  </div>
 
-  <div class="content">
-    ${data.letterContent ? formatLetterContent(data.letterContent) : `
-    <p>Dear <strong>${esc(data.candidateName)}</strong>,</p>
+  <!-- Salutation -->
+  <div class="salutation-row">
+    Dear <strong>${candidateNameVal}</strong>,
+  </div>
 
-    <p>
-      We are pleased to offer you the position of
-      <strong>${esc(data.jobTitle)}</strong> at <strong>${esc(data.companyName)}</strong>.
+  <!-- Body Content -->
+  <div class="body-content">
+    <p class="body-p">
+      Further to the discussion you had with us, we are pleased to offer you the position of <strong>${jobTitleVal}</strong> at our <strong>${locationVal}</strong> office.
     </p>
 
-    <div class="section">
-      <strong>Job Details:</strong>
-      <table class="details-table">
-        <tr><td>Position</td><td>${esc(data.jobTitle)}</td></tr>
-        ${data.department ? `<tr><td>Department</td><td>${esc(data.department)}</td></tr>` : ''}
-        ${data.reportingManager ? `<tr><td>Reporting Manager</td><td>${esc(data.reportingManager)}</td></tr>` : ''}
-        ${data.location ? `<tr><td>Work Location</td><td>${esc(data.location)}</td></tr>` : ''}
-        ${data.joiningDate ? `<tr><td>Joining Date</td><td>${esc(data.joiningDate)}</td></tr>` : ''}
-      </table>
+    <p class="body-p">
+      Your <strong>Annual Cost to Company (CTC)</strong> will be <strong>${formattedCtcVal} Only per annum</strong>, payable in accordance with the Company's salary structure.
+    </p>
+
+    <p class="body-p">
+      You will be on <strong>probation for a period of six (6) months</strong> from your date of joining. During this period, your performance, conduct, and suitability for the role will be evaluated. Upon successful completion of the probation period, your employment will be confirmed in writing, <strong>subject to satisfactory performance</strong>.<br/>
+      This offer of employment is valid until <strong>${joiningDateVal}</strong>. You are required to join the Company on <strong>${joiningDateVal}</strong> as a <strong>${jobTitleVal}</strong>.
+    </p>
+
+    <p class="body-p">
+      A detailed <strong>Appointment Letter</strong> outlining the terms and conditions of your employment will be issued within <strong>7 working days</strong> from your date of joining.
+    </p>
+
+    <p class="body-p">
+      We are excited to welcome you to <strong>Cybaem Tech</strong> and look forward to your valuable contribution and a long-term professional association with the organization.
+    </p>
+
+    <div class="checklist-container">
+      <div class="checklist-line">1)Aadhar Card.</div>
+      <div class="checklist-line">2)PAN Card.</div>
+      <div class="checklist-line">3)All Educational Certificates.</div>
+      <div class="checklist-line">4)Present residential Address Proof (Light bill for own house and rent agreement for rented house).</div>
+      <div class="checklist-line">5) Appointment Letter of previous organization.</div>
+      <div class="checklist-line">6) Reliving Letter of previous organization.</div>
+      <div class="checklist-line">7) Last 3 salary slips.</div>
+      <div class="checklist-line">8) 2 Passport size photo.</div>
     </div>
 
-    ${data.salaryCTC ? `
-    <div class="section">
-      <strong>Compensation:</strong><br/>
-      Your total CTC will be <strong>${esc(data.salaryCTC)}</strong> per annum, as per company policies.
-    </div>` : ''}
+    <p class="closing-p">
+      We welcome you to Cybaem Tech family and look forward for a long term and mutually beneficial association
+    </p>
+  </div>
 
-    <div class="section">
-      <strong>Terms &amp; Conditions:</strong>
-      <ul class="terms-list">
-        <li>Employment is subject to company policies and guidelines</li>
-        <li>Confidentiality of proprietary information must be maintained</li>
-        <li>Probation period of 3–6 months as applicable</li>
-        <li>This offer is valid for 7 days from the date of issuance</li>
-      </ul>
+  <!-- Signatory Section -->
+  <div class="signatory-block">
+    <div class="stamp-wrapper">
+      <img src="${OFFER_STAMP_BASE64}" class="stamp-img" alt="Official Stamp" />
     </div>
-
-    <p class="closing">
-      We look forward to having you as a valuable member of our team and wish you great success in your career with us.
-    </p>`}
+    <div class="sig-person-name"><strong>${signatoryNameVal},</strong></div>
+    <div class="sig-person-title"><strong>${signatoryTitleVal}</strong></div>
+    <div class="sig-person-company"><strong>${companyNameVal}</strong></div>
   </div>
 
-  <div class="footer-sig">
-    <p style="margin-bottom:4px;font-size:12px;color:#888;">Regards,</p>
-    <div style="height:8px"></div>
-    <div class="sig-line"></div>
-    <div class="sig-name">${esc(data.signatoryName || 'Authorized Signatory')}</div>
-    <div class="sig-role">${esc(data.signatoryDesignation || 'HR Department')}</div>
-    <div class="sig-date">${today}</div>
+  <!-- Footer -->
+  <div class="page-footer-container">
+    Suratwwala Mark Plazzo, Office no.304, 3rd Floor, Hinjewadi Phase 1, Pune<br/>
+    Maharashtra 411057. +91 8530171515 |www.cybaemtech.com
   </div>
 
-</div>
-
-<div class="page-footer">
-  ${esc(data.companyName)}${data.companyWebsite ? ` &nbsp;|&nbsp; ${esc(data.companyWebsite)}` : ''}${data.companyEmail ? ` &nbsp;|&nbsp; ${esc(data.companyEmail)}` : ''}
-  <br/>This is a confidential document intended only for the named recipient.
 </div>
 
 </body>

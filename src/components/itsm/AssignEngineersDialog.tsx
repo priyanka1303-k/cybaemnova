@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useTenant } from '@/contexts/TenantContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -98,6 +98,14 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
       } else if (!primary && currentStatus === 'assigned') {
         update.status = 'open';
       }
+
+      // Execute ticket update on parent table (support_tickets or it_tickets)
+      const { error: updateErr } = await supabase
+        .from(parentTable as any)
+        .update(update)
+        .eq('id', ticketId);
+      if (updateErr) console.error('Failed to update ticket assigned_to:', updateErr);
+
       const { data: tRaw } = await supabase
         .from(parentTable as any)
         .select('subject, ticket_number, tenant_id, raised_by, client_id, contact_person_email')
@@ -107,30 +115,34 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
 
 
       if (t) {
-        notifyByRoles({
-          roles: ['admin', 'super_admin', 'tenant_admin', 'it_manager', 'itsm_team_lead'],
-          additionalUserIds: [...selected, t.raised_by].filter(Boolean),
-          additionalEmails: [t.contact_person_email, 'support@cybaemtech.com'].filter(Boolean),
-          eventType: 'itsm_ticket_assigned',
-          title: `Ticket ${t.ticket_number} Assignees Updated`,
-          message: `${t.subject} assignees have been updated.`,
-          module: 'itsm',
-          entityId: ticketId,
-          entityType: 'support_ticket',
-          tenantId: t.tenant_id,
-        });
-        fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: ticketId, actor_user_id: user?.id });
+        // Fire ITSM notification email and report status cleanly (single email dispatcher)
+        const notifyResult = await fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: ticketId, actor_user_id: user?.id });
+        if (notifyResult.emailSent && notifyResult.toEmails?.length) {
+          toast({
+            title: '✅ Email sent to assignees',
+            description: `From: ${notifyResult.fromEmail} → To: ${notifyResult.toEmails.join(', ')}`,
+          });
+        } else if (notifyResult.error) {
+          toast({
+            title: '⚠️ Email delivery warning',
+            description: (notifyResult.error || '').slice(0, 200),
+            variant: 'destructive',
+          });
+        }
       }
     },
     onSuccess: () => {
       toast({ title: 'Assignees updated' });
-      qc.invalidateQueries({ queryKey: [parentTable === 'it_tickets' ? 'it-tickets' : 'support-tickets'] });
+      qc.invalidateQueries({ queryKey: ['itsm-tickets'] });
+      qc.invalidateQueries({ queryKey: ['itsm-ticket', ticketId] });
       qc.invalidateQueries({ queryKey: ['itsm-ticket'] });
+      qc.invalidateQueries({ queryKey: [parentTable === 'it_tickets' ? 'it-tickets' : 'support-tickets'] });
       qc.invalidateQueries({ queryKey: [table, ticketId] });
+      qc.invalidateQueries({ queryKey: [`${table}-all`, ticketId] });
       qc.invalidateQueries({ queryKey: [`${table}-all`] });
       onOpenChange(false);
     },
-    onError: (e: any) => toast({ title: 'Error', description: e.message, variant: 'destructive' }),
+    onError: (e: any) => toast({ title: 'Error saving assignees', description: e.message, variant: 'destructive' }),
   });
 
   const toggle = (id: string) => {
@@ -139,16 +151,42 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
     setSelected(n);
   };
 
-  const filtered = (engineers || []).filter((e: any) => {
-    const q = search.toLowerCase();
-    return !q || e.full_name?.toLowerCase().includes(q) || e.email?.toLowerCase().includes(q);
-  });
+  const filtered = (engineers || [])
+    .filter((e: any) => {
+      const q = search.toLowerCase();
+      return !q || e.full_name?.toLowerCase().includes(q) || e.email?.toLowerCase().includes(q);
+    })
+    .sort((a: any, b: any) => {
+      if (user?.id) {
+        if (a.id === user.id) return -1;
+        if (b.id === user.id) return 1;
+      }
+      return 0;
+    });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><Users className="w-4 h-4" /> Assign Engineers</DialogTitle>
+          <div className="flex items-center justify-between">
+            <DialogTitle className="flex items-center gap-2"><Users className="w-4 h-4" /> Assign Engineers</DialogTitle>
+            {user?.id && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 text-xs text-primary hover:text-primary/90 font-medium"
+                onClick={() => {
+                  const n = new Set(selected);
+                  n.add(user.id);
+                  setSelected(n);
+                }}
+              >
+                + Assign to self
+              </Button>
+            )}
+          </div>
+          <DialogDescription className="sr-only">Select engineers to assign to this support ticket.</DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
           <Input placeholder="Search engineers..." value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -156,18 +194,23 @@ export const AssignEngineersDialog = ({ ticketId, open, onOpenChange, table = 'i
           <div className="max-h-72 overflow-y-auto border rounded divide-y">
             {filtered.length === 0 ? (
               <div className="p-3 text-xs text-muted-foreground text-center">No engineers found</div>
-            ) : filtered.map((e: any) => (
-              <label key={e.id} className="flex items-center gap-2 p-2 hover:bg-muted/50 cursor-pointer">
-                <Checkbox checked={selected.has(e.id)} onCheckedChange={() => toggle(e.id)} />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm truncate">{e.full_name || 'Unnamed'}</p>
-                  {e.email && !e.email.endsWith('.local') && (
-                    <p className="text-[10px] text-muted-foreground truncate">{e.email}</p>
-                  )}
-                </div>
-                {selected.has(e.id) && <Badge variant="secondary" className="text-[9px]">assigned</Badge>}
-              </label>
-            ))}
+            ) : filtered.map((e: any) => {
+              const isSelf = e.id === user?.id;
+              return (
+                <label key={e.id} className={`flex items-center gap-2 p-2 hover:bg-muted/50 cursor-pointer ${isSelf ? 'bg-primary/5 font-medium' : ''}`}>
+                  <Checkbox checked={selected.has(e.id)} onCheckedChange={() => toggle(e.id)} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm truncate">
+                      {isSelf ? `⚡ ${e.full_name || 'Self'} (Assign to self)` : (e.full_name || 'Unnamed')}
+                    </p>
+                    {e.email && !e.email.endsWith('.local') && (
+                      <p className="text-[10px] text-muted-foreground truncate">{e.email}</p>
+                    )}
+                  </div>
+                  {selected.has(e.id) && <Badge variant="secondary" className="text-[9px]">assigned</Badge>}
+                </label>
+              );
+            })}
           </div>
         </div>
         <DialogFooter>

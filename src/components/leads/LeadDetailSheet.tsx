@@ -107,10 +107,16 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
               Prospect #{lead.lead_number}
             </SheetTitle>
             <div className="flex items-center gap-2">
-              <StatusBadge 
-                status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
-                variant={getCallStatusVariant(lead.call_status)} 
-              />
+              {lead.prospect_id && lead.call_status === 'new' ? (
+                <Badge className="bg-blue-600 hover:bg-blue-700 text-white text-[11px] px-2 py-0.5 font-medium">
+                  Converted to Prospect
+                </Badge>
+              ) : (
+                <StatusBadge 
+                  status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
+                  variant={getCallStatusVariant(lead.call_status)} 
+                />
+              )}
               <LeadAgingBadge
                 lastActivityDate={lead.updated_at}
                 createdAt={lead.created_at}

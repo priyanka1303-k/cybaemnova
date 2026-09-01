@@ -410,24 +410,57 @@ async function resolveSmtpConfig(
 
 
 
-  const { data: smtpSettings } = await supabase
+  // Try environment variables first
+  // @ts-ignore: Deno runtime
+  const envHost = Deno.env.get('SMTP_HOST')?.trim();
+  // @ts-ignore: Deno runtime
+  const envUser = (Deno.env.get('SMTP_USERNAME') || Deno.env.get('SMTP_USER') || Deno.env.get('SMTP_EMAIL'))?.trim();
+  // @ts-ignore: Deno runtime
+  const envPass = (Deno.env.get('SMTP_PASSWORD') || Deno.env.get('SMTP_PASS'))?.trim();
+  // @ts-ignore: Deno runtime
+  const envPort = Number(Deno.env.get('SMTP_PORT')) || 587;
+  // @ts-ignore: Deno runtime
+  const envEnc = Deno.env.get('SMTP_ENCRYPTION') || 'tls';
+  // @ts-ignore: Deno runtime
+  const envFromName = Deno.env.get('SMTP_FROM_NAME') || 'IT Support';
+  // @ts-ignore: Deno runtime
+  const envFromEmail = Deno.env.get('SMTP_FROM_EMAIL') || 'support@cybaemtech.com';
+
+  if (envHost && envUser && envPass) {
+    console.log('Using SMTP configuration from environment variables');
+    return {
+      config: normalizeSmtpConfig({
+        host: envHost,
+        port: envPort,
+        encryption: envEnc,
+        username: envUser,
+        password: envPass,
+        from_name: envFromName,
+        from_email: envFromEmail,
+      }),
+      source: 'request',
+    };
+  }
+
+  const { data: smtpSettingsRows } = await supabase
     .from('integration_settings')
     .select('*')
-    .eq('integration_name', 'smtp')
-    .eq('is_enabled', true)
-    .maybeSingle();
+    .or('integration_name.eq.smtp,integration_name.eq.smtp_itsm,integration_name.ilike.%smtp%')
+    .order('is_enabled', { ascending: false });
 
-  const smtpSettingsRecord = smtpSettings as Record<string, any> | null;
+  const smtpSettingsRecord = (smtpSettingsRows || []).find((r: any) => r.smtp_host || r.smtp_username) as Record<string, any> | undefined;
+
   if (smtpSettingsRecord?.smtp_host) {
+    const password = smtpSettingsRecord.smtp_password_encrypted || envPass || '';
     return {
       config: normalizeSmtpConfig({
         host: smtpSettingsRecord.smtp_host,
         port: smtpSettingsRecord.smtp_port || 587,
         encryption: smtpSettingsRecord.smtp_encryption || 'tls',
-        username: smtpSettingsRecord.smtp_username || '',
-        password: smtpSettingsRecord.smtp_password_encrypted || '',
-        from_name: smtpSettingsRecord.smtp_from_name || 'CRM System',
-        from_email: smtpSettingsRecord.from_email || 'noreply@crm.com',
+        username: smtpSettingsRecord.smtp_username || envUser || '',
+        password,
+        from_name: smtpSettingsRecord.smtp_from_name || envFromName || 'IT Support',
+        from_email: smtpSettingsRecord.from_email || envFromEmail || 'support@cybaemtech.com',
       }),
       source: 'integration_settings',
     };
@@ -452,10 +485,10 @@ async function resolveSmtpConfig(
         host: credentials.smtp_host || credentials.host,
         port: Number(credentials.smtp_port || credentials.port) || 587,
         encryption: credentials.smtp_encryption || credentials.encryption || 'tls',
-        username: credentials.smtp_username || credentials.username || '',
-        password: credentials.smtp_password || credentials.smtp_password_encrypted || credentials.password || '',
-        from_name: credentials.smtp_from_name || credentials.from_name || 'CRM System',
-        from_email: credentials.from_email || 'noreply@crm.com',
+        username: credentials.smtp_username || credentials.username || envUser || '',
+        password: credentials.smtp_password || credentials.smtp_password_encrypted || credentials.password || envPass || '',
+        from_name: credentials.smtp_from_name || credentials.from_name || envFromName || 'IT Support',
+        from_email: credentials.from_email || envFromEmail || 'support@cybaemtech.com',
       }),
       source: 'tenant_integrations',
     };
@@ -463,13 +496,13 @@ async function resolveSmtpConfig(
 
   return {
     config: normalizeSmtpConfig({
-      host: 'smtp.office365.com',
-      port: 587,
-      encryption: 'tls',
-      username: 'support@cybaemtech.com',
-      password: '',
-      from_name: 'IT Support',
-      from_email: 'support@cybaemtech.com',
+      host: envHost || 'smtp.office365.com',
+      port: envPort || 587,
+      encryption: envEnc || 'tls',
+      username: envUser || 'support@cybaemtech.com',
+      password: envPass || '',
+      from_name: envFromName || 'IT Support',
+      from_email: envFromEmail || 'support@cybaemtech.com',
     }),
     source: 'master_fallback',
   };
@@ -498,6 +531,16 @@ async function sendSmtpEmail(
     to,
     subject,
   });
+
+  if (config.username && !config.password) {
+    const errorMsg = `SMTP authentication failed: Password for ${config.username} is missing. Please configure the SMTP password in Integration Settings or set the SMTP_PASSWORD environment variable.`;
+    console.error(errorMsg);
+    return {
+      success: false,
+      message: errorMsg,
+      email_id: null,
+    };
+  }
 
   let socket: SmtpSocket | null = null;
 
@@ -607,7 +650,7 @@ async function sendSmtpEmail(
 
     const filteredCcRecipients = (ccRecipients || [])
       .map(addr => extractEmail(addr))
-      .filter(addr => addr.includes('@') && !isInvalidOrDummyEmail(addr));
+      .filter(addr => addr.includes('@') && !isInvalidOrDummyEmail(addr) && !toRecipients.some(t => t.toLowerCase() === addr.toLowerCase()));
 
     if (filteredCcRecipients.length > 0) {
       for (const ccAddr of filteredCcRecipients) {
@@ -690,6 +733,45 @@ async function sendSmtpEmail(
   } finally {
     try { socket?.conn.close(); } catch { /* ignore */ }
   }
+}
+
+async function sendDirectMxFallback(
+  to: string,
+  subject: string,
+  html: string,
+  fromEmail: string,
+  fromName?: string,
+  cc?: string[],
+  replyTo?: string,
+): Promise<{ success: boolean; message: string; email_id?: string | null }> {
+  const recipientAddr = to.split(/[,;]/)[0]?.trim() || '';
+  const domainPart = recipientAddr.split('@')[1]?.trim() || fromEmail.split('@')[1]?.trim() || 'cybaemtech.com';
+  const mxHost = `${domainPart.replace(/\./g, '-')}.mail.protection.outlook.com`;
+
+  console.log(`[sendDirectMxFallback] Direct unauthenticated M365 MX send to ${mxHost}:25 for ${to}`);
+
+  const mxConfig: NormalizedSmtpConfig = {
+    host: mxHost,
+    port: 25,
+    encryption: 'none',
+    username: '',
+    password: '',
+    from_name: fromName || 'IT Support',
+    from_email: fromEmail,
+  };
+
+  return await sendSmtpEmail(
+    mxConfig,
+    to,
+    subject,
+    html,
+    undefined,
+    cc,
+    fromEmail,
+    fromName,
+    replyTo,
+    true,
+  );
 }
 
 Deno.serve(async (req) => {
@@ -833,34 +915,28 @@ Deno.serve(async (req) => {
         );
       } catch (smtpError) {
         const errorMsg = smtpError instanceof Error ? smtpError.message : 'Unknown error';
-        console.warn(`Primary SMTP send failed: ${errorMsg}. Retrying using authenticated user email as sender...`);
+        console.warn(`Primary SMTP send failed: ${errorMsg}. Attempting direct unauthenticated M365 MX delivery...`);
         try {
-          emailResult = await sendSmtpEmail(
-            smtpResolution.config,
-            to,
-            subject,
-            html,
-            attachments,
-            cc,
-            smtpResolution.config.username,
-            requestedFromName,
-            reply_to,
-            false,
-          );
-        } catch (retryError) {
+          emailResult = await sendDirectMxFallback(to, subject, html, requestedFrom || 'noreply@cybaemtech.com', requestedFromName, cc, reply_to);
+        } catch (mxError) {
           emailResult = {
             success: false,
-            message: `SMTP retry error: ${retryError instanceof Error ? retryError.message : 'Unknown error'} (Original error: ${errorMsg})`,
+            message: `SMTP error: ${errorMsg}`,
             email_id: null,
           };
         }
       }
     } else {
-      emailResult = {
-        success: false,
-        message: 'No SMTP configuration found. Configure SMTP in Settings → Integrations → Email.',
-        email_id: null,
-      };
+      console.log('[send-email] No SMTP config configured. Attempting direct unauthenticated MX delivery...');
+      try {
+        emailResult = await sendDirectMxFallback(to, subject, html, requestedFrom || 'noreply@cybaemtech.com', requestedFromName, cc, reply_to);
+      } catch (mxError) {
+        emailResult = {
+          success: false,
+          message: `Direct MX delivery error: ${mxError instanceof Error ? mxError.message : 'Unknown error'}`,
+          email_id: null,
+        };
+      }
     }
 
     const { error: logError } = await supabase

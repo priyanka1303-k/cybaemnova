@@ -11,8 +11,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTicketCategories } from '@/hooks/useTicketCategories';
 import { useTenant } from '@/contexts/TenantContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 
 interface Props { open: boolean; onOpenChange: (v: boolean) => void; }
 
@@ -22,7 +23,35 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
   const create = useCreateTicket();
   const queryClient = useQueryClient();
   const { tenant } = useTenant();
+  const { user } = useAuth();
   const { parents, childrenOf } = useTicketCategories();
+
+  const handleDeleteCategory = async (id: string, name: string, isSub: boolean = false) => {
+    if (!confirm(`Are you sure you want to delete the ${isSub ? 'subcategory' : 'category'} "${name}"?`)) {
+      return;
+    }
+    try {
+      if (!isSub) {
+        await supabase.from('ticket_categories').delete().eq('parent_id', id);
+      }
+      const { error } = await supabase.from('ticket_categories').delete().eq('id', id);
+      if (error) throw error;
+
+      queryClient.invalidateQueries({ queryKey: ['ticket-categories'] });
+      toast.success(`${isSub ? 'Subcategory' : 'Category'} "${name}" deleted`);
+
+      if (isSub) {
+        if (subcategoryId === id) setSubcategoryId('');
+      } else {
+        if (categoryId === id) {
+          setCategoryId('');
+          setSubcategoryId('');
+        }
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete category');
+    }
+  };
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<TicketPriority>('medium');
@@ -132,6 +161,30 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
     },
     enabled: open,
   });
+
+  const engineerOptions = useMemo(() => {
+    const rawUsers = users as any[];
+    if (user?.id) {
+      const selfUser = rawUsers.find((u) => u.id === user.id);
+      const selfName = selfUser?.full_name || selfUser?.email || 'Self';
+      const selfOption = {
+        value: user.id,
+        label: `⚡ Assign to self (${selfName})`,
+      };
+      const otherOptions = rawUsers
+        .filter((u) => u.id !== user.id)
+        .map((u) => ({
+          value: u.id,
+          label: u.full_name || u.email || 'Unnamed Engineer',
+        }));
+      return [selfOption, ...otherOptions];
+    }
+
+    return rawUsers.map((u) => ({
+      value: u.id,
+      label: u.full_name || u.email || 'Unnamed Engineer',
+    }));
+  }, [users, user?.id]);
 
   const handleSaveNewEntity = async () => {
     if (!newName.trim()) return;
@@ -315,7 +368,21 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
 
             {/* 1. Category */}
             <div className="space-y-1.5">
-              <Label>Category</Label>
+              <div className="flex items-center justify-between">
+                <Label>Category</Label>
+                {categoryId && (
+                  <button
+                    type="button"
+                    className="text-xs text-destructive hover:underline font-medium flex items-center gap-1"
+                    onClick={() => {
+                      const cat = parents.find((p) => p.id === categoryId);
+                      if (cat) handleDeleteCategory(cat.id, cat.name, false);
+                    }}
+                  >
+                    <Trash2 className="h-3 w-3" /> Delete category
+                  </button>
+                )}
+              </div>
               <Select
                 value={categoryId}
                 onValueChange={(v) => {
@@ -334,7 +401,23 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
                     + Add New Category
                   </SelectItem>
                   {parents.filter((p) => p.is_active).map((p) => (
-                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                    <SelectItem key={p.id} value={p.id} className="group cursor-pointer">
+                      <div className="flex items-center justify-between w-full gap-2 pr-1">
+                        <span>{p.name}</span>
+                        <span
+                          role="button"
+                          className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive rounded transition-opacity"
+                          title={`Delete category "${p.name}"`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            handleDeleteCategory(p.id, p.name, false);
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -342,7 +425,21 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
 
             {/* 2. Subcategory */}
             <div className="space-y-1.5">
-              <Label>Subcategory</Label>
+              <div className="flex items-center justify-between">
+                <Label>Subcategory</Label>
+                {subcategoryId && (
+                  <button
+                    type="button"
+                    className="text-xs text-destructive hover:underline font-medium flex items-center gap-1"
+                    onClick={() => {
+                      const sub = subs.find((s) => s.id === subcategoryId);
+                      if (sub) handleDeleteCategory(sub.id, sub.name, true);
+                    }}
+                  >
+                    <Trash2 className="h-3 w-3" /> Delete subcategory
+                  </button>
+                )}
+              </div>
               <Select
                 value={subcategoryId}
                 onValueChange={(v) => {
@@ -363,7 +460,23 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
                     </SelectItem>
                   )}
                   {subs.filter((s) => s.is_active).map((s) => (
-                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                    <SelectItem key={s.id} value={s.id} className="group cursor-pointer">
+                      <div className="flex items-center justify-between w-full gap-2 pr-1">
+                        <span>{s.name}</span>
+                        <span
+                          role="button"
+                          className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive rounded transition-opacity"
+                          title={`Delete subcategory "${s.name}"`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            handleDeleteCategory(s.id, s.name, true);
+                          }}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </span>
+                      </div>
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -461,12 +574,24 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
 
             {/* 5. Assign Engineer */}
             <div className="space-y-1.5">
-              <Label>Assign Engineer</Label>
+              <div className="flex items-center justify-between">
+                <Label>Assign Engineer</Label>
+                {user?.id && (
+                  <button
+                    type="button"
+                    className="text-xs text-primary hover:underline font-medium flex items-center gap-1"
+                    onClick={() => {
+                      if (!assignedTo.includes(user.id)) {
+                        setAssignedTo((prev) => [...prev, user.id]);
+                      }
+                    }}
+                  >
+                    + Assign to self
+                  </button>
+                )}
+              </div>
               <MultiSelect
-                options={(users as any[]).map((u) => ({
-                  value: u.id,
-                  label: u.full_name || u.email || 'Unnamed Engineer',
-                }))}
+                options={engineerOptions}
                 selected={assignedTo}
                 onChange={setAssignedTo}
                 placeholder="Assign engineer(s)..."

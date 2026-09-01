@@ -286,8 +286,15 @@ const Leads: React.FC = () => {
     },
   ], [profiles]);
 
-  // Helper: check if lead is unassigned (no entries in lead_assignments)
-  const isUnassigned = (leadId: string) => !assigneeMap[leadId] || assigneeMap[leadId].length === 0;
+  // Helper: check if lead is unassigned (neither junction assignment nor direct assigned_to)
+  const isUnassigned = (lead: any) => {
+    if (!lead) return true;
+    const leadId = typeof lead === 'string' ? lead : lead.id;
+    const leadObj = typeof lead === 'object' ? lead : leads?.find((l: any) => l.id === leadId);
+    const hasJunction = assigneeMap[leadId] && assigneeMap[leadId].length > 0;
+    const hasDirect = Boolean(leadObj?.assigned_to);
+    return !hasJunction && !hasDirect;
+  };
 
   // Smart filter counts
   const smartCounts = useMemo(() => {
@@ -298,7 +305,7 @@ const Leads: React.FC = () => {
       hot: leads.filter((l: any) => l.call_status === 'interested' || l.call_status === 'follow_up').length,
       overdue: leads.filter((l: any) => l.next_follow_up_date && new Date(l.next_follow_up_date) < now).length,
       today: leads.filter((l: any) => l.next_follow_up_date?.startsWith(today)).length,
-      unassigned: leads.filter((l: any) => isUnassigned(l.id)).length,
+      unassigned: leads.filter((l: any) => isUnassigned(l)).length,
       non_relevant: leads.filter((l: any) => l.call_status === 'customer_not_responding').length,
       duplicates: leads.filter((l: any) => l.is_duplicate).length,
     };
@@ -336,8 +343,8 @@ const Leads: React.FC = () => {
       );
       
       data = data.filter((l: any) => {
-        if (wantsUnassigned && isUnassigned(l.id)) return true;
-        if (userIds.length > 0 && leadsForUsers.has(l.id)) return true;
+        if (wantsUnassigned && isUnassigned(l)) return true;
+        if (userIds.length > 0 && (leadsForUsers.has(l.id) || (l.assigned_to && userIds.includes(l.assigned_to)))) return true;
         return false;
       });
     }
@@ -361,7 +368,7 @@ const Leads: React.FC = () => {
     if (smartFilterType === 'hot') {
       data = data.filter((l: any) => l.call_status === 'interested' || l.call_status === 'follow_up');
     } else if (smartFilterType === 'unassigned') {
-      data = data.filter((l: any) => isUnassigned(l.id));
+      data = data.filter((l: any) => isUnassigned(l));
     } else if (smartFilterType === 'overdue') {
       data = data.filter((l: any) => l.next_follow_up_date && new Date(l.next_follow_up_date) < new Date());
     } else if (smartFilterType === 'today') {
@@ -444,10 +451,11 @@ const Leads: React.FC = () => {
         description: movingToProspect.remarks || null,
         source: 'manual' as const,
         status: 'not_called' as const,
+        assigned_to: movingToProspect.assigned_to || null,
         tenant_id: movingToProspect.tenant_id,
       });
       if (error) throw error;
-      toast({ title: 'Moved to Prospect List', description: `${movingToProspect.business_name} has been added to the Prospects list.` });
+      toast({ title: 'Prospect moved to Lead', description: `${movingToProspect.business_name} has been added to the Leads list.` });
       setMovingToProspect(null);
     } catch (e: any) {
       toast({ title: 'Move failed', description: e.message, variant: 'destructive' });
@@ -488,11 +496,11 @@ const Leads: React.FC = () => {
       <div className="flex justify-between items-end gap-4 pb-4 mb-4 border-b border-border">
         <div className="space-y-0.5">
           <h1 className="text-[22px] font-semibold text-foreground tracking-tight flex items-center gap-2">
-            {getLeadsPageTitle()}
+            {canViewAllData ? 'All Prospects' : 'My Prospects'}
             {!canViewAllData && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
           </h1>
           <p className="text-[13px] text-muted-foreground">
-            {canViewAllData ? 'Manage all sales leads' : 'Leads assigned to you'}
+            {canViewAllData ? 'Manage all prospects' : 'Prospects assigned to you'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -533,7 +541,7 @@ const Leads: React.FC = () => {
         <StatusFilterBar
           options={[
             { value: 'all', label: 'Active', count: leads?.filter((l: any) => !['won', 'lost', 'not_interested'].includes(l.call_status)).length || 0 },
-            { value: 'new_not_contacted', label: 'New Lead', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
+            { value: 'new_not_contacted', label: 'New Prospect', count: leads?.filter((l: any) => l.call_status === 'new' || l.call_status === 'not_connected').length || 0 },
             { value: 'connected_followup', label: 'Contacted - Follow-up', count: leads?.filter((l: any) => l.call_status === 'contacted' || l.call_status === 'follow_up').length || 0 },
             { value: 'requirement_discussion', label: 'Requirement Discussion', count: leads?.filter((l: any) => l.call_status === 'requirement_discussion' || l.call_status === 'interested').length || 0 },
             { value: 'meeting_scheduled', label: 'Meeting Scheduled', count: leads?.filter((l: any) => l.call_status === 'meeting_scheduled' || l.call_status === 'qualified').length || 0 },
@@ -563,7 +571,7 @@ const Leads: React.FC = () => {
           showSavedViews
           actions={
             <DataImportExportMenu
-              entityName="Leads"
+              entityName="Prospects"
               data={leads || []}
               columns={leadExportColumns}
               onImport={handleLeadImport}
@@ -625,7 +633,7 @@ const Leads: React.FC = () => {
                   <TableCell>
                     <div className="flex items-center gap-1.5">
                       <span className="truncate max-w-[180px]">{lead.business_name}</span>
-                      {isUnassigned(lead.id) && (
+                      {isUnassigned(lead) && (
                         <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-primary/40 text-primary bg-primary/10 shrink-0">
                           New Prospect
                         </Badge>
@@ -653,10 +661,16 @@ const Leads: React.FC = () => {
                   </TableCell>
                   <TableCell>{LEAD_SOURCE_LABELS[lead.lead_source as keyof typeof LEAD_SOURCE_LABELS]}</TableCell>
                   <TableCell>
-                    <StatusBadge 
-                      status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
-                      variant={getStatusVariant(lead.call_status)} 
-                    />
+                    {lead.prospect_id && lead.call_status === 'new' ? (
+                      <Badge className="bg-blue-600 hover:bg-blue-700 text-white text-[11px] px-2 py-0.5 font-medium whitespace-nowrap">
+                        Converted to Prospect
+                      </Badge>
+                    ) : (
+                      <StatusBadge 
+                        status={CALL_STATUS_LABELS[lead.call_status as keyof typeof CALL_STATUS_LABELS]} 
+                        variant={getStatusVariant(lead.call_status)} 
+                      />
+                    )}
                   </TableCell>
                   <TableCell>
                     <Badge variant={
@@ -667,7 +681,7 @@ const Leads: React.FC = () => {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    {isUnassigned(lead.id) ? (
+                    {isUnassigned(lead) ? (
                       <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-destructive/30 text-destructive bg-destructive/5">
                         Unassigned
                       </Badge>

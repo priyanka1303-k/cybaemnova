@@ -360,6 +360,7 @@ Deno.serve(async (req: Request) => {
     // Look up a verified custom domain for this tenant (preferred over preview URLs)
     let tenantDomain = "";
     let tenantSlug = "default";
+    let tenantCompanyDomain = "";
     if (tenantId) {
       const { data: dom } = await supabase
         .from("client_brand_domains")
@@ -373,11 +374,18 @@ Deno.serve(async (req: Request) => {
 
       const { data: t } = await supabase
         .from("tenants")
-        .select("slug, company_domain, subdomain")
+        .select("slug, company_domain, subdomain, name")
         .eq("id", tenantId)
         .maybeSingle();
       if (t?.slug) tenantSlug = t.slug;
       tenantDomain = tenantDomain || usableNonPreview(t?.company_domain) || usableNonPreview(t?.subdomain);
+      // Extract pure domain name for noreply@domain construction
+      if (t?.company_domain) {
+        try {
+          const raw = t.company_domain.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0].trim();
+          if (raw && raw.includes(".") && !raw.endsWith(".local")) tenantCompanyDomain = raw;
+        } catch {}
+      }
     }
     // @ts-ignore: Deno runtime
     const envBaseUrl = normalizeUrl(Deno.env.get("APP_BASE_URL"));
@@ -651,54 +659,161 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Send single combined email (Format 1 purple header template)
-    // Multi-recipient To header lists all assignees together, Cc contains support@cybaemtech.com,
-    // and From header presents the logged-in assigner's clean name (e.g. "Priyanka K").
-    // SMTP authentication (master mailbox) is separate from the visible From address.
-    // The From header shows the acting user's own mailbox; support@ stays in Cc.
+    // Ensure ALL assigned engineers are explicitly included in email recipients
+    if (assigneeIds.length > 0) {
+      const assignProfs = await fetchProfiles(assigneeIds);
+      for (const p of assignProfs) {
+        addEmail(p.email, "assigned_engineer", p.id);
+      }
+    }
+
+    // Send single combined email
+    // From header = noreply@<tenantDomain> (e.g. noreply@cybaemtech.com)
+    // To = ALL assigned engineers + requester + other recipients
+    // Cc = support@cybaemtech.com (unless already in To)
     const cleanActorName = vars.ActorName ? vars.ActorName.replace(/\s*\([^)]*@.*\)/g, "").trim() : "";
     const senderName = cleanActorName || "IT Support";
     const actorEmail = (vars.ActorEmail || "").trim();
-    const fromEmail = actorEmail.includes("@") ? actorEmail : "support@cybaemtech.com";
-    const replyToFrom = actorEmail.includes("@") ? actorEmail : "support@cybaemtech.com";
+
+    // Resolve domain-wise sender email: prefer tenant company_domain > verified brand domain > actor email domain
+    let domainName = "cybaemtech.com";
+    if (tenantCompanyDomain) {
+      domainName = tenantCompanyDomain;
+    } else if (tenantDomain) {
+      try {
+        const parsed = tenantDomain.replace(/^https?:\/\//i, "").split("/")[0].split(":")[0];
+        if (parsed && parsed.includes(".") && !parsed.endsWith(".local")) domainName = parsed;
+      } catch {}
+    } else if (actorEmail && actorEmail.includes("@")) {
+      const domainPart = actorEmail.split("@")[1];
+      if (domainPart && domainPart.includes(".") && !domainPart.endsWith(".local")) domainName = domainPart;
+    }
+
+    const fromEmail = `noreply@${domainName}`;
+    const replyToFrom = actorEmail.includes("@") ? actorEmail : `support@${domainName}`;
+
+    // Resolve SMTP credentials for this send (env vars first, then integration_settings)
+    // @ts-ignore: Deno runtime
+    const envSmtpHost = Deno.env.get("SMTP_HOST")?.trim();
+    // @ts-ignore: Deno runtime
+    const envSmtpUser = (Deno.env.get("SMTP_USERNAME") || Deno.env.get("SMTP_USER") || Deno.env.get("SMTP_EMAIL"))?.trim();
+    // @ts-ignore: Deno runtime
+    const envSmtpPass = (Deno.env.get("SMTP_PASSWORD") || Deno.env.get("SMTP_PASS"))?.trim();
+    // @ts-ignore: Deno runtime
+    const envSmtpPort = Number(Deno.env.get("SMTP_PORT")) || 587;
+    // @ts-ignore: Deno runtime
+    const envSmtpEnc = Deno.env.get("SMTP_ENCRYPTION") || "tls";
+
+    let resolvedSmtpConfig: Record<string, any> | null = null;
+    if (envSmtpHost && envSmtpUser && envSmtpPass) {
+      resolvedSmtpConfig = {
+        host: envSmtpHost, port: envSmtpPort, encryption: envSmtpEnc,
+        username: envSmtpUser, password: envSmtpPass,
+        from_name: senderName, from_email: fromEmail,
+      };
+    } else {
+      // Try integration_settings (service_role so RLS won't block)
+      const { data: smtpRows } = await supabase
+        .from("integration_settings")
+        .select("smtp_host,smtp_port,smtp_encryption,smtp_username,smtp_password_encrypted,from_email")
+        .or("integration_name.eq.smtp_itsm,integration_name.eq.smtp")
+        .order("is_enabled", { ascending: false })
+        .order("updated_at", { ascending: false });
+      const smtpRow = (smtpRows || []).find((r: any) => r.smtp_host && r.smtp_username && r.smtp_password_encrypted);
+      if (smtpRow) {
+        resolvedSmtpConfig = {
+          host: smtpRow.smtp_host,
+          port: smtpRow.smtp_port || 587,
+          encryption: smtpRow.smtp_encryption || "tls",
+          username: smtpRow.smtp_username,
+          password: smtpRow.smtp_password_encrypted,
+          from_name: senderName,
+          from_email: fromEmail,
+        };
+      }
+    }
+
+    if (!resolvedSmtpConfig) {
+      console.warn("[itsm-notify] No SMTP credentials found in environment or integration_settings. Email will be skipped. Configure SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD as Supabase secrets, or save credentials in Integration Settings → ITSM Support Sender.");
+    }
 
     const toEmails: string[] = [];
-    const ccEmails: string[] = ["support@cybaemtech.com"];
+    const ccEmails: string[] = [];
 
     for (const [email] of emailRecipients) {
       if (!email || !email.includes("@")) continue;
       const lower = email.toLowerCase();
-      if (lower === "support@cybaemtech.com") {
-        if (!ccEmails.some(c => c.toLowerCase() === lower)) ccEmails.push(email);
-      } else {
-        if (!toEmails.some(e => e.toLowerCase() === lower)) toEmails.push(email);
+      if (!toEmails.some(e => e.toLowerCase() === lower)) {
+        toEmails.push(email);
       }
+    }
+
+    // Cc = support@cybaemtech.com unless already in To
+    const staticCc = `support@${domainName}`;
+    if (!toEmails.some(e => e.toLowerCase() === staticCc.toLowerCase())) {
+      ccEmails.push(staticCc);
+    }
+
+    // Safeguard: if To is still empty, fall back to Cc promotion
+    if (toEmails.length === 0 && ccEmails.length > 0) {
+      toEmails.push(...ccEmails.splice(0));
     }
 
     const sendPromises: Promise<any>[] = [];
     const logRows: any[] = [];
 
-    if (toEmails.length > 0) {
-      sendPromises.push(
-        supabase.functions
-          .invoke("send-email", {
-            body: {
-              to: toEmails.join(", "),
-              cc: ccEmails,
-              subject,
-              html,
-              email_type: "itsm_notification",
-              notification_type: body.event_key,
-              module_source: "itsm",
-              sender_name: senderName,
-              from: fromEmail,
-              reply_to: replyToFrom,
-              allow_alias_from: true,
-              system_email: true,
-            },
-          })
-          .catch((e: any) => ({ error: e?.message })),
-      );
+    let emailSendResult: any = null;
+    let emailSendError: string | null = null;
+
+    if (toEmails.length > 0 && resolvedSmtpConfig) {
+      const emailPayload: Record<string, any> = {
+        to: toEmails.join(", "),
+        cc: ccEmails,
+        subject,
+        html,
+        email_type: "itsm_notification",
+        notification_type: body.event_key,
+        module_source: "itsm",
+        sender_name: senderName,
+        from: fromEmail,
+        reply_to: replyToFrom,
+        allow_alias_from: true,
+        system_email: true,
+        smtp_config: resolvedSmtpConfig,
+      };
+      try {
+        const { data: sendData, error: sendErr } = await supabase.functions.invoke("send-email", { body: emailPayload });
+        emailSendResult = sendData;
+        if (sendErr) emailSendError = sendErr.message || String(sendErr);
+        else if (sendData?.success === false) emailSendError = sendData?.message || sendData?.error || 'Email delivery failed';
+      } catch (e: any) {
+        emailSendError = e?.message || String(e);
+      }
+    } else if (toEmails.length > 0) {
+      // No SMTP config — still try without passing smtp_config so send-email can use its own resolution
+      try {
+        const { data: sendData, error: sendErr } = await supabase.functions.invoke("send-email", {
+          body: {
+            to: toEmails.join(", "),
+            cc: ccEmails,
+            subject,
+            html,
+            email_type: "itsm_notification",
+            notification_type: body.event_key,
+            module_source: "itsm",
+            sender_name: senderName,
+            from: fromEmail,
+            reply_to: replyToFrom,
+            allow_alias_from: true,
+            system_email: true,
+          },
+        });
+        emailSendResult = sendData;
+        if (sendErr) emailSendError = sendErr.message || String(sendErr);
+        else if (sendData?.success === false) emailSendError = sendData?.message || sendData?.error || 'Email delivery failed';
+      } catch (e: any) {
+        emailSendError = e?.message || String(e);
+      }
     }
 
 
@@ -739,12 +854,21 @@ Deno.serve(async (req: Request) => {
     await Promise.all(sendPromises);
     if (logRows.length) await supabase.from("itsm_notification_log").insert(logRows);
 
+    const emailSent = !emailSendError && toEmails.length > 0;
     return new Response(
       JSON.stringify({
         ok: true,
         event: body.event_key,
+        email_sent: emailSent,
+        emails_sent: emailSent ? toEmails.length : 0,
         email_count: emailRecipients.size,
         inapp_count: inappRecipients.size,
+        to_emails: toEmails,
+        from_email: fromEmail,
+        smtp_missing: !resolvedSmtpConfig,
+        no_smtp: !resolvedSmtpConfig,
+        message_error: emailSendError || undefined,
+        send_result: emailSendResult,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );

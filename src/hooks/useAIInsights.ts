@@ -43,9 +43,9 @@ export const useAIInsights = (userId?: string) => {
         .select('*')
         .eq('user_id', userId)
         .eq('prediction_type', 'sales')
-        .single();
+        .maybeSingle();
       
-      if (error && error.code !== 'PGRST116') throw error;
+      if (error) throw error;
       
       // Check if expired
       if (data && new Date(data.expires_at) < new Date()) {
@@ -65,9 +65,9 @@ export const useAIInsights = (userId?: string) => {
         .from('ai_coaching_suggestions')
         .select('*')
         .eq('user_id', userId)
-        .single();
+        .maybeSingle();
       
-      if (error && error.code !== 'PGRST116') throw error;
+      if (error) throw error;
       
       // Check if expired
       if (data && new Date(data.expires_at) < new Date()) {

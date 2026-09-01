@@ -29,21 +29,17 @@ function isInvalidOrDummyEmail(email: string): boolean {
 export async function sendModuleNotificationEmail(payload: ModuleNotificationEmail) {
   try {
     const { data: { user } } = await supabase.auth.getUser();
-    let senderName = 'System';
-    let senderEmail = 'support@cybaemtech.com';
+    let senderName = 'IT Support';
+    let domainName = 'cybaemtech.com';
     if (user) {
       const { data: prof } = await supabase
         .from('profiles')
         .select('full_name, email')
         .eq('id', user.id)
         .maybeSingle();
-      senderName = prof?.full_name || user.email || 'System';
-      if (prof?.email) {
-        senderEmail = prof.email;
-      } else if (user.email) {
-        senderEmail = user.email;
-      }
+      senderName = prof?.full_name || user.email || 'IT Support';
     }
+    const senderEmail = `noreply@${domainName}`;
 
     const ccList = ['support@cybaemtech.com'];
     const toEmail = payload.user_email;

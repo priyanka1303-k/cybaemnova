@@ -234,8 +234,34 @@ const AssigneesCard: React.FC<{ ticketId: string }> = ({ ticketId }) => {
     mutationFn: async (id: string) => {
       const { error } = await supabase.from('support_ticket_assignees').delete().eq('id', id);
       if (error) throw error;
+
+      // Check remaining assignees for this ticket and update support_tickets mirror
+      const { data: remaining } = await supabase
+        .from('support_ticket_assignees')
+        .select('user_id')
+        .eq('ticket_id', ticketId);
+
+      const nextAssignedTo = remaining && remaining.length > 0 ? (remaining[0] as any).user_id : null;
+      
+      const updateData: any = {
+        assigned_to: nextAssignedTo,
+        updated_at: new Date().toISOString(),
+      };
+      if (!nextAssignedTo) {
+        updateData.status = 'open';
+      }
+
+      await supabase
+        .from('support_tickets')
+        .update(updateData)
+        .eq('id', ticketId);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['support_ticket_assignees-all', ticketId] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['support_ticket_assignees-all', ticketId] });
+      qc.invalidateQueries({ queryKey: ['itsm-ticket', ticketId] });
+      qc.invalidateQueries({ queryKey: ['itsm-tickets'] });
+      qc.invalidateQueries({ queryKey: ['support_tickets'] });
+    },
   });
 
   return (

@@ -105,14 +105,19 @@ const ProspectIntelligence: React.FC = () => {
   const { prospects: classicProspects, isLoading: prospectsLoading } = useProspects(undefined, dataScope);
 
   const classicStats = {
-    totalProspects: classicProspects.length,
-    totalConverted: classicProspects.filter(p => p.status === 'converted_to_lead').length,
+    totalProspects: classicProspects.filter(p => p.status !== 'converted_to_lead' && p.status !== 'not_interested' && p.status !== 'do_not_call' && !p.is_converted && !p.converted_lead_id).length,
+    activeProspects: classicProspects.filter(p => p.status !== 'converted_to_lead' && p.status !== 'not_interested' && p.status !== 'do_not_call' && !p.is_converted && !p.converted_lead_id).length,
+    totalConverted: classicProspects.filter(p => p.status === 'converted_to_lead' || p.is_converted || !!p.converted_lead_id).length,
   };
 
   const filteredProspects = useMemo(() => 
     applyProspectFilters(classicProspects, prospectFilters, user?.id),
     [classicProspects, prospectFilters, user?.id]
   );
+
+  const leadListBadgeCount = useMemo(() => {
+    return filteredProspects.length;
+  }, [filteredProspects]);
 
   return (
     <MainLayout>
@@ -122,7 +127,7 @@ const ProspectIntelligence: React.FC = () => {
           <div>
             <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
               <Brain className="w-6 h-6 text-primary" />
-              Prospects Hub
+              Lead Hub
             </h1>
             <p className="text-muted-foreground text-sm mt-0.5">
               Lead List · Intelligence Engine · AI Auto Discovery
@@ -167,7 +172,7 @@ const ProspectIntelligence: React.FC = () => {
             {activeTab === 'calling' && (
               <>
                 <DataImportExportMenu
-                  entityName="Prospects"
+                  entityName="Leads"
                   data={classicProspects || []}
                   columns={prospectExportColumns}
                   onImport={handleProspectImport}
@@ -184,7 +189,7 @@ const ProspectIntelligence: React.FC = () => {
                 {(isAdmin || isManager || isLeadGenerator || role === 'sales_executive' || role === 'digital_marketing') && (
                   <Button size="sm" onClick={() => setShowAddProspect(true)}>
                     <Plus className="w-4 h-4 mr-2" />
-                    Add Prospect
+                    Add Lead
                   </Button>
                 )}
               </>
@@ -225,8 +230,14 @@ const ProspectIntelligence: React.FC = () => {
         {activeTab === 'calling' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
-              { label: 'Total Prospects', value: classicStats.totalProspects, icon: Users, color: 'text-primary', bg: 'bg-primary/10' },
-              { label: 'Converted to Lead', value: classicStats.totalConverted, icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/10' },
+              { 
+                label: prospectFilters.showClosed ? 'Total Leads (Incl. Converted)' : 'Active Leads', 
+                value: prospectFilters.showClosed ? filteredProspects.length : classicStats.activeProspects, 
+                icon: Users, 
+                color: 'text-primary', 
+                bg: 'bg-primary/10' 
+              },
+              { label: 'Converted to Prospects', value: classicStats.totalConverted, icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/10' },
             ].map(item => (
               <Card key={item.label}>
                 <CardContent className="p-4">
@@ -255,8 +266,8 @@ const ProspectIntelligence: React.FC = () => {
             <TabsTrigger value="calling">
               <PhoneCall className="w-4 h-4 mr-2" />
               Lead List
-              {classicStats.totalProspects > 0 && (
-                <Badge variant="secondary" className="ml-2 text-xs">{classicStats.totalProspects}</Badge>
+              {leadListBadgeCount > 0 && (
+                <Badge variant="secondary" className="ml-2 text-xs">{leadListBadgeCount}</Badge>
               )}
             </TabsTrigger>
             {!isLeadGenerator && (

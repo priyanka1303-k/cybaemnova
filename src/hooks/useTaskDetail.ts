@@ -197,6 +197,7 @@ export const useTaskDetail = (taskId: string) => {
   // Mutations
   const createSubtask = useMutation({
     mutationFn: async (subtask: Partial<Subtask>) => {
+      const tenantId = task?.tenant_id || (user as any)?.user_metadata?.tenant_id || (user as any)?.tenant_id;
       const { data, error } = await supabase
         .from('subtasks')
         .insert([{
@@ -210,6 +211,7 @@ export const useTaskDetail = (taskId: string) => {
           priority: subtask.priority || 'medium',
           status: 'todo',
           created_by: user?.id,
+          tenant_id: tenantId || null,
         }])
         .select()
         .single();

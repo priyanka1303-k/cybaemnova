@@ -69,6 +69,7 @@ export default defineConfig(({ mode }) => ({
     dedupe: ["react", "react-dom", "react/jsx-runtime", "@tiptap/core", "@tiptap/pm"],
   },
   build: {
+    emptyOutDir: false,
     target: "es2020",
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1200,

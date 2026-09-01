@@ -10,8 +10,10 @@ import { notifyByRoles } from '@/lib/moduleNotifications';
 export const useLeads = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { role } = useAuth();
+  const { role, roles: authRoles = [] } = useAuth();
   const { tenantId } = useTenantFilter();
+
+  const userRoles = (authRoles.length > 0 ? authRoles : (role ? [role] : [])) as string[];
 
   // Real-time sync for leads table
   useRealtimeSync({
@@ -19,106 +21,20 @@ export const useLeads = () => {
     queryKeys: [['leads']],
     enabled: !!role,
   });
+
   const { data: leads = [], isLoading, error } = useQuery({
-    queryKey: ['leads', role, tenantId],
+    queryKey: ['leads', userRoles.join(','), tenantId],
     enabled: !!role && !!tenantId,
     queryFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
-      // Lead partners: only their own created leads or assigned via lead_assignments
-      if (role === 'lead_partner') {
-        const { data: assignedRows } = await supabase
-          .from('lead_assignments')
-          .select('lead_id')
-          .eq('user_id', userData.user.id);
-
-        const assignedLeadIds = (assignedRows || []).map((r: any) => r.lead_id);
-
-        let query = supabase
-          .from('leads')
-          .select('*')
-          .eq('tenant_id', tenantId!)
-          .eq('is_archived', false)
-          .order('created_at', { ascending: false });
-
-        if (assignedLeadIds.length > 0) {
-          query = query.or(
-            `created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
-          );
-        } else {
-          query = query.or(`created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`);
-        }
-
-        const { data, error } = await query;
-        if (error) throw error;
-        return data;
-      }
-
-      // Sales executives: only leads they created, are assigned to (assigned_to), or assigned via lead_assignments
-      if (role === 'sales_executive') {
-        // Get lead IDs from the assignments junction table
-        const { data: assignedRows } = await supabase
-          .from('lead_assignments')
-          .select('lead_id')
-          .eq('user_id', userData.user.id);
-
-        const assignedLeadIds = (assignedRows || []).map((r: any) => r.lead_id);
-
-        let query = supabase
-          .from('leads')
-          .select('*')
-          .eq('tenant_id', tenantId!)
-          .eq('is_archived', false)
-          .order('created_at', { ascending: false });
-
-        if (assignedLeadIds.length > 0) {
-          query = query.or(
-            `assigned_to.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
-          );
-        } else {
-          query = query.or(
-            `assigned_to.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`
-          );
-        }
-
-        const { data, error } = await query;
-        if (error) throw error;
-        return data;
-      }
-
-      // Marketing roles: only leads assigned via lead_assignments
-      if (role === 'digital_marketing' || role === 'marketing_manager') {
-        const { data: assignedRows } = await supabase
-          .from('lead_assignments')
-          .select('lead_id')
-          .eq('user_id', userData.user.id);
-
-        const assignedLeadIds = (assignedRows || []).map((r: any) => r.lead_id);
-
-        let query = supabase
-          .from('leads')
-          .select('*')
-          .eq('tenant_id', tenantId!)
-          .eq('is_archived', false)
-          .order('created_at', { ascending: false });
-
-        if (assignedLeadIds.length > 0) {
-          query = query.or(
-            `created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
-          );
-        } else {
-          query = query.or(`created_by_user_id.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`);
-        }
-
-        const { data, error } = await query;
-        if (error) throw error;
-        return data;
-      }
-
-      // Admin / branch_manager / tenant_admin / founder / sales_manager: see all leads
       const adminRoles = ['admin', 'branch_manager', 'tenant_admin', 'founder', 'super_admin', 'sales_manager'];
-      if (adminRoles.includes(role as string)) {
+      const hasAdminAccess = userRoles.some(r => adminRoles.includes(r));
+
+      let fetchedLeads: any[] = [];
+
+      if (hasAdminAccess) {
         const { data, error } = await supabase
           .from('leads')
           .select('*')
@@ -127,37 +43,120 @@ export const useLeads = () => {
           .order('created_at', { ascending: false });
 
         if (error) throw error;
-        return data;
+        fetchedLeads = data || [];
+      } else {
+        // Non-admin roles (sales_executive, digital_marketing, marketing_manager, lead_partner, etc.):
+        // Include leads created by user, directly assigned to user, source created by user,
+        // or assigned via lead_assignments junction table.
+        const { data: assignedRows } = await supabase
+          .from('lead_assignments')
+          .select('lead_id')
+          .eq('user_id', userData.user.id);
+
+        const assignedLeadIds = (assignedRows || []).map((r: any) => r.lead_id);
+
+        let query = supabase
+          .from('leads')
+          .select('*')
+          .eq('tenant_id', tenantId!)
+          .eq('is_archived', false)
+          .order('created_at', { ascending: false });
+
+        const orConditions = [
+          `created_by_user_id.eq.${userData.user.id}`,
+          `source_created_by.eq.${userData.user.id}`,
+          `assigned_to.eq.${userData.user.id}`,
+        ];
+
+        if (assignedLeadIds.length > 0) {
+          orConditions.push(`id.in.(${assignedLeadIds.join(',')})`);
+        }
+
+        query = query.or(orConditions.join(','));
+
+        const { data, error } = await query;
+        if (error) throw error;
+        fetchedLeads = data || [];
       }
 
-      // All other roles: only leads they created or are assigned to
-      const { data: assignedRows } = await supabase
-        .from('lead_assignments')
-        .select('lead_id')
-        .eq('user_id', userData.user.id);
-
-      const assignedLeadIds = (assignedRows || []).map((r: any) => r.lead_id);
-
-      let fallbackQuery = supabase
-        .from('leads')
+      // Also query prospects table for any converted prospects (status = 'converted_to_lead' or is_converted = true)
+      // to ensure all converted prospects display in Prospect Intelligence view even if lead record creation was skipped.
+      let prospectQuery = supabase
+        .from('prospects')
         .select('*')
         .eq('tenant_id', tenantId!)
-        .eq('is_archived', false)
-        .order('created_at', { ascending: false });
+        .is('deleted_at', null)
+        .or('status.eq.converted_to_lead,is_converted.eq.true');
 
-      if (assignedLeadIds.length > 0) {
-        fallbackQuery = fallbackQuery.or(
-          `created_by_user_id.eq.${userData.user.id},assigned_to.eq.${userData.user.id},source_created_by.eq.${userData.user.id},id.in.(${assignedLeadIds.join(',')})`
-        );
-      } else {
-        fallbackQuery = fallbackQuery.or(
-          `created_by_user_id.eq.${userData.user.id},assigned_to.eq.${userData.user.id},source_created_by.eq.${userData.user.id}`
-        );
+      if (!hasAdminAccess) {
+        prospectQuery = prospectQuery.or(`assigned_to.eq.${userData.user.id},created_by_user_id.eq.${userData.user.id}`);
       }
 
-      const { data, error } = await fallbackQuery;
-      if (error) throw error;
-      return data;
+      const { data: convertedProspects } = await prospectQuery;
+
+      const existingProspectIds = new Set(fetchedLeads.map(l => l.prospect_id).filter(Boolean));
+      const existingLeadIds = new Set(fetchedLeads.map(l => l.id));
+
+      const missingConvertedLeads: any[] = [];
+      const autoCreateRows: any[] = [];
+
+      (convertedProspects || []).forEach((p: any) => {
+        if (!existingProspectIds.has(p.id) && !existingLeadIds.has(p.converted_lead_id)) {
+          const virtualLead = {
+            id: p.converted_lead_id || p.id,
+            lead_number: p.prospect_number || Math.floor(100 + Math.random() * 900),
+            business_name: p.business_name,
+            contact_person: p.contact_person || '—',
+            mobile: p.mobile || '—',
+            email: p.email || null,
+            city: p.city || null,
+            call_status: 'new',
+            lead_source: p.source || 'telecalling',
+            lead_priority: 'medium',
+            assigned_to: p.assigned_to,
+            created_by_user_id: p.created_by_user_id || userData.user.id,
+            source_created_by: p.created_by_user_id || userData.user.id,
+            prospect_id: p.id,
+            tenant_id: p.tenant_id,
+            created_at: p.created_at,
+            updated_at: p.updated_at,
+            is_archived: false,
+            is_converted: false,
+          };
+          missingConvertedLeads.push(virtualLead);
+
+          autoCreateRows.push({
+            business_name: p.business_name,
+            contact_person: p.contact_person || '—',
+            mobile: p.mobile || '0000000000',
+            email: p.email || null,
+            city: p.city || null,
+            call_status: 'new',
+            lead_source: p.source || 'telecalling',
+            lead_priority: 'medium',
+            assigned_to: p.assigned_to,
+            created_by_user_id: p.created_by_user_id || userData.user.id,
+            source_created_by: p.created_by_user_id || userData.user.id,
+            prospect_id: p.id,
+            tenant_id: p.tenant_id,
+          });
+        }
+      });
+
+      if (autoCreateRows.length > 0) {
+        supabase
+          .from('leads')
+          .insert(autoCreateRows as any)
+          .then(({ error: err }) => {
+            if (err) console.warn('[useLeads] Auto-create missing converted leads warning:', err);
+            else queryClient.invalidateQueries({ queryKey: ['leads'] });
+          });
+      }
+
+      const combined = [...fetchedLeads, ...missingConvertedLeads];
+      combined.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+      return combined;
     },
   });
 
@@ -204,7 +203,7 @@ export const useLeads = () => {
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       queryClient.invalidateQueries({ queryKey: ['clients'] });
-      toast({ title: 'Lead created successfully' });
+      toast({ title: 'Prospect created successfully' });
 
       // Trigger email notification (fire-and-forget)
       supabase.functions.invoke('notify-new-lead', {
@@ -235,7 +234,7 @@ export const useLeads = () => {
       }
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to create lead', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to create prospect', description: error.message, variant: 'destructive' });
     },
   });
 
@@ -264,7 +263,7 @@ export const useLeads = () => {
           const hasElevatedRole = (userRoles || []).some((r: any) => elevated.includes(r.role));
 
           if (!hasElevatedRole) {
-            throw new Error('This lead is locked and cannot be edited');
+            throw new Error('This prospect is locked and cannot be edited');
           }
         }
       }
@@ -282,7 +281,7 @@ export const useLeads = () => {
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
-      toast({ title: 'Lead updated successfully' });
+      toast({ title: 'Prospect updated successfully' });
 
       // Notify assigned user, creator, and admin roles about lead update
       supabase.auth.getUser().then(({ data: ud }) => {
@@ -297,8 +296,8 @@ export const useLeads = () => {
             roles: ['admin', 'tenant_admin', 'sales_manager', 'branch_manager'],
             additionalUserIds: additionalIds,
             eventType: 'lead_updated',
-            title: '📝 Lead Updated',
-            message: `Lead "${data.business_name}" has been updated.`,
+            title: '📝 Prospect Updated',
+            message: `Prospect "${data.business_name}" has been updated.`,
             module: 'leads',
             entityId: data.id,
             entityType: 'lead',
@@ -348,10 +347,10 @@ export const useLeads = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
-      toast({ title: 'Lead archived successfully' });
+      toast({ title: 'Prospect archived successfully' });
     },
     onError: (error: Error) => {
-      toast({ title: 'Failed to archive lead', description: error.message, variant: 'destructive' });
+      toast({ title: 'Failed to archive prospect', description: error.message, variant: 'destructive' });
     },
   });
 

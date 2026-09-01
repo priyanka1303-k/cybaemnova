@@ -17,14 +17,16 @@ const ServiceDistributionWidget: React.FC = () => {
     queryFn: async () => {
       const { data: prospects } = await supabase
         .from('ai_prospects')
-        .select('detected_services');
+        .select('ai_recommended_services, tech_keywords, business_keywords');
       
       const serviceCounts: Record<string, number> = {};
       (prospects || []).forEach((p: any) => {
-        const services = p.detected_services;
+        const services = p.ai_recommended_services || p.tech_keywords || p.business_keywords;
         if (Array.isArray(services)) {
           services.forEach((s: string) => {
-            serviceCounts[s] = (serviceCounts[s] || 0) + 1;
+            if (typeof s === 'string' && s.trim()) {
+              serviceCounts[s.trim()] = (serviceCounts[s.trim()] || 0) + 1;
+            }
           });
         }
       });

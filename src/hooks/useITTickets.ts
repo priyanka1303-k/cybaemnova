@@ -137,10 +137,7 @@ export const useCreateITTicket = () => {
         .single();
       if (error) throw error;
       if (data?.id) {
-        fireItsmNotify({ event_key: 'ticket.created', ticket_id: data.id, actor_user_id: user.user?.id }).catch(() => {});
-        if (ticket.assigned_to) {
-          fireItsmNotify({ event_key: 'ticket.assigned', ticket_id: data.id, actor_user_id: user.user?.id }).catch(() => {});
-        }
+        fireItsmNotify({ event_key: ticket.assigned_to ? 'ticket.assigned' : 'ticket.created', ticket_id: data.id, actor_user_id: user.user?.id }).catch(() => {});
       }
       return data;
     },
