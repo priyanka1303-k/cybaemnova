@@ -151,19 +151,29 @@ export const useEnhancedUsers = () => {
   // Update user
   const updateUser = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<EnhancedUser> & { id: string }) => {
+      const statusVal = updates.user_status;
+      const isActiveVal = statusVal ? statusVal === 'active' : undefined;
+
+      const profilePayload: Record<string, any> = {
+        full_name: updates.full_name,
+        mobile: updates.mobile,
+        pod: updates.pod as any,
+        reports_to: updates.reports_to,
+        user_status: updates.user_status as any,
+        start_date: updates.start_date,
+        end_date: updates.end_date,
+        primary_team_id: updates.primary_team_id,
+        updated_at: new Date().toISOString(),
+      };
+
+      if (isActiveVal !== undefined) {
+        profilePayload.is_active = isActiveVal;
+        profilePayload.lifecycle_state = isActiveVal ? 'active' : (statusVal || 'disabled');
+      }
+
       const { error } = await supabase
         .from('profiles')
-        .update({
-          full_name: updates.full_name,
-          mobile: updates.mobile,
-          pod: updates.pod as any,
-          reports_to: updates.reports_to,
-          user_status: updates.user_status as any,
-          start_date: updates.start_date,
-          end_date: updates.end_date,
-          primary_team_id: updates.primary_team_id,
-          updated_at: new Date().toISOString(),
-        })
+        .update(profilePayload)
         .eq('id', id);
       if (error) throw error;
 
@@ -215,7 +225,12 @@ export const useEnhancedUsers = () => {
     mutationFn: async (userId: string) => {
       const { error } = await supabase
         .from('profiles')
-        .update({ user_status: 'disabled', updated_at: new Date().toISOString() })
+        .update({ 
+          user_status: 'disabled', 
+          is_active: false, 
+          lifecycle_state: 'disabled',
+          updated_at: new Date().toISOString() 
+        })
         .eq('id', userId);
       if (error) throw error;
     },
@@ -233,7 +248,13 @@ export const useEnhancedUsers = () => {
     mutationFn: async (userId: string) => {
       const { error } = await supabase
         .from('profiles')
-        .update({ user_status: 'active', end_date: null, updated_at: new Date().toISOString() })
+        .update({ 
+          user_status: 'active', 
+          is_active: true, 
+          lifecycle_state: 'active',
+          end_date: null, 
+          updated_at: new Date().toISOString() 
+        })
         .eq('id', userId);
       if (error) throw error;
     },
@@ -253,7 +274,9 @@ export const useEnhancedUsers = () => {
         .from('profiles')
         .update({ 
           is_deleted: true, 
+          is_active: false,
           user_status: 'exit',
+          lifecycle_state: 'exited',
           deleted_at: new Date().toISOString(),
           deleted_by: user?.id,
           end_date: new Date().toISOString().split('T')[0],
@@ -365,8 +388,21 @@ export const useEnhancedUsers = () => {
   });
 
   // Separate active and deleted users
-  const activeUsersList = users.filter(u => !u.is_deleted && u.user_status !== 'permanently_deleted');
-  const deletedUsersList = users.filter(u => u.is_deleted && u.user_status !== 'permanently_deleted');
+  const activeUsersList = users.filter(u => 
+    !u.is_deleted && 
+    u.is_active &&
+    u.user_status !== 'permanently_deleted' &&
+    u.user_status !== 'disabled' &&
+    u.user_status !== 'exit' &&
+    u.user_status !== 'exited' &&
+    u.user_status !== 'deleted' &&
+    u.lifecycle_state !== 'exited' &&
+    u.lifecycle_state !== 'disabled' &&
+    !u.full_name?.toLowerCase().includes('[deleted') &&
+    !u.email?.toLowerCase().startsWith('deleted_') &&
+    !u.email?.toLowerCase().endsWith('@removed.local')
+  );
+  const deletedUsersList = users.filter(u => u.is_deleted || u.user_status === 'exit' || u.user_status === 'exited' || u.user_status === 'disabled' || u.lifecycle_state === 'exited');
 
   return {
     users: activeUsersList,

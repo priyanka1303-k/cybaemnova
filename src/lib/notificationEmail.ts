@@ -28,20 +28,27 @@ function isInvalidOrDummyEmail(email: string): boolean {
  */
 export async function sendModuleNotificationEmail(payload: ModuleNotificationEmail) {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    let senderName = 'IT Support';
-    let domainName = 'cybaemtech.com';
-    if (user) {
-      const { data: prof } = await supabase
-        .from('profiles')
-        .select('full_name, email')
-        .eq('id', user.id)
-        .maybeSingle();
-      senderName = prof?.full_name || user.email || 'IT Support';
-    }
-    const senderEmail = `noreply@${domainName}`;
+    const mod = String(payload.module || '').toLowerCase().trim();
+    const title = String(payload.title || '').toLowerCase().trim();
 
-    const ccList = ['support@cybaemtech.com'];
+    // Lead and prospect events are handled exclusively by crmNotify ([Cybaem CRM]).
+    // Suppress Nova ITSM support emails completely for CRM lead/prospect actions.
+    if (
+      mod === 'leads' ||
+      mod === 'prospects' ||
+      mod === 'crm' ||
+      title.includes('lead') ||
+      title.includes('prospect')
+    ) {
+      console.log(`[notificationEmail] Suppressed ITSM support email for CRM lead/prospect event: ${payload.title}`);
+      return;
+    }
+
+    const { data: { user } } = await supabase.auth.getUser();
+    const senderName = 'Cybaem Tech Pvt. Ltd.';
+    const senderEmail = 'nova@cybaemtech.com';
+
+    const ccList: string[] = [];
     const toEmail = payload.user_email;
 
     // Filter out invalid, test, and non-routable emails from comma-separated list
@@ -60,21 +67,21 @@ export async function sendModuleNotificationEmail(payload: ModuleNotificationEma
         from: senderEmail,
         reply_to: senderEmail,
         system_email: true,
-        subject: `[Nova ITSM] ${payload.title}`,
+        subject: `[Cybaem System] ${payload.title}`,
 
         html: `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
 <body style="font-family:sans-serif;background:#f8fafc;padding:20px;color:#0f172a;">
-  <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.08);border-top:5px solid #7c3aed;">
-    <div style="background:#7c3aed;padding:20px 24px;color:#fff;">
-      <p style="margin:0;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0.9;">Nova ITSM Support</p>
+  <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.08);border-top:5px solid #4f46e5;">
+    <div style="background:#4f46e5;padding:20px 24px;color:#fff;">
+      <p style="margin:0;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0.9;">Cybaem System Notification</p>
       <h2 style="margin:6px 0 0;font-size:20px;">${payload.title}</h2>
     </div>
     <div style="padding:24px;">
       <p style="font-size:14px;line-height:1.6;color:#334155;margin:0 0 16px;">${payload.message}</p>
       <div style="padding:12px 16px;background:#f1f5f9;border-radius:8px;font-size:13px;color:#475569;margin-top:16px;">
-        <strong>Assigned / Action by:</strong> ${senderName} &nbsp;|&nbsp; <strong>Support Desk:</strong> support@cybaemtech.com
+        <strong>Action by:</strong> ${senderName}
       </div>
     </div>
   </div>
@@ -103,6 +110,18 @@ export const fireNotificationEmail = async (payload: {
   details?: Record<string, unknown>;
   [key: string]: unknown;
 }) => {
+  const mod = String(payload.module || '').toLowerCase().trim();
+  const title = String(payload.title || '').toLowerCase().trim();
+  if (
+    mod === 'leads' ||
+    mod === 'prospects' ||
+    mod === 'crm' ||
+    title.includes('lead') ||
+    title.includes('prospect')
+  ) {
+    console.log(`[fireNotificationEmail] Suppressed ITSM email for CRM lead/prospect event: ${payload.title}`);
+    return;
+  }
   return sendModuleNotificationEmail({
     user_email: payload.user_email,
     title: payload.title,

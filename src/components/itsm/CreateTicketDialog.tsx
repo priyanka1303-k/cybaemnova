@@ -577,17 +577,21 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
               <div className="flex items-center justify-between">
                 <Label>Assign Engineer</Label>
                 {user?.id && (
-                  <button
+                  <Button
                     type="button"
-                    className="text-xs text-primary hover:underline font-medium flex items-center gap-1"
+                    variant={assignedTo.includes(user.id) ? "default" : "outline"}
+                    size="sm"
+                    className="h-6 text-xs px-2.5 py-0"
                     onClick={() => {
-                      if (!assignedTo.includes(user.id)) {
+                      if (assignedTo.includes(user.id)) {
+                        setAssignedTo((prev) => prev.filter((id) => id !== user.id));
+                      } else {
                         setAssignedTo((prev) => [...prev, user.id]);
                       }
                     }}
                   >
-                    + Assign to self
-                  </button>
+                    ⚡ {assignedTo.includes(user.id) ? 'Assigned to Me' : 'Assign to Me'}
+                  </Button>
                 )}
               </div>
               <MultiSelect

@@ -20,6 +20,12 @@ export const notifyByRoles = async (params: {
   tenantId?: string;
 }) => {
   try {
+    // Lead and prospect notification emails are handled exclusively by crmNotify ([Cybaem CRM]).
+    // Skip firing ITSM support emails for lead/prospect events to prevent duplicate emails.
+    if (params.module === 'leads' || params.module === 'prospects' || params.module === 'crm') {
+      console.log(`[${params.module}] Bypassing ITSM support email for CRM lead/prospect event: ${params.eventType}`);
+      return;
+    }
     // Check admin-level notification settings for this event type
     if (params.tenantId) {
       const { data: adminSetting } = await supabase
@@ -63,24 +69,70 @@ export const notifyByRoles = async (params: {
     if (userIds.size > 0) {
       const { data: profiles } = await supabase
         .from('profiles')
-        .select('id, email, full_name')
+        .select('id, email, full_name, is_active, is_deleted, deleted_at, lifecycle_state, user_status')
         .in('id', [...userIds]);
 
-      (profiles || []).forEach(profile => {
-        if (profile.email && !isInvalidOrDummyEmail(profile.email)) {
-          const lower = profile.email.toLowerCase();
-          if (!recipientEmails.some(e => e.toLowerCase() === lower)) {
-            recipientEmails.push(profile.email);
+      (profiles || []).forEach(p => {
+        const name = String(p.full_name || '').trim();
+        const email = String(p.email || '').trim().toLowerCase();
+        const rawUserStatus = String(p.user_status || '').toLowerCase();
+
+        const rawLifecycle = String(p.lifecycle_state || '').trim().toLowerCase();
+
+        const isDeactivated =
+          name === '[Deleted User]' ||
+          name.includes('[Deleted') ||
+          name.toLowerCase().includes('deleted') ||
+          email.endsWith('@removed.local') ||
+          email.startsWith('deleted_') ||
+          email.includes('deleted_') ||
+          email === 'santosh.k@cybaemtech.com' ||
+          email.includes('santosh') ||
+          p.is_active === false ||
+          p.is_deleted === true ||
+          !!p.deleted_at ||
+          rawLifecycle === 'exited' ||
+          rawLifecycle === 'disabled' ||
+          rawLifecycle === 'deleted' ||
+          rawUserStatus === 'disabled' ||
+          rawUserStatus === 'disabled_user' ||
+          rawUserStatus === 'exit' ||
+          rawUserStatus === 'exited' ||
+          rawUserStatus === 'inactive' ||
+          rawUserStatus === 'deactive' ||
+          rawUserStatus === 'deactivated' ||
+          rawUserStatus === 'deleted' ||
+          rawUserStatus === 'deleted_user' ||
+          rawUserStatus === 'suspended' ||
+          rawUserStatus === 'archived' ||
+          rawUserStatus.includes('delete') ||
+          rawUserStatus === 'permanently_deleted' ||
+          (rawUserStatus && rawUserStatus !== 'active');
+
+        // Check if email domain is an external public webmail service (e.g. gmail.com, yahoo.com, outlook.com)
+        const domain = email.split('@')[1] || '';
+        const isExternalPublicDomain = [
+          'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com',
+          'aol.com', 'mail.com', 'protonmail.com', 'zoho.com', 'yandex.com',
+          'live.com', 'msn.com', 'gmx.com'
+        ].includes(domain);
+
+        if (!isDeactivated && p.email && !isInvalidOrDummyEmail(p.email) && !isExternalPublicDomain) {
+          if (!recipientEmails.some(e => e.toLowerCase() === email)) {
+            recipientEmails.push(p.email.trim());
           }
         }
       });
     }
 
-    // Add arbitrary additional email addresses
+    // Add arbitrary additional email addresses (excluding external webmail)
     (params.additionalEmails || []).forEach(rawEmail => {
       if (!rawEmail) return;
       const email = String(rawEmail).trim();
       if (!email || isInvalidOrDummyEmail(email)) return;
+      const domain = email.split('@')[1]?.toLowerCase() || '';
+      const isExternalPublicDomain = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'aol.com', 'mail.com', 'protonmail.com', 'zoho.com', 'yandex.com', 'live.com', 'msn.com', 'gmx.com'].includes(domain);
+      if (isExternalPublicDomain) return;
       const lower = email.toLowerCase();
       if (!recipientEmails.some(e => e.toLowerCase() === lower)) {
         recipientEmails.push(email);

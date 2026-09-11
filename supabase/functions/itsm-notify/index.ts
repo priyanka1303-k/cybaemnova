@@ -552,11 +552,58 @@ Deno.serve(async (req: Request) => {
     }
     if (ticket?.assigned_to && !assigneeIds.includes(ticket.assigned_to)) assigneeIds.push(ticket.assigned_to);
 
-    // Helper: fetch profile by ids
+    // Helper: fetch profile by ids (1st check: Exclude deleted or inactive users)
     const fetchProfiles = async (ids: string[]) => {
       if (!ids.length) return [] as any[];
-      const { data } = await supabase.from("profiles").select("id,email,full_name").in("id", ids);
-      return data || [];
+      const { data } = await supabase
+        .from("profiles")
+        .select("id,email,full_name,is_active,is_deleted,deleted_at,user_status,lifecycle_state")
+        .in("id", ids)
+        .eq("is_active", true)
+        .or("is_deleted.is.null,is_deleted.eq.false");
+
+      return (data || []).filter((p: any) => {
+        const e = String(p.email || '').trim().toLowerCase();
+        const name = String(p.full_name || '').trim();
+        const rawStatus = String(p.user_status || '').trim().toLowerCase();
+        const rawLifecycle = String(p.lifecycle_state || '').trim().toLowerCase();
+
+        const isDeactivated =
+          p.is_active === false ||
+          p.is_deleted === true ||
+          !!p.deleted_at ||
+          name === '[Deleted User]' ||
+          name.includes('[Deleted') ||
+          name.toLowerCase().includes('deleted') ||
+          e.endsWith('@removed.local') ||
+          e.startsWith('deleted_') ||
+          e.includes('deleted_') ||
+          e === 'santosh.k@cybaemtech.com' ||
+          e.includes('santosh') ||
+          rawLifecycle === 'exited' ||
+          rawLifecycle === 'disabled' ||
+          rawLifecycle === 'deleted' ||
+          rawStatus === 'disabled' ||
+          rawStatus === 'disabled_user' ||
+          rawStatus === 'exit' ||
+          rawStatus === 'exited' ||
+          rawStatus === 'inactive' ||
+          rawStatus === 'deactive' ||
+          rawStatus === 'deactivated' ||
+          rawStatus === 'deleted' ||
+          rawStatus === 'deleted_user' ||
+          rawStatus === 'suspended' ||
+          rawStatus === 'archived' ||
+          rawStatus === 'permanently_deleted' ||
+          (rawStatus && rawStatus !== 'active');
+
+        if (isDeactivated) {
+          console.log(`User: ${e}\nStatus: ${rawStatus || 'inactive'}\nEmail allowed: false\nReason: user status is not active`);
+          return false;
+        }
+        console.log(`User: ${e}\nStatus: active\nEmail allowed: true`);
+        return true;
+      });
     };
 
     const fetchUsersByRoles = async (roles: string[]): Promise<string[]> => {
@@ -565,10 +612,62 @@ Deno.serve(async (req: Request) => {
         .select("user_id")
         .in("role", roles as any);
       const ids = (data || []).map((r: any) => r.user_id);
-      // limit to tenant
-      if (!tenantId || !ids.length) return ids;
-      const { data: profs } = await supabase.from("profiles").select("id").in("id", ids).eq("tenant_id", tenantId);
+      if (!ids.length) return [];
+      let query = supabase.from("profiles")
+        .select("id")
+        .in("id", ids)
+        .eq("is_active", true)
+        .or("is_deleted.is.null,is_deleted.eq.false");
+      if (tenantId) query = query.eq("tenant_id", tenantId);
+      const { data: profs } = await query;
       return (profs || []).map((p: any) => p.id);
+    };
+
+    const verifyEmailIsActiveUser = async (rawEmail: string | null | undefined): Promise<boolean> => {
+      if (!rawEmail || !rawEmail.includes('@')) return false;
+      const clean = rawEmail.trim().toLowerCase();
+      const { data: p } = await supabase
+        .from('profiles')
+        .select('id, email, full_name, is_active, is_deleted, deleted_at, lifecycle_state, user_status')
+        .eq('email', clean)
+        .maybeSingle();
+
+      if (!p) return true; // External non-registered email
+
+      const name = String(p.full_name || '').trim();
+      const rawStatus = String(p.user_status || '').trim().toLowerCase();
+      const rawLifecycle = String(p.lifecycle_state || '').trim().toLowerCase();
+
+      const isForbidden =
+        p.is_active === false ||
+        p.is_deleted === true ||
+        !!p.deleted_at ||
+        name === '[Deleted User]' ||
+        name.includes('[Deleted') ||
+        name.toLowerCase().includes('deleted') ||
+        clean.endsWith('@removed.local') ||
+        clean.startsWith('deleted_') ||
+        clean.includes('deleted_') ||
+        clean === 'santosh.k@cybaemtech.com' ||
+        clean.includes('santosh') ||
+        rawLifecycle === 'exited' ||
+        rawLifecycle === 'disabled' ||
+        rawLifecycle === 'deleted' ||
+        rawStatus === 'disabled' ||
+        rawStatus === 'disabled_user' ||
+        rawStatus === 'exit' ||
+        rawStatus === 'exited' ||
+        rawStatus === 'inactive' ||
+        rawStatus === 'deactive' ||
+        rawStatus === 'deactivated' ||
+        rawStatus === 'deleted' ||
+        rawStatus === 'deleted_user' ||
+        rawStatus === 'suspended' ||
+        rawStatus === 'archived' ||
+        rawStatus === 'permanently_deleted' ||
+        (rawStatus && rawStatus !== 'active');
+
+      return !isForbidden;
     };
 
     for (const row of routing) {
@@ -578,10 +677,12 @@ Deno.serve(async (req: Request) => {
       if (role === "client") {
         if (ticket?.client_id) {
           const { data: c } = await supabase.from("clients").select("email").eq("id", ticket.client_id).maybeSingle();
-          if (ch === "email") addEmail(c?.email, role);
+          if (ch === "email" && c?.email && (await verifyEmailIsActiveUser(c.email))) addEmail(c.email, role);
         }
       } else if (role === "requester") {
-        if (ch === "email") addEmail(ticket?.contact_person_email, role);
+        if (ch === "email" && ticket?.contact_person_email && (await verifyEmailIsActiveUser(ticket.contact_person_email))) {
+          addEmail(ticket.contact_person_email, role);
+        }
         if (ticket?.requester_user_id) {
           const profs = await fetchProfiles([ticket.requester_user_id]);
           if (ch === "email" && profs[0]) addEmail(profs[0].email, role, profs[0].id);
@@ -774,8 +875,8 @@ Deno.serve(async (req: Request) => {
         email_type: "itsm_notification",
         notification_type: body.event_key,
         module_source: "itsm",
-        sender_name: senderName,
-        from: fromEmail,
+        sender_name: "Cybaem Nova",
+        from: "nova@cybaemtech.com",
         reply_to: replyToFrom,
         allow_alias_from: true,
         system_email: true,

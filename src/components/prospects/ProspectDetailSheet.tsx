@@ -430,7 +430,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                 </TabsContent>
 
                 <TabsContent value="comments" className="mt-0">
-                  <EntityComments entityType="prospect" entityId={prospect.id} />
+                  <EntityComments entityType="prospect" entityId={prospect.id} relatedEntityId={prospect.converted_lead_id} />
                 </TabsContent>
 
                 <TabsContent value="activity" className="mt-0">

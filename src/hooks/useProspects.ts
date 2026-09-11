@@ -4,6 +4,12 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { notifyByRoles } from '@/lib/moduleNotifications';
+import { 
+  fireCrmLeadCreatedNotify, 
+  fireCrmLeadStatusNotify, 
+  fireCrmLeadAssignedNotify, 
+  fireCrmLeadUpdatedNotify 
+} from '@/lib/crmNotify';
 
 /** Helper: notify prospect stakeholders (creator, assigned user, sales managers, branch managers) */
 const notifyProspectStakeholders = (
@@ -455,14 +461,25 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       const userId = authData.user?.id;
       if (!userId) throw new Error('Not authenticated');
       
-      // Get tenant_id from user profile
+      // Get tenant_id from user profile with fallback
       const { data: profile } = await supabase
         .from('profiles')
         .select('tenant_id')
         .eq('id', userId)
         .maybeSingle();
 
-      if (!profile?.tenant_id) throw new Error('Tenant not found for current user');
+      let tenantId = profile?.tenant_id;
+      if (!tenantId) {
+        const { data: defaultTenant } = await supabase
+          .from('tenants')
+          .select('id')
+          .order('created_at', { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        tenantId = defaultTenant?.id;
+      }
+
+      if (!tenantId) throw new Error('Tenant not found for current user');
 
       const { data, error } = await supabase
         .from('prospects')
@@ -483,7 +500,7 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
           source: prospectData.source || 'manual',
           service_category: prospectData.service_category,
           created_by_user_id: userId,
-          tenant_id: profile.tenant_id,
+          tenant_id: tenantId,
         } as any)
         .select()
         .single();
@@ -499,15 +516,19 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       queryClient.invalidateQueries({ queryKey: ['prospect-hub-dashboard'] });
       toast({ title: 'Lead added successfully' });
 
-      // Notify stakeholders
-      notifyProspectStakeholders(
-        'prospect_added',
-        'New Lead Added',
-        `Lead "${data.business_name}" has been added.`,
-        data.id,
-        data.created_by_user_id,
-        data.assigned_to,
-      );
+      fireCrmLeadCreatedNotify({
+        lead_id: data.id,
+        business_name: data.business_name,
+        contact_person: data.contact_person || '—',
+        mobile: data.mobile || '—',
+        email: data.email,
+        city: data.city,
+        lead_source: data.source,
+        call_status: data.status,
+        assigned_to: data.assigned_to,
+        created_by_user_id: data.created_by_user_id || userId,
+        tenant_id: data.tenant_id,
+      }).catch(err => console.error('[useProspects] Creation email error:', err));
 
       // Trigger prospect automation (async, non-blocking)
       supabase.functions.invoke('prospect-automation', {
@@ -527,6 +548,15 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
 
   const updateProspect = useMutation({
     mutationFn: async ({ id, ...prospectData }: Partial<Prospect> & { id: string }) => {
+      // Fetch previous prospect state to compare status transitions
+      const { data: existingProspect } = await supabase
+        .from('prospects')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+
+      const { data: authData } = await supabase.auth.getUser();
+
       // Strip computed/joined fields before update
       const { call_list, assigned_user, industry, prospect_assignments, parsedUA, ...updateFields } = prospectData as any;
       const { data, error } = await supabase
@@ -537,9 +567,9 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
         .single();
 
       if (error) throw error;
-      return data;
+      return { previousProspect: existingProspect, data, updaterUserId: authData.user?.id };
     },
-    onSuccess: (data: any) => {
+    onSuccess: ({ previousProspect, data, updaterUserId }: any) => {
       queryClient.invalidateQueries({ queryKey: ['prospects'] });
       queryClient.invalidateQueries({ queryKey: ['prospects_paginated'] });
       queryClient.invalidateQueries({ queryKey: ['call_lists'] });
@@ -547,15 +577,56 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       queryClient.invalidateQueries({ queryKey: ['prospect-hub-dashboard'] });
       toast({ title: 'Lead updated successfully' });
 
-      // Notify stakeholders on update (status change, assign/unassign, etc.)
-      notifyProspectStakeholders(
-        'prospect_updated',
-        'Lead Updated',
-        `Lead "${data.business_name}" has been updated.`,
-        data.id,
-        data.created_by_user_id,
-        data.assigned_to,
-      );
+      // Detect changes
+      const oldStatus = previousProspect?.status;
+      const newStatus = data?.status;
+      const oldAssignee = previousProspect?.assigned_to;
+      const newAssignee = data?.assigned_to;
+
+      if (oldStatus && newStatus && oldStatus !== newStatus) {
+        fireCrmLeadStatusNotify({
+          lead_id: data.id,
+          business_name: data.business_name,
+          contact_person: data.contact_person,
+          mobile: data.mobile,
+          old_status: oldStatus,
+          new_status: newStatus,
+          remarks: data.notes || data.description,
+          actor_user_id: updaterUserId,
+          assigned_to: data.assigned_to,
+          created_by_user_id: data.created_by_user_id,
+          tenant_id: data.tenant_id,
+        }).catch(err => console.error('[useProspects] Status change email error:', err));
+      } else if (newAssignee && oldAssignee !== newAssignee) {
+        fireCrmLeadAssignedNotify({
+          lead_id: data.id,
+          business_name: data.business_name,
+          contact_person: data.contact_person,
+          mobile: data.mobile,
+          email: data.email,
+          city: data.city,
+          call_status: data.status,
+          assigned_to: newAssignee,
+          actor_user_id: updaterUserId,
+          created_by_user_id: data.created_by_user_id,
+          tenant_id: data.tenant_id,
+        }).catch(err => console.error('[useProspects] Assignment change email error:', err));
+      } else {
+        fireCrmLeadUpdatedNotify({
+          lead_id: data.id,
+          business_name: data.business_name,
+          contact_person: data.contact_person,
+          mobile: data.mobile,
+          email: data.email,
+          city: data.city,
+          call_status: data.status,
+          remarks: data.notes || data.description,
+          actor_user_id: updaterUserId,
+          assigned_to: data.assigned_to,
+          created_by_user_id: data.created_by_user_id,
+          tenant_id: data.tenant_id,
+        }).catch(err => console.error('[useProspects] Details update email error:', err));
+      }
     },
     onError: (error: Error) => {
       toast({ title: 'Failed to update lead', description: error.message, variant: 'destructive' });
@@ -621,14 +692,18 @@ export const useProspects = (callListId?: string, dataScope?: ProspectDataScope)
       const cachedProspects = queryClient.getQueryData<Prospect[]>(['prospects']) || [];
       const prospect = cachedProspects.find(p => p.id === prospectId) || prospects.find(p => p.id === prospectId);
       if (prospect) {
-        notifyProspectStakeholders(
-          'prospect_converted',
-          'Lead Converted to Prospect',
-          `Lead "${prospect.business_name}" has been converted to a prospect.`,
-          prospectId,
-          prospect.created_by_user_id,
-          prospect.assigned_to,
-        );
+        fireCrmLeadStatusNotify({
+          lead_id: prospect.id,
+          business_name: prospect.business_name,
+          contact_person: prospect.contact_person,
+          mobile: prospect.mobile,
+          old_status: prospect.status || 'new',
+          new_status: 'converted_to_lead',
+          remarks: 'Lead converted to prospect',
+          assigned_to: prospect.assigned_to,
+          created_by_user_id: prospect.created_by_user_id,
+          tenant_id: prospect.tenant_id,
+        }).catch(err => console.error('[useProspects] Convert notification error:', err));
       }
     },
     onError: (error: Error) => {

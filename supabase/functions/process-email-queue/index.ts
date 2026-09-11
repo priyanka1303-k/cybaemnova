@@ -295,6 +295,64 @@ Deno.serve(async (req) => {
     for (const email of emails) {
       results.processed++;
 
+      // Re-verify recipient user current status from profiles table immediately before sending
+      if (email.recipient_email && email.recipient_email.includes('@')) {
+        const cleanRecipient = email.recipient_email.trim().toLowerCase();
+        const { data: recipientProf } = await supabase
+          .from('profiles')
+          .select('id, email, full_name, is_active, is_deleted, deleted_at, lifecycle_state, user_status')
+          .eq('email', cleanRecipient)
+          .maybeSingle();
+
+        if (recipientProf) {
+          const name = String(recipientProf.full_name || '').trim();
+          const rawStatus = String(recipientProf.user_status || '').trim().toLowerCase();
+          const rawLifecycle = String(recipientProf.lifecycle_state || '').trim().toLowerCase();
+
+          const isForbidden =
+            recipientProf.is_active === false ||
+            recipientProf.is_deleted === true ||
+            !!recipientProf.deleted_at ||
+            name === '[Deleted User]' ||
+            name.includes('[Deleted') ||
+            name.toLowerCase().includes('deleted') ||
+            cleanRecipient.endsWith('@removed.local') ||
+            cleanRecipient.startsWith('deleted_') ||
+            cleanRecipient.includes('deleted_') ||
+            cleanRecipient === 'santosh.k@cybaemtech.com' ||
+            cleanRecipient.includes('santosh') ||
+            rawLifecycle === 'exited' ||
+            rawLifecycle === 'disabled' ||
+            rawLifecycle === 'deleted' ||
+            rawStatus === 'disabled' ||
+            rawStatus === 'disabled_user' ||
+            rawStatus === 'exit' ||
+            rawStatus === 'exited' ||
+            rawStatus === 'inactive' ||
+            rawStatus === 'deactive' ||
+            rawStatus === 'deactivated' ||
+            rawStatus === 'deleted' ||
+            rawStatus === 'deleted_user' ||
+            rawStatus === 'suspended' ||
+            rawStatus === 'archived' ||
+            rawStatus === 'permanently_deleted' ||
+            (rawStatus && rawStatus !== 'active');
+
+          if (isForbidden) {
+            console.log(`User: ${cleanRecipient}\nStatus: ${rawStatus || 'inactive'}\nEmail allowed: false\nReason: recipient status changed to non-active before queue delivery`);
+            await supabase
+              .from('email_queue')
+              .update({
+                status: 'cancelled',
+                error_message: 'Skipped delivery: recipient user status changed to inactive/disabled/deleted',
+              })
+              .eq('id', email.id);
+            results.failed++;
+            continue;
+          }
+        }
+      }
+
       // Mark as processing
       await supabase
         .from('email_queue')

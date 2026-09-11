@@ -130,26 +130,7 @@ const Tickets: React.FC = () => {
   }), [tickets]);
 
   const sortedTickets = useMemo(() => {
-    const statusWeight: Record<TicketStatus, number> = {
-      open: 1,
-      assigned: 2,
-      in_progress: 3,
-      waiting_customer: 4,
-      on_hold: 5,
-      resolved: 6,
-      closed: 7,
-    };
-
     return [...tickets].sort((a, b) => {
-      const isAClosed = a.status === 'resolved' || a.status === 'closed';
-      const isBClosed = b.status === 'resolved' || b.status === 'closed';
-
-      if (!isAClosed && isBClosed) return -1;
-      if (isAClosed && !isBClosed) return 1;
-
-      const weightDiff = (statusWeight[a.status] || 99) - (statusWeight[b.status] || 99);
-      if (weightDiff !== 0) return weightDiff;
-
       return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
   }, [tickets]);

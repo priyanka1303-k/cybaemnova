@@ -8,6 +8,7 @@ import {
 import { Loader2, Wand2, UserCheck, MapPin, Briefcase, BarChart3 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { fireCrmLeadAssignedNotify } from '@/lib/crmNotify';
 
 interface SmartAssignmentEngineProps {
   leadId: string;
@@ -135,13 +136,41 @@ export const SmartAssignmentEngine: React.FC<SmartAssignmentEngineProps> = ({
   const assignUser = async () => {
     if (!selectedUser) return;
     try {
-      // Add to lead_assignments
+      const { data: userData } = await supabase.auth.getUser();
+
+      // Add to lead_assignments junction table
       const { error } = await supabase.from('lead_assignments').upsert({
         lead_id: leadId,
         user_id: selectedUser,
       }, { onConflict: 'lead_id,user_id' });
 
       if (error) throw error;
+
+      // Update leads table assigned_to and fetch updated lead details
+      const { data: leadData } = await supabase
+        .from('leads')
+        .update({ assigned_to: selectedUser, last_updated_by: userData?.user?.id || null })
+        .eq('id', leadId)
+        .select('*')
+        .maybeSingle();
+
+      if (leadData) {
+        fireCrmLeadAssignedNotify({
+          lead_id: leadData.id,
+          business_name: leadData.business_name,
+          contact_person: leadData.contact_person,
+          mobile: leadData.mobile,
+          email: leadData.email,
+          city: leadData.city,
+          call_status: leadData.call_status,
+          expected_amount: leadData.expected_amount,
+          expected_currency: leadData.expected_currency,
+          assigned_to: selectedUser,
+          actor_user_id: userData?.user?.id,
+          created_by_user_id: leadData.created_by_user_id,
+          tenant_id: leadData.tenant_id,
+        }).catch(err => console.error('Smart assignment email error:', err));
+      }
 
       toast({ title: 'Prospect assigned successfully' });
       onAssigned?.();

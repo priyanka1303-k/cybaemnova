@@ -1,5 +1,8 @@
-import React, { useState, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import LeadDetailSheet from '@/components/leads/LeadDetailSheet';
+import EditLeadDialog from '@/components/leads/EditLeadDialog';
 import MainLayout from '@/components/layout/MainLayout';
 import { DataImportExportMenu, type ColumnDef } from '@/components/common/DataImportExportMenu';
 import { Card, CardContent } from '@/components/ui/card';
@@ -45,6 +48,72 @@ const ProspectIntelligence: React.FC = () => {
   const isAdmin = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'super_admin';
   const isManager = isAdmin || role === 'branch_manager' || role === 'sales_manager';
   const isLeadGenerator = role === 'lead_partner';
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [highlightLeadId, setHighlightLeadId] = useState<string | null>(null);
+  const [editingHighlightLead, setEditingHighlightLead] = useState<any>(null);
+
+  // Deep-linking: listen to URL search parameters (highlight, id, lead_id, leadId) from email notifications
+  useEffect(() => {
+    const hId = searchParams.get('highlight') || searchParams.get('id') || searchParams.get('lead_id') || searchParams.get('leadId');
+    if (hId) {
+      setHighlightLeadId(hId);
+    }
+  }, [searchParams]);
+
+  // Query single lead record by ID from `leads` table or `prospects` table fallback
+  const { data: highlightedLead } = useQuery({
+    queryKey: ['lead-highlight-single', highlightLeadId],
+    enabled: !!highlightLeadId,
+    queryFn: async () => {
+      const { data: leadRow } = await supabase
+        .from('leads')
+        .select('*')
+        .eq('id', highlightLeadId!)
+        .maybeSingle();
+
+      if (leadRow) return leadRow;
+
+      const { data: prospectRow } = await supabase
+        .from('prospects')
+        .select('*')
+        .eq('id', highlightLeadId!)
+        .maybeSingle();
+
+      if (prospectRow) {
+        return {
+          id: prospectRow.id,
+          lead_number: prospectRow.prospect_number || 100,
+          business_name: prospectRow.business_name,
+          contact_person: prospectRow.contact_person || '—',
+          mobile: prospectRow.mobile || '—',
+          email: prospectRow.email || null,
+          city: prospectRow.city || null,
+          call_status: prospectRow.status === 'converted_to_lead' ? 'new' : (prospectRow.status || 'new'),
+          lead_source: prospectRow.source || 'telecalling',
+          assigned_to: prospectRow.assigned_to,
+          created_by_user_id: prospectRow.created_by_user_id,
+          tenant_id: prospectRow.tenant_id,
+          created_at: prospectRow.created_at,
+          updated_at: prospectRow.updated_at,
+          remarks: prospectRow.description,
+        };
+      }
+      return null;
+    },
+  });
+
+  const handleCloseHighlightSheet = () => {
+    setHighlightLeadId(null);
+    if (searchParams.has('highlight') || searchParams.has('id') || searchParams.has('lead_id') || searchParams.has('leadId')) {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete('highlight');
+      newParams.delete('id');
+      newParams.delete('lead_id');
+      newParams.delete('leadId');
+      setSearchParams(newParams, { replace: true });
+    }
+  };
 
   // ── Intelligence Engine state
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -503,6 +572,26 @@ const ProspectIntelligence: React.FC = () => {
           queryClient.invalidateQueries({ queryKey: ['intelligence_prospects'] });
         }}
       />
+
+      {/* Email Link Deep-linked Lead Sheet */}
+      {highlightedLead && (
+        <LeadDetailSheet
+          lead={highlightedLead}
+          open={!!highlightedLead && !!highlightLeadId}
+          onOpenChange={(open) => !open && handleCloseHighlightSheet()}
+          onEdit={() => setEditingHighlightLead(highlightedLead)}
+          onConvert={() => {}}
+          canConvert={isAdmin || isManager}
+        />
+      )}
+
+      {editingHighlightLead && (
+        <EditLeadDialog
+          lead={editingHighlightLead}
+          open={!!editingHighlightLead}
+          onOpenChange={(open) => !open && setEditingHighlightLead(null)}
+        />
+      )}
     </MainLayout>
   );
 };

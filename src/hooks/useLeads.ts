@@ -7,6 +7,13 @@ import { useTenantFilter } from '@/hooks/useTenantFilter';
 import { fireNotificationEmail } from '@/lib/notificationEmail';
 import { notifyByRoles } from '@/lib/moduleNotifications';
 
+import { 
+  fireCrmLeadCreatedNotify, 
+  fireCrmLeadStatusNotify, 
+  fireCrmLeadAssignedNotify, 
+  fireCrmLeadUpdatedNotify 
+} from '@/lib/crmNotify';
+
 export const useLeads = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -165,33 +172,45 @@ export const useLeads = () => {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error('Not authenticated');
 
-      // Check if user is lead_partner
-      const { data: userRoleData } = await supabase
+      // Check user roles safely (support multi-role / external domain users)
+      const { data: userRoles } = await supabase
         .from('user_roles')
         .select('role')
-        .eq('user_id', userData.user.id)
-        .single();
+        .eq('user_id', userData.user.id);
 
-      const isPartner = userRoleData?.role === 'lead_partner';
+      const userRoleList = (userRoles || []).map((r: any) => r.role);
+      const isPartner = userRoleList.includes('lead_partner');
+      const primaryRole = userRoleList[0] || null;
 
-      // Get tenant_id from profile
+      // Get tenant_id from profile with fallback for external domain users
       const { data: profileData } = await supabase
         .from('profiles')
         .select('tenant_id')
         .eq('id', userData.user.id)
-        .single();
+        .maybeSingle();
 
-      if (!profileData?.tenant_id) throw new Error('No tenant assigned to your profile');
+      let tenantId = profileData?.tenant_id;
+      if (!tenantId) {
+        const { data: defaultTenant } = await supabase
+          .from('tenants')
+          .select('id')
+          .order('created_at', { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        tenantId = defaultTenant?.id;
+      }
+
+      if (!tenantId) throw new Error('No tenant available for lead creation');
 
       const { data, error } = await supabase
         .from('leads')
         .insert({ 
           ...leadData, 
-          tenant_id: profileData.tenant_id,
-          assigned_to: userData.user.id,
+          tenant_id: tenantId,
+          assigned_to: leadData.assigned_to || userData.user.id,
           partner_id: isPartner ? userData.user.id : (leadData.partner_id || null),
           created_by_user_id: userData.user.id,
-          created_by_role: userRoleData?.role || null,
+          created_by_role: primaryRole,
           client_id: leadData.client_id || null,
         })
         .select()
@@ -205,18 +224,23 @@ export const useLeads = () => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
       toast({ title: 'Prospect created successfully' });
 
-      // Trigger email notification (fire-and-forget)
-      supabase.functions.invoke('notify-new-lead', {
-        body: {
-          lead_id: data.id,
-          business_name: data.business_name,
-          contact_person: data.contact_person,
-          mobile: data.mobile,
-          city: data.city,
-          lead_source: data.lead_source,
-          created_by_user_id: data.created_by_user_id,
-        },
-      }).catch(err => console.error('Lead notification error:', err));
+      // Trigger email notification via crmNotify
+
+      fireCrmLeadCreatedNotify({
+        lead_id: data.id,
+        business_name: data.business_name,
+        contact_person: data.contact_person,
+        mobile: data.mobile,
+        email: data.email,
+        city: data.city,
+        lead_source: data.lead_source,
+        call_status: data.call_status,
+        expected_amount: data.expected_amount,
+        expected_currency: data.expected_currency,
+        assigned_to: data.assigned_to,
+        created_by_user_id: data.created_by_user_id,
+        tenant_id: data.tenant_id,
+      }).catch(err => console.error('CRM Lead creation email error:', err));
 
       // Auto-trigger AI enrichment for the linked prospect (fire-and-forget)
       if (data.prospect_id) {
@@ -240,10 +264,10 @@ export const useLeads = () => {
 
   const updateLead = useMutation({
     mutationFn: async ({ id, ...leadData }: any) => {
-      // Check if lead can be edited (state machine enforcement)
+      // Check if lead can be edited (state machine enforcement) and fetch previous state
       const { data: existingLead, error: fetchError } = await supabase
         .from('leads')
-        .select('is_converted, is_archived, call_status')
+        .select('*')
         .eq('id', id)
         .single();
 
@@ -277,56 +301,118 @@ export const useLeads = () => {
         .single();
 
       if (error) throw error;
-      return data;
+      return { previousLead: existingLead, data, updaterUserId: userData?.user?.id };
     },
-    onSuccess: (data: any) => {
+    onSuccess: ({ previousLead, data, updaterUserId }: any) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       toast({ title: 'Prospect updated successfully' });
 
-      // Notify assigned user, creator, and admin roles about lead update
-      supabase.auth.getUser().then(({ data: ud }) => {
-        if (ud.user && data) {
-          const updaterId = ud.user.id;
-          // Notify assigned sales exec if different from updater
-          const additionalIds = [data.assigned_to, data.created_by_user_id].filter(
-            (id: string) => id && id !== updaterId
-          );
+      // Detect changes
+      const oldStatus = previousLead?.call_status;
+      const newStatus = data?.call_status;
+      const oldAssignee = previousLead?.assigned_to;
+      const newAssignee = data?.assigned_to;
 
-          notifyByRoles({
-            roles: ['admin', 'tenant_admin', 'sales_manager', 'branch_manager'],
-            additionalUserIds: additionalIds,
-            eventType: 'lead_updated',
-            title: '📝 Prospect Updated',
-            message: `Prospect "${data.business_name}" has been updated.`,
-            module: 'leads',
-            entityId: data.id,
-            entityType: 'lead',
-            tenantId: data.tenant_id || undefined,
-          });
-        }
-      });
+      // 1. If status changed, fire status email notification
+      if (oldStatus && newStatus && oldStatus !== newStatus) {
+        fireCrmLeadStatusNotify({
+          lead_id: data.id,
+          business_name: data.business_name,
+          contact_person: data.contact_person,
+          mobile: data.mobile,
+          old_status: oldStatus,
+          new_status: newStatus,
+          remarks: data.remarks,
+          actor_user_id: updaterUserId,
+          assigned_to: data.assigned_to,
+          created_by_user_id: data.created_by_user_id,
+          tenant_id: data.tenant_id,
+        }).catch(err => console.error('Lead status notification error:', err));
+      }
+
+      // 2. If assignee changed/reassigned, fire lead assigned email notification
+      if (newAssignee && oldAssignee !== newAssignee) {
+        fireCrmLeadAssignedNotify({
+          lead_id: data.id,
+          business_name: data.business_name,
+          contact_person: data.contact_person,
+          mobile: data.mobile,
+          email: data.email,
+          city: data.city,
+          call_status: data.call_status,
+          expected_amount: data.expected_amount,
+          expected_currency: data.expected_currency,
+          assigned_to: newAssignee,
+          actor_user_id: updaterUserId,
+          created_by_user_id: data.created_by_user_id,
+          tenant_id: data.tenant_id,
+        }).catch(err => console.error('Lead assignment notification error:', err));
+      }
+
+      // 3. If general details/remarks updated (and status/assignee were NOT changed)
+      if (oldStatus === newStatus && oldAssignee === newAssignee) {
+        fireCrmLeadUpdatedNotify({
+          lead_id: data.id,
+          business_name: data.business_name,
+          contact_person: data.contact_person,
+          mobile: data.mobile,
+          email: data.email,
+          city: data.city,
+          call_status: data.call_status,
+          remarks: data.remarks,
+          actor_user_id: updaterUserId,
+          assigned_to: data.assigned_to,
+          created_by_user_id: data.created_by_user_id,
+          tenant_id: data.tenant_id,
+        }).catch(err => console.error('Lead detail update notification error:', err));
+      }
     },
   });
 
   // Mark lead as converted (when converting to closure)
   const convertLead = useMutation({
     mutationFn: async (id: string) => {
+      const { data: existingLead } = await supabase
+        .from('leads')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
+
+      const { data: userData } = await supabase.auth.getUser();
+
       const { data, error } = await supabase
         .from('leads')
         .update({ 
           is_converted: true, 
           converted_at: new Date().toISOString(),
-          call_status: 'won' 
+          call_status: 'won',
+          last_updated_by: userData?.user?.id || null
         })
         .eq('id', id)
         .select()
         .single();
 
       if (error) throw error;
-      return data;
+      return { previousLead: existingLead, data, updaterUserId: userData?.user?.id };
     },
-    onSuccess: () => {
+    onSuccess: ({ previousLead, data, updaterUserId }: any) => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
+
+      if (data && previousLead?.call_status !== 'won') {
+        fireCrmLeadStatusNotify({
+          lead_id: data.id,
+          business_name: data.business_name,
+          contact_person: data.contact_person,
+          mobile: data.mobile,
+          old_status: previousLead?.call_status || 'new',
+          new_status: 'won',
+          remarks: 'Lead converted to closure / won deal',
+          actor_user_id: updaterUserId,
+          assigned_to: data.assigned_to,
+          created_by_user_id: data.created_by_user_id,
+          tenant_id: data.tenant_id,
+        }).catch(err => console.error('Convert lead status notification error:', err));
+      }
     },
   });
 

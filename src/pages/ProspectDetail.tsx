@@ -326,7 +326,7 @@ const ProspectDetail: React.FC = () => {
 
           {/* Comments */}
           <TabsContent value="comments">
-            <EntityComments entityType="prospect" entityId={prospect.id} />
+            <EntityComments entityType="prospect" entityId={prospect.id} relatedEntityId={prospect.converted_lead_id} />
           </TabsContent>
 
           {/* Enrichment */}

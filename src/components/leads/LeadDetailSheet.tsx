@@ -343,7 +343,7 @@ const LeadDetailSheet: React.FC<LeadDetailSheetProps> = ({
             </TabsContent>
 
             <TabsContent value="comments" className="mt-4">
-              <EntityComments entityType="lead" entityId={lead.id} />
+              <EntityComments entityType="lead" entityId={lead.id} relatedEntityId={lead.prospect_id} />
             </TabsContent>
 
             <TabsContent value="ai" className="mt-4">

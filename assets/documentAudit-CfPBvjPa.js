@@ -1,1 +1,0 @@
-import{s as o}from"./index-C-EchpMX.js";async function c(a){try{const{data:t}=await o.auth.getUser();await o.from("document_action_log").insert({tenant_id:a.tenantId,doc_type:a.docType,doc_id:a.docId,action:a.action,performed_by:t.user?.id??null,metadata:a.metadata??{}})}catch(t){console.warn("logDocumentAction failed",t)}}export{c as l};

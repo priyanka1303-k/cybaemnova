@@ -579,12 +579,13 @@ export function applyProspectFilters(prospects: Prospect[], filters: ProspectFil
   return prospects.filter(p => {
     // Search
     if (filters.search) {
-      const q = filters.search.toLowerCase();
+      const q = filters.search.toLowerCase().trim();
       const matchesSearch =
-        p.business_name.toLowerCase().includes(q) ||
-        p.mobile.includes(q) ||
-        (p.contact_person?.toLowerCase().includes(q)) ||
-        (p.email?.toLowerCase().includes(q));
+        (p.business_name?.toLowerCase() || '').includes(q) ||
+        (p.mobile || '').includes(q) ||
+        (p.contact_person?.toLowerCase() || '').includes(q) ||
+        (p.email?.toLowerCase() || '').includes(q) ||
+        (p.city?.toLowerCase() || '').includes(q);
       if (!matchesSearch) return false;
     }
 

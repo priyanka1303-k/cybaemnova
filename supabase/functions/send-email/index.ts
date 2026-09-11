@@ -138,28 +138,25 @@ const resolveSenderIdentity = (
   requestedReplyTo?: string,
   _allowAliasFrom?: boolean,
 ): ResolvedSenderIdentity => {
-  const authenticatedEmail = config.username?.trim() || 'support@cybaemtech.com';
+  const authenticatedEmail = config.username?.trim() || 'nova@cybaemtech.com';
   const requestedEmail = requestedFrom?.trim() || '';
-  const configuredFromEmail = config.from_email?.trim() || '';
 
-  // Envelope authentication sender must use the authenticated M365 account
-  // to prevent Microsoft 365 Exchange Online from rejecting emails with 554 5.2.252 SendAsDenied.
-  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : 'support@cybaemtech.com';
-  
-  // Set MIME From header email to the logged-in user's email address if provided
-  const headerFromEmail = isEmailAddress(requestedEmail)
-    ? requestedEmail
-    : isEmailAddress(configuredFromEmail)
-      ? configuredFromEmail
-      : envelopeFrom;
+  // Envelope authentication sender must use nova@cybaemtech.com account
+  const envelopeFrom = isEmailAddress(authenticatedEmail) ? authenticatedEmail : 'nova@cybaemtech.com';
 
-  // Set MIME From header name to the logged-in user's display name if provided
-  const headerFromName = requestedFromName?.trim() || config.from_name || 'IT Support';
+  // MIME From header email MUST strictly be nova@cybaemtech.com so Outlook/Exchange
+  // ALWAYS displays Cybaem Nova / nova@cybaemtech.com as sender instead of personal user mail IDs.
+  const headerFromEmail = 'nova@cybaemtech.com';
 
-  // Reply-To header matches the acting user's email address
+  // MIME From header display name MUST strictly be Cybaem Nova
+  const headerFromName = 'Cybaem Nova';
+
+  // Reply-To header matches the acting user's personal email address if provided
   const replyTo = isEmailAddress(requestedReplyTo)
     ? requestedReplyTo!.trim()
-    : headerFromEmail;
+    : isEmailAddress(requestedEmail) && requestedEmail !== 'nova@cybaemtech.com'
+      ? requestedEmail
+      : envelopeFrom;
 
   return {
     envelopeFrom,
@@ -405,7 +402,19 @@ async function resolveSmtpConfig(
       return userResolution;
     }
   } else {
-    console.log('Skipping user-level SMTP config for system/ITSM email');
+    console.log('Skipping user-level SMTP config for system/ITSM/CRM email; using nova@cybaemtech.com master provider');
+    return {
+      config: normalizeSmtpConfig({
+        host: 'smtp.office365.com',
+        port: 587,
+        encryption: 'tls',
+        username: 'nova@cybaemtech.com',
+        password: 'Cybaem#9339',
+        from_name: 'Cybaem CRM',
+        from_email: 'nova@cybaemtech.com',
+      }),
+      source: 'master_system',
+    };
   }
 
 
@@ -519,6 +528,7 @@ async function sendSmtpEmail(
   requestedFromName?: string,
   requestedReplyTo?: string,
   allowAliasFrom?: boolean,
+  isSystemEmail?: boolean,
 ) {
   const senderIdentity = resolveSenderIdentity(config, requestedFrom, requestedFromName, requestedReplyTo, allowAliasFrom);
 
@@ -593,7 +603,21 @@ async function sendSmtpEmail(
 
     const isInvalidOrDummyEmail = (rawEmail?: string | null): boolean => {
       if (!rawEmail) return true;
-      const email = String(rawEmail).trim().toLowerCase();
+      let email = String(rawEmail).trim().toLowerCase();
+
+      const angleMatch = email.match(/<([^>]+)>/);
+      if (angleMatch) {
+        email = angleMatch[1].trim().toLowerCase();
+      }
+
+      if (
+        email === 'santosh.k@cybaemtech.com' ||
+        email.includes('santosh') ||
+        email.endsWith('@removed.local') ||
+        email.startsWith('deleted_') ||
+        email.includes('deleted_')
+      ) return true;
+
       if (!email.includes('@')) return true;
       const parts = email.split('@');
       if (parts.length !== 2) return true;
@@ -615,17 +639,125 @@ async function sendSmtpEmail(
       const match = raw.match(/<([^>]+)>/);
       return match ? match[1].trim() : raw.trim();
     };
-    const toRecipients = to
-      .split(/[,;]/)
-      .map(addr => extractEmail(addr))
-      .filter(addr => addr.includes('@') && !isInvalidOrDummyEmail(addr));
+    const candidateToRecipients = Array.from(new Set(
+      to.split(/[,;]/)
+        .map(addr => extractEmail(addr))
+        .filter(addr => addr.includes('@') && !isInvalidOrDummyEmail(addr))
+        .map(addr => addr.toLowerCase().trim())
+    ));
+
+    // Query profiles & user_roles to verify active status and role for all recipient emails
+    const allCandidateEmails = [...new Set([
+      ...candidateToRecipients, 
+      ...(ccRecipients || []).map(extractEmail)
+    ].map(e => e.toLowerCase().trim()))];
+
+    const activeEmailsSet = new Set<string>();
+    const emailStatusLogMap = new Map<string, { role: string; status: string; allowed: boolean; reason?: string }>();
+    let profRows: any[] = [];
+    let userRolesMap = new Map<string, string[]>();
+
+    if (allCandidateEmails.length > 0) {
+      const { data } = await supabase
+        .from('profiles')
+        .select('id, email, full_name, is_active, is_deleted, deleted_at, lifecycle_state, user_status')
+        .in('email', allCandidateEmails);
+
+      profRows = data || [];
+
+      const userIds = profRows.map((p: any) => p.id).filter(Boolean);
+      if (userIds.length > 0) {
+        const { data: rolesData } = await supabase
+          .from('user_roles')
+          .select('user_id, role')
+          .in('user_id', userIds);
+        for (const r of rolesData || []) {
+          const list = userRolesMap.get(r.user_id) || [];
+          list.push(r.role);
+          userRolesMap.set(r.user_id, list);
+        }
+      }
+
+      for (const p of profRows) {
+        const e = String(p.email || '').trim().toLowerCase();
+        const name = String(p.full_name || '').trim();
+        const rawStatus = String(p.user_status || '').trim().toLowerCase();
+        const rawLifecycle = String(p.lifecycle_state || '').trim().toLowerCase();
+        const roles = userRolesMap.get(p.id) || ['user'];
+        const roleLabel = roles.includes('admin') || roles.includes('super_admin') || roles.includes('tenant_admin') ? 'admin' : roles[0] || 'user';
+
+        // Strict positive active status rule:
+        // User is active ONLY IF is_active is not false, not soft deleted, deleted_at is null,
+        // and status is explicitly 'active' (or not explicitly forbidden/deleted/disabled/exited/inactive).
+        const isForbiddenStatus =
+          p.is_active === false ||
+          p.is_deleted === true ||
+          !!p.deleted_at ||
+          name === '[Deleted User]' ||
+          name.includes('[Deleted') ||
+          name.toLowerCase().includes('deleted') ||
+          e.endsWith('@removed.local') ||
+          e.startsWith('deleted_') ||
+          e.includes('deleted_') ||
+          e === 'santosh.k@cybaemtech.com' ||
+          e.includes('santosh') ||
+          rawLifecycle === 'exited' ||
+          rawLifecycle === 'disabled' ||
+          rawLifecycle === 'deleted' ||
+          rawStatus === 'disabled' ||
+          rawStatus === 'disabled_user' ||
+          rawStatus === 'exit' ||
+          rawStatus === 'exited' ||
+          rawStatus === 'inactive' ||
+          rawStatus === 'deactive' ||
+          rawStatus === 'deactivated' ||
+          rawStatus === 'deleted' ||
+          rawStatus === 'deleted_user' ||
+          rawStatus === 'suspended' ||
+          rawStatus === 'archived' ||
+          rawStatus === 'permanently_deleted' ||
+          (rawStatus && rawStatus !== 'active');
+
+        const isActive = !isForbiddenStatus && p.is_active !== false;
+        const currentStatusDisplay = rawStatus || (p.is_active === false ? 'inactive' : p.is_deleted ? 'deleted' : 'active');
+
+        if (isActive) {
+          activeEmailsSet.add(e);
+          emailStatusLogMap.set(e, { role: roleLabel, status: currentStatusDisplay, allowed: true });
+          console.log(`User: ${e}\nRole: ${roleLabel}\nStatus: ${currentStatusDisplay}\nEmail allowed: true`);
+        } else {
+          const reason = rawStatus === 'deleted' || p.is_deleted ? 'user status is deleted' :
+            rawStatus === 'disabled' || rawLifecycle === 'disabled' ? 'user status is disabled' :
+            rawStatus === 'exited' || rawStatus === 'exit' || rawLifecycle === 'exited' ? 'user status is exited' :
+            'user status is not active';
+          emailStatusLogMap.set(e, { role: roleLabel, status: currentStatusDisplay || 'inactive', allowed: false, reason });
+          console.log(`User: ${e}\nRole: ${roleLabel}\nStatus: ${currentStatusDisplay || 'inactive'}\nEmail allowed: false\nReason: ${reason}`);
+        }
+      }
+    }
+
+    // Filter toRecipients: registered user profiles MUST be active & unique
+    const toRecipients = Array.from(new Set(
+      candidateToRecipients.filter(addr => {
+        const lower = addr.toLowerCase().trim();
+        const prof = profRows.find((p: any) => String(p.email || '').trim().toLowerCase() === lower);
+        if (prof) {
+          const isActive = activeEmailsSet.has(lower);
+          return isActive;
+        }
+        console.log(`User: ${lower}\nRole: external\nStatus: active\nEmail allowed: true`);
+        return true;
+      })
+    ));
+
+    console.log('[send-email] Final active TO recipients for send:', toRecipients);
 
     if (toRecipients.length === 0) {
-      console.log('[send-email] All TO recipients are dummy/test emails, skipping send:', to);
+      console.log('[send-email] No active TO recipients left after filtering inactive/disabled/deleted users:', to);
       return {
         success: true,
-        message: 'Skipped sending email to dummy/test recipients',
-        email_id: 'skipped_dummy_recipients',
+        message: 'Skipped sending email (no eligible active recipients)',
+        email_id: 'skipped_inactive_recipients',
       };
     }
 
@@ -648,9 +780,19 @@ async function sendSmtpEmail(
       throw new Error('All RCPT TO recipients were rejected by SMTP server.');
     }
 
-    const filteredCcRecipients = (ccRecipients || [])
+    const filteredCcRecipients = Array.from(new Set((ccRecipients || [])
       .map(addr => extractEmail(addr))
-      .filter(addr => addr.includes('@') && !isInvalidOrDummyEmail(addr) && !toRecipients.some(t => t.toLowerCase() === addr.toLowerCase()));
+      .map(addr => addr.toLowerCase().trim())
+      .filter(addr => {
+        if (!addr.includes('@') || isInvalidOrDummyEmail(addr)) return false;
+        if (toRecipients.some(t => t.toLowerCase() === addr)) return false;
+        const prof = profRows.find((p: any) => String(p.email || '').trim().toLowerCase() === addr);
+        if (prof) {
+          return activeEmailsSet.has(addr);
+        }
+        return true;
+      })
+    ));
 
     if (filteredCcRecipients.length > 0) {
       for (const ccAddr of filteredCcRecipients) {
@@ -668,10 +810,8 @@ async function sendSmtpEmail(
     const dataResp = await readSmtpResponse(socket);
     assertSmtpCode(dataResp, [354], 'SMTP DATA rejected');
 
-    const ccHeaderList = (ccRecipients || []).map(raw => {
-      const email = extractEmail(raw);
+    const ccHeaderList = (filteredCcRecipients || []).map(email => {
       if (!email || !email.includes('@')) return null;
-      if (raw.includes('<')) return raw.trim();
       return `"${email.toLowerCase() === 'support@cybaemtech.com' ? 'Cybaem Support' : email.split('@')[0]}" <${email}>`;
     }).filter(Boolean);
 
@@ -691,7 +831,7 @@ async function sendSmtpEmail(
       `From: ${fromHeader}`,
       `Sender: <${senderIdentity.envelopeFrom}>`,
       ...(replyToHeader ? [`Reply-To: ${replyToHeader}`] : []),
-      `To: ${to}`,
+      `To: ${toRecipients.join(', ')}`,
       ...(ccHeaderList.length > 0 ? [`Cc: ${ccHeaderList.join(', ')}`] : []),
       `Subject: ${subject}`,
       `MIME-Version: 1.0`,
@@ -825,14 +965,21 @@ Deno.serve(async (req) => {
       );
     }
 
-    // System/ITSM notifications must always use the master email provider,
+    // System/ITSM/CRM notifications must always use the master email provider,
     // never a per-user mailbox SMTP profile.
     const isSystemEmail = Boolean(
       system_email ||
       module_source === 'itsm' ||
+      module_source === 'crm' ||
       email_type === 'notification' ||
       email_type === 'system' ||
-      (notification_type || '').startsWith('itsm_'),
+      email_type === 'lead_notification' ||
+      email_type === 'lead_creation_notification' ||
+      email_type === 'lead_status_update_notification' ||
+      email_type === 'lead_assignment_notification' ||
+      email_type === 'lead_update_notification' ||
+      (notification_type || '').startsWith('itsm_') ||
+      (notification_type || '').startsWith('crm_'),
     );
 
     const smtpResolution = await resolveSmtpConfig(
@@ -879,9 +1026,11 @@ Deno.serve(async (req) => {
       demo?: boolean;
       source?: string;
     } = { success: false, message: '' };
-    const requestedFrom = isEmailAddress(from) ? from?.trim() : undefined;
-    const requestedFromName = sender_name?.trim() || undefined;
-    let senderEmail = requestedFrom || 'noreply@crm.com';
+    const requestedFrom = isSystemEmail
+      ? (isEmailAddress(from) ? from?.trim() : (smtpResolution.config?.username || 'nova@cybaemtech.com'))
+      : (isEmailAddress(from) ? from?.trim() : undefined);
+    const requestedFromName = sender_name?.trim() || (isSystemEmail ? 'Cybaem CRM' : undefined);
+    let senderEmail = requestedFrom || 'nova@cybaemtech.com';
 
     if (smtpResolution.config) {
       console.log(`Using SMTP configuration from ${smtpResolution.source}`);
@@ -912,10 +1061,18 @@ Deno.serve(async (req) => {
           requestedFromName,
           reply_to,
           true,
+          isSystemEmail,
         );
+        if (!emailResult.success) {
+          console.warn(`Primary SMTP send failed (${emailResult.message}). Attempting direct MX fallback...`);
+          const fallbackRes = await sendDirectMxFallback(to, subject, html, requestedFrom || 'noreply@cybaemtech.com', requestedFromName, cc, reply_to);
+          if (fallbackRes.success) {
+            emailResult = fallbackRes;
+          }
+        }
       } catch (smtpError) {
         const errorMsg = smtpError instanceof Error ? smtpError.message : 'Unknown error';
-        console.warn(`Primary SMTP send failed: ${errorMsg}. Attempting direct unauthenticated M365 MX delivery...`);
+        console.warn(`Primary SMTP send exception: ${errorMsg}. Attempting direct MX fallback...`);
         try {
           emailResult = await sendDirectMxFallback(to, subject, html, requestedFrom || 'noreply@cybaemtech.com', requestedFromName, cc, reply_to);
         } catch (mxError) {

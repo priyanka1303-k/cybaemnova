@@ -113,14 +113,45 @@ async function fallbackClientNotify(payload: ItsmNotifyPayload, actorId?: string
     if (assigneeIds.size > 0) {
       const { data: profs } = await supabase
         .from('profiles')
-        .select('full_name, email')
+        .select('full_name, email, is_active, is_deleted, deleted_at, lifecycle_state, user_status')
         .in('id', Array.from(assigneeIds));
       for (const p of profs || []) {
-        if (p.email && p.email.includes('@') && !p.email.endsWith('.local')) {
+        if (!p.email || !p.email.includes('@') || p.email.endsWith('.local')) continue;
+
+        const emailLower = p.email.trim().toLowerCase();
+        const nameLower = (p.full_name || '').toLowerCase();
+        const userStatusLower = (p.user_status || '').toLowerCase();
+        const lifecycleLower = (p.lifecycle_state || '').toLowerCase();
+
+        const isDeactivated =
+          p.is_active === false ||
+          p.is_deleted === true ||
+          !!p.deleted_at ||
+          nameLower.includes('[deleted') ||
+          nameLower.includes('deleted') ||
+          emailLower.startsWith('deleted_') ||
+          emailLower.includes('deleted_') ||
+          emailLower.includes('santosh') ||
+          lifecycleLower === 'exited' ||
+          lifecycleLower === 'disabled' ||
+          userStatusLower === 'disabled' ||
+          userStatusLower === 'disabled_user' ||
+          userStatusLower === 'exit' ||
+          userStatusLower === 'exited' ||
+          userStatusLower === 'inactive' ||
+          userStatusLower === 'deactive' ||
+          userStatusLower === 'deactivated' ||
+          userStatusLower === 'deleted' ||
+          userStatusLower.includes('delete') ||
+          userStatusLower === 'permanently_deleted';
+
+        if (!isDeactivated) {
           assigneeProfiles.push({
             full_name: p.full_name || p.email.split('@')[0],
             email: p.email,
           });
+        } else {
+          console.log(`[itsmNotify] Inactive/deleted assignee excluded from ITSM notification: ${emailLower}`);
         }
       }
     }
@@ -269,7 +300,7 @@ async function fallbackClientNotify(payload: ItsmNotifyPayload, actorId?: string
       html,
       from: fromEmail,
       reply_to: 'support@cybaemtech.com',
-      sender_name: actorName || 'Cybaem Tech Support',
+      sender_name: 'Cybaem Tech Pvt. Ltd.',
       allow_alias_from: true,
       system_email: true,
       email_type: 'itsm_notification',

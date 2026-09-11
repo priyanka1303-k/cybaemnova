@@ -53,9 +53,9 @@ const DailyCallingTracker: React.FC = () => {
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
         return (
-          log.business_name.toLowerCase().includes(query) ||
-          log.mobile.includes(query) ||
-          (log.contact_person?.toLowerCase().includes(query) || false)
+          (log.business_name?.toLowerCase() || '').includes(query) ||
+          (log.mobile || '').includes(query) ||
+          (log.contact_person?.toLowerCase() || '').includes(query)
         );
       }
       

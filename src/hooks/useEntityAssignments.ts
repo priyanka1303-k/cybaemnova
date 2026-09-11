@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { fireCrmLeadAssignedNotify } from '@/lib/crmNotify';
 
 export interface EntityAssignment {
   id: string;
@@ -81,6 +82,34 @@ export const useEntityAssignments = (entityType: EntityType, entityId?: string) 
 
       const { error } = await supabase.from(table as any).insert([row]);
       if (error) throw error;
+
+      // If entity is a lead, also sync leads.assigned_to and fire assignment email
+      if (entityType === 'lead' && entityId) {
+        const { data: leadData } = await supabase
+          .from('leads')
+          .update({ assigned_to: userId, last_updated_by: user?.id || null })
+          .eq('id', entityId)
+          .select('*')
+          .maybeSingle();
+
+        if (leadData) {
+          fireCrmLeadAssignedNotify({
+            lead_id: leadData.id,
+            business_name: leadData.business_name,
+            contact_person: leadData.contact_person,
+            mobile: leadData.mobile,
+            email: leadData.email,
+            city: leadData.city,
+            call_status: leadData.call_status,
+            expected_amount: leadData.expected_amount,
+            expected_currency: leadData.expected_currency,
+            assigned_to: userId,
+            actor_user_id: user?.id,
+            created_by_user_id: leadData.created_by_user_id,
+            tenant_id: leadData.tenant_id,
+          }).catch(err => console.error('Assignment email error:', err));
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey });

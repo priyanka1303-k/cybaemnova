@@ -426,7 +426,7 @@ const defaultNavByRole: Record<string, string[]> = {
   sales_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/calls', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/tasks', '/time-tracking', '/team-directory', '/incentives', '/performance', '/documentation', '/visit-management'],
   sales_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/calls', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/sales/forecasting', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory', '/documentation'],
   client: ['/dashboard'],
-  lead_partner: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/calling'],
+  lead_partner: ['/dashboard', '/leads'],
   project_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/team-workload', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/clients', '/contacts', '/team-directory', '/documents', '/support'],
   technical_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/team-directory', '/support', '/assets', '/amc', '/it-operations', '/visit-management', '/itsm/engineer/dashboard', '/itsm/support/dashboard', '/itsm/support/tickets', '/itsm/support/sla', '/itsm/support/knowledge-base', '/itsm/support/announcements', '/itsm/assets/allocation', '/itsm/assets/inventory', '/itsm/assets/procurement', '/itsm/monitoring/alerts', '/itsm/monitoring/incidents', '/itsm/monitoring/server-health', '/itsm/service/catalog', '/itsm/service/changes', '/itsm/service/problems', '/itsm/service/maintenance', '/itsm/reports', '/itsm/analytics/tickets', '/itsm/analytics/sla', '/itsm/analytics/engineers', '/itsm/analytics/assets', '/itsm/analytics/categories', '/itsm/admin/categories', '/itsm/admin/notifications', '/itsm/admin/branding', '/itsm/known-errors', '/itsm/service/change-calendar', '/itsm/releases', '/itsm/reports/change-problem', '/itsm/field/my-visits'],
   finance: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/contacts', '/reports', '/team-directory', '/billing', '/sales/quotation-workflow', '/finance', '/finance/sales-orders', '/finance/invoices', '/finance/payments', '/finance/reports', '/finance/ledger', '/finance/quotations', '/finance/proforma', '/finance/recurring', '/finance/subscriptions', '/finance/credit-notes', '/finance/expenses', '/finance/tax', '/finance/templates', '/finance/brands', '/finance/portal'],
@@ -450,7 +450,7 @@ const defaultNavByRole: Record<string, string[]> = {
 };
 
 // Relationship Hub (/contacts) — accessible to ALL sales roles within tenant
-['sales_executive', 'sales_manager', 'branch_manager', 'lead_partner', 'n'].forEach((roleKey) => {
+['sales_executive', 'sales_manager', 'branch_manager'].forEach((roleKey) => {
   if (defaultNavByRole[roleKey] && !defaultNavByRole[roleKey].includes('/contacts')) {
     defaultNavByRole[roleKey].push('/contacts');
   }
@@ -581,8 +581,8 @@ const Sidebar: React.FC = () => {
     }
 
     // Lead partner: strict whitelist
-    if (hasAnyRole('lead_partner') && !hasAnyRole('sales_executive', 'sales_manager', 'branch_manager')) {
-      return ['/dashboard', '/leads', '/prospect-intelligence', '/calling', '/calls', '/my-tasks', '/my-time-tracker', '/contacts'].includes(item.path);
+    if (hasAnyRole('lead_partner') && !hasAnyRole('sales_executive', 'sales_manager', 'branch_manager', 'admin', 'tenant_admin', 'founder', 'super_admin')) {
+      return ['/dashboard', '/leads'].includes(item.path);
     }
 
     // --- Department-specific gates FIRST (these are role-restricted regardless of plan) ---

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { MessageSquare, Send, MoreVertical, Pencil, Trash2, Loader2 } from 'lucide-react';
@@ -11,6 +12,8 @@ import { formatDistanceToNow } from 'date-fns';
 interface EntityCommentsProps {
   entityType: 'lead' | 'prospect';
   entityId: string;
+  relatedEntityId?: string;
+  additionalEntityIds?: string[];
   className?: string;
 }
 
@@ -49,8 +52,13 @@ const CommentItem: React.FC<{
         </AvatarFallback>
       </Avatar>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="text-sm font-medium">{comment.user?.full_name || 'Unknown'}</span>
+          {comment.badge_label && (
+            <Badge variant="secondary" className="text-[10px] py-0 px-1.5 font-normal shrink-0">
+              {comment.badge_label}
+            </Badge>
+          )}
           <span className="text-xs text-muted-foreground">
             {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
           </span>
@@ -114,10 +122,17 @@ const CommentItem: React.FC<{
 export const EntityComments: React.FC<EntityCommentsProps> = ({
   entityType,
   entityId,
+  relatedEntityId,
+  additionalEntityIds,
   className,
 }) => {
   const [newComment, setNewComment] = useState('');
   const bottomRef = useRef<HTMLDivElement>(null);
+  const extraIds = [
+    relatedEntityId,
+    ...(additionalEntityIds || []),
+  ].filter(Boolean) as string[];
+
   const {
     comments,
     isLoading,
@@ -126,7 +141,7 @@ export const EntityComments: React.FC<EntityCommentsProps> = ({
     deleteComment,
     canEditComment,
     canDeleteComment,
-  } = useEntityComments(entityType, entityId);
+  } = useEntityComments(entityType, entityId, extraIds);
 
   // Scroll to bottom on new comments
   useEffect(() => {

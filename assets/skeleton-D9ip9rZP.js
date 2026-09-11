@@ -1,0 +1,1 @@
+import{j as s}from"./react-DgzVPHlG.js";import{v as t}from"./index-FqDvNncH.js";function n({className:m,variant:e="shimmer",...r}){return s.jsx("div",{className:t("rounded-md bg-muted",e==="shimmer"?"animate-shimmer":"animate-pulse",m),...r})}export{n as S};

@@ -99,7 +99,7 @@ export const DEFAULT_NAV_BY_ROLE: Record<string, string[]> = {
   sales_executive: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/calls', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/tasks', '/time-tracking', '/team-directory', '/incentives', '/performance', '/visit-management'],
   sales_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/prospect-intelligence', '/calling', '/calls', '/leads', '/closures', '/sales/tasks', '/sales/quotation-workflow', '/sales/proposal-builder', '/sales/forecasting', '/tasks', '/time-tracking', '/reports/utilization', '/performance', '/incentives', '/team-directory', '/finance', '/finance/quotations', '/finance/sales-orders', '/finance/invoices', '/finance/payments', '/finance/reports', '/finance/ledger', '/finance/subscriptions', '/finance/recurring', '/finance/proforma', '/finance/credit-notes', '/finance/expenses', '/finance/tax', '/finance/portal'],
   client: ['/dashboard'],
-  lead_partner: ['/dashboard', '/my-tasks', '/my-time-tracker', '/leads', '/prospect-intelligence', '/calling'],
+  lead_partner: ['/dashboard', '/leads'],
   project_manager: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/clients', '/team-directory', '/documents', '/support'],
   technical_engineer: ['/dashboard', '/my-tasks', '/my-time-tracker', '/projects', '/tasks', '/time-tracking', '/delivery', '/delivery-management', '/reports/utilization', '/team-directory', '/support', '/assets', '/amc', '/it-operations', '/visit-management', '/itsm/engineer/dashboard', '/itsm/support/dashboard', '/itsm/support/tickets', '/itsm/support/sla', '/itsm/support/knowledge-base', '/itsm/support/announcements', '/itsm/assets/allocation', '/itsm/assets/inventory', '/itsm/assets/procurement', '/itsm/monitoring/alerts', '/itsm/monitoring/incidents', '/itsm/monitoring/server-health', '/itsm/service/catalog', '/itsm/service/changes', '/itsm/service/problems', '/itsm/service/maintenance', '/itsm/analytics/tickets', '/itsm/analytics/sla', '/itsm/analytics/engineers', '/itsm/analytics/assets', '/itsm/field/my-visits'],
   finance: ['/dashboard', '/my-tasks', '/my-time-tracker', '/closures', '/incentives', '/clients', '/reports', '/team-directory', '/billing', '/sales/quotation-workflow', '/finance', '/finance/quotations', '/finance/sales-orders', '/finance/invoices', '/finance/payments', '/finance/reports', '/finance/ledger', '/finance/subscriptions', '/finance/recurring', '/finance/proforma', '/finance/credit-notes', '/finance/expenses', '/finance/tax', '/finance/portal'],
@@ -123,7 +123,7 @@ export const DEFAULT_NAV_BY_ROLE: Record<string, string[]> = {
 };
 
 // Relationship Hub — accessible to all sales roles
-['sales_executive', 'sales_manager', 'branch_manager', 'lead_partner'].forEach((roleKey) => {
+['sales_executive', 'sales_manager', 'branch_manager'].forEach((roleKey) => {
   if (DEFAULT_NAV_BY_ROLE[roleKey] && !DEFAULT_NAV_BY_ROLE[roleKey].includes('/contacts')) {
     DEFAULT_NAV_BY_ROLE[roleKey].push('/contacts');
   }

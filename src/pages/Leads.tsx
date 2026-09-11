@@ -1,4 +1,5 @@
-import React, { useState, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useMemo, useEffect, lazy, Suspense } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DataImportExportMenu, type ColumnDef } from '@/components/common/DataImportExportMenu';
@@ -50,10 +51,51 @@ const Leads: React.FC = () => {
   const bulkDelete = useBulkDelete('leads');
   const { tagsByEntity } = useEntityTags('leads');
   const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [editingLead, setEditingLead] = useState<any>(null);
   const [convertingLead, setConvertingLead] = useState<any>(null);
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
-  const selectedLead = selectedLeadId ? leads.find((l: any) => l.id === selectedLeadId) || null : null;
+
+  // Deep-linking: check URL search parameters (highlight, id, lead_id, leadId) from email notifications
+  useEffect(() => {
+    const highlightId = searchParams.get('highlight') || searchParams.get('id') || searchParams.get('lead_id') || searchParams.get('leadId');
+    if (highlightId) {
+      setSelectedLeadId(highlightId);
+      setActiveView('list');
+    }
+  }, [searchParams]);
+
+  // Direct lead query fallback in case the highlighted lead is not in the active leads array
+  const { data: directLead } = useQuery({
+    queryKey: ['lead-direct', selectedLeadId],
+    enabled: !!selectedLeadId && !leads.some((l: any) => l.id === selectedLeadId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('leads')
+        .select('*')
+        .eq('id', selectedLeadId!)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const selectedLead = useMemo(() => {
+    if (!selectedLeadId) return null;
+    return leads.find((l: any) => l.id === selectedLeadId) || directLead || null;
+  }, [selectedLeadId, leads, directLead]);
+
+  const handleCloseDetailSheet = () => {
+    setSelectedLeadId(null);
+    if (searchParams.has('highlight') || searchParams.has('id') || searchParams.has('lead_id') || searchParams.has('leadId')) {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete('highlight');
+      newParams.delete('id');
+      newParams.delete('lead_id');
+      newParams.delete('leadId');
+      setSearchParams(newParams, { replace: true });
+    }
+  };
   const [deletingLead, setDeletingLead] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [movingToProspect, setMovingToProspect] = useState<any>(null);
@@ -524,7 +566,7 @@ const Leads: React.FC = () => {
               </Tooltip>
             </TooltipProvider>
           )}
-          {!isPartner && <AddLeadDialog />}
+          <AddLeadDialog />
         </div>
       </div>
 
@@ -814,9 +856,9 @@ const Leads: React.FC = () => {
 
       <LeadDetailSheet
         lead={selectedLead} open={!!selectedLead}
-        onOpenChange={(open) => !open && setSelectedLeadId(null)}
-        onEdit={() => { setEditingLead(selectedLead); setSelectedLeadId(null); }}
-        onConvert={() => { setConvertingLead(selectedLead); setSelectedLeadId(null); }}
+        onOpenChange={(open) => !open && handleCloseDetailSheet()}
+        onEdit={() => { setEditingLead(selectedLead); handleCloseDetailSheet(); }}
+        onConvert={() => { setConvertingLead(selectedLead); handleCloseDetailSheet(); }}
         canConvert={canAccessLeadConversion}
       />
 

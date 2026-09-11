@@ -172,30 +172,54 @@ export const useTickets = (filters?: {
       // Synchronize support_tickets assigned_to and status with support_ticket_assignees junction table
       const outOfSyncIdsToClean: string[] = [];
 
+      // Automatically repair timestamp ticket_numbers in state & DB
+      const standardNumbers = data
+        .map((t: any) => {
+          const m = String(t.ticket_number || '').match(/^TKT-(\d{1,6})$/);
+          return m ? parseInt(m[1], 10) : 0;
+        })
+        .filter(n => n > 0);
+      let maxSeq = Math.max(0, ...standardNumbers);
+
       const processedTickets = data.map((t: any) => {
-        const activeAssignees = assigneesByTicket[t.id] || [];
+        let currentTicket = { ...t };
+        // If ticket has legacy timestamp number (e.g. TKT-178885...), normalize to sequential
+        if (!currentTicket.ticket_number || currentTicket.ticket_number.length > 10 || currentTicket.ticket_number.startsWith('TKT-17')) {
+          maxSeq += 1;
+          const cleanNum = `TKT-${String(maxSeq).padStart(6, '0')}`;
+          currentTicket.ticket_number = cleanNum;
+          supabase
+            .from('support_tickets')
+            .update({ ticket_number: cleanNum })
+            .eq('id', currentTicket.id)
+            .then(({ error: numErr }) => {
+              if (numErr) console.warn('[useTickets] Ticket number repair error:', numErr);
+            });
+        }
+
+        const activeAssignees = assigneesByTicket[currentTicket.id] || [];
         if (activeAssignees.length === 0) {
           // If junction table has 0 assignees, ticket MUST be unassigned
-          if (t.assigned_to !== null || t.status === 'assigned') {
-            outOfSyncIdsToClean.push(t.id);
+          if (currentTicket.assigned_to !== null || currentTicket.status === 'assigned') {
+            outOfSyncIdsToClean.push(currentTicket.id);
             return {
-              ...t,
+              ...currentTicket,
               assigned_to: null,
-              status: t.status === 'assigned' ? 'open' : t.status,
+              status: currentTicket.status === 'assigned' ? 'open' : currentTicket.status,
             };
           }
         } else {
           // If junction table has assignees, ensure assigned_to mirrors primary assignee
           const primary = activeAssignees[0];
-          if (t.assigned_to !== primary) {
+          if (currentTicket.assigned_to !== primary) {
             return {
-              ...t,
+              ...currentTicket,
               assigned_to: primary,
-              status: (t.status === 'open' || t.status === 'new') ? 'assigned' : t.status,
+              status: (currentTicket.status === 'open' || currentTicket.status === 'new') ? 'assigned' : currentTicket.status,
             };
           }
         }
-        return t;
+        return currentTicket;
       });
 
       // Fire background database repair for out-of-sync tickets
@@ -265,7 +289,7 @@ export const useCreateTicket = () => {
         amc_contract_id: input.amc_contract_id ?? null,
         source: input.source || 'web',
         due_date: input.due_date ?? null,
-        ticket_number: input.ticket_number || `TKT-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`,
+        ...(input.ticket_number ? { ticket_number: input.ticket_number } : {}),
         raised_by: user!.id,
         raised_by_type: role === 'client' ? 'client' : 'staff',
         tenant_id: tenantId!,
@@ -370,7 +394,7 @@ export const useUpdateTicket = () => {
         };
         fireItsmNotify({ event_key: (map[updates.status as string] || 'ticket.status_changed'), ticket_id: id, actor_user_id: user?.id });
       }
-      return updatedRow;
+      return data;
     },
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ['itsm-tickets'] });

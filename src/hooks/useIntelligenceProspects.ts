@@ -138,13 +138,15 @@ export const useIntelligenceProspects = (filters: IntelligenceFilters = {}) => {
 
       // Client-side search
       if (filters.search) {
-        const q = filters.search.toLowerCase();
+        const q = filters.search.toLowerCase().trim();
         results = results.filter(p =>
-          p.company_name.toLowerCase().includes(q) ||
-          p.domain?.toLowerCase().includes(q) ||
-          p.city?.toLowerCase().includes(q) ||
-          p.industry?.toLowerCase().includes(q) ||
-          p.primary_contact_name?.toLowerCase().includes(q)
+          (p.company_name?.toLowerCase() || '').includes(q) ||
+          (p.domain?.toLowerCase() || '').includes(q) ||
+          (p.city?.toLowerCase() || '').includes(q) ||
+          (p.industry?.toLowerCase() || '').includes(q) ||
+          (p.primary_contact_name?.toLowerCase() || '').includes(q) ||
+          (p.primary_contact_phone || '').includes(q) ||
+          (p.primary_contact_email?.toLowerCase() || '').includes(q)
         );
       }
 

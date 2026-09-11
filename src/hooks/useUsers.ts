@@ -121,7 +121,11 @@ export const useUsers = () => {
   const activeUsers = users.filter(u => 
     u.is_active && 
     u.lifecycle_state !== 'exited' && 
-    u.lifecycle_state !== 'disabled'
+    u.lifecycle_state !== 'disabled' &&
+    !u.full_name?.toLowerCase().includes('[deleted') &&
+    !u.full_name?.toLowerCase().includes('deleted user') &&
+    !u.email?.toLowerCase().startsWith('deleted_') &&
+    !u.email?.toLowerCase().includes('@removed.local')
   );
 
   // Get users by role for specific dropdowns

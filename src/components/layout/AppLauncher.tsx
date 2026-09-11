@@ -10,6 +10,8 @@ import { cn } from '@/lib/utils';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { WORKSPACES, getWorkspace, WorkspaceKey } from '@/lib/workspaces';
 
+import { useAuth } from '@/contexts/AuthContext';
+
 const META: Record<WorkspaceKey, { gradient: string }> = {
   crm:          { gradient: 'from-violet-500 to-fuchsia-500' },
   marketing:    { gradient: 'from-pink-500 to-rose-500' },
@@ -58,9 +60,20 @@ export const AppLauncherButton: React.FC = () => {
 
 export const AppLauncherDialog: React.FC = () => {
   const navigate = useNavigate();
+  const { role, roles: authRoles = [] } = useAuth();
+  const isLeadPartner = (authRoles.includes('lead_partner') || role === 'lead_partner') &&
+    !['admin', 'tenant_admin', 'founder', 'super_admin', 'sales_executive', 'sales_manager', 'branch_manager'].some(r => authRoles.includes(r as any) || role === r);
+
   const { launcherOpen, setLauncherOpen, current, setCurrent, recent, favorites, toggleFavorite, availableKeys } = useWorkspace();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const quickActionsToDisplay = useMemo(() => {
+    if (isLeadPartner) {
+      return QUICK_ACTIONS.filter(qa => qa.label === 'Create Lead');
+    }
+    return QUICK_ACTIONS;
+  }, [isLeadPartner]);
 
   const apps = useMemo(() => WORKSPACES.filter(w => availableKeys.includes(w.key)), [availableKeys]);
 
@@ -150,7 +163,7 @@ export const AppLauncherDialog: React.FC = () => {
             <div className="px-3 py-2 border-b border-border/30">
               <div className="text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground px-2 mb-1.5">Quick Actions</div>
               <div className="grid grid-cols-4 gap-1">
-                {QUICK_ACTIONS.map(qa => {
+                {quickActionsToDisplay.map(qa => {
                   const Icon = qa.icon;
                   return (
                     <button
@@ -170,7 +183,7 @@ export const AppLauncherDialog: React.FC = () => {
           )}
 
           {/* Favorites */}
-          {!hasQuery && favApps.length > 0 && (
+          {!isLeadPartner && !hasQuery && favApps.length > 0 && (
             <div className="px-3 py-2">
               <div className="text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground px-2 mb-1.5">Favorites</div>
               <div className="grid grid-cols-4 gap-1">
@@ -182,7 +195,7 @@ export const AppLauncherDialog: React.FC = () => {
           )}
 
           {/* Recent */}
-          {!hasQuery && recentApps.length > 0 && (
+          {!isLeadPartner && !hasQuery && recentApps.length > 0 && (
             <div className="px-3 py-2 border-t border-border/30">
               <div className="text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground px-2 mb-1.5">Recent</div>
               <div className="grid grid-cols-4 gap-1">
@@ -194,7 +207,7 @@ export const AppLauncherDialog: React.FC = () => {
           )}
 
           {/* All Apps Grid */}
-          {!hasQuery && (
+          {!isLeadPartner && !hasQuery && (
             <div className="px-3 py-2 border-t border-border/30">
               <div className="text-[10px] font-bold tracking-[0.1em] uppercase text-muted-foreground px-2 mb-1.5">All Apps</div>
               <div className="grid grid-cols-4 gap-1">
@@ -213,7 +226,7 @@ export const AppLauncherDialog: React.FC = () => {
           )}
 
           {/* Search Results */}
-          {hasQuery && (
+          {!isLeadPartner && hasQuery && (
             <div className="px-3 py-2">
               {filtered.length === 0 ? (
                 <div className="text-center py-8">

@@ -228,14 +228,14 @@ export const useTableFilters = (options: UseTableFiltersOptions = {}) => {
 
     // Apply search
     if (state.search && searchableFields.length > 0) {
-      const searchLower = state.search.toLowerCase();
+      const searchLower = state.search.toLowerCase().trim();
       filtered = filtered.filter(item =>
         searchableFields.some(field => {
           const value = item[field];
-          if (typeof value === 'string') {
+          if (typeof value === 'string' && value) {
             return value.toLowerCase().includes(searchLower);
           }
-          if (typeof value === 'number') {
+          if (typeof value === 'number' && value !== null && value !== undefined) {
             return value.toString().includes(searchLower);
           }
           return false;
@@ -252,9 +252,9 @@ export const useTableFilters = (options: UseTableFiltersOptions = {}) => {
 
         switch (filter.operator) {
           case 'contains':
-            return String(itemValue).toLowerCase().includes(String(filterValue).toLowerCase());
+            return String(itemValue ?? '').toLowerCase().includes(String(filterValue ?? '').toLowerCase());
           case 'starts_with':
-            return String(itemValue).toLowerCase().startsWith(String(filterValue).toLowerCase());
+            return String(itemValue ?? '').toLowerCase().startsWith(String(filterValue ?? '').toLowerCase());
           case 'exact':
           case 'equals':
             return itemValue === filterValue;

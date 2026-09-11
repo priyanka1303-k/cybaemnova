@@ -13,8 +13,8 @@ BEGIN
     NEW.sla_deadline := COALESCE(NEW.created_at, now()) + (COALESCE(NEW.sla_hours, 24) || ' hours')::INTERVAL;
   END IF;
 
-  -- If client provided a valid non-empty ticket_number that does not already exist, keep it
-  IF NEW.ticket_number IS NOT NULL AND TRIM(NEW.ticket_number) != '' THEN
+  -- If client provided a valid non-empty ticket_number in standard TKT-XXXXXX format that does not already exist, keep it
+  IF NEW.ticket_number IS NOT NULL AND TRIM(NEW.ticket_number) != '' AND NEW.ticket_number ~ '^TKT-\d{1,6}$' THEN
     SELECT EXISTS (
       SELECT 1 FROM public.support_tickets 
       WHERE ticket_number = NEW.ticket_number 
@@ -26,8 +26,13 @@ BEGIN
     END IF;
   END IF;
 
-  -- Generate sequential ticket_number using MAX integer suffix in table + 1
-  SELECT COALESCE(MAX(NULLIF(regexp_replace(ticket_number, '\D', '', 'g'), '')::BIGINT), 0) + 1
+  -- Generate sequential ticket_number using MAX integer suffix for standard 6-digit TKT-XXXXXX format
+  SELECT COALESCE(MAX(
+    CASE 
+      WHEN ticket_number ~ '^TKT-\d{1,6}$' THEN (regexp_replace(ticket_number, '\D', '', 'g'))::BIGINT
+      ELSE NULL 
+    END
+  ), 0) + 1
   INTO v_next
   FROM public.support_tickets;
 
