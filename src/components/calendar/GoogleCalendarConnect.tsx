@@ -208,8 +208,9 @@ const GoogleCalendarConnect: React.FC = () => {
 
         for (const event of events) {
           const attendees: any[] = event.attendees || [];
-          const customer = attendees.find((a: any) => a.email !== organizer && !a.organizer) || attendees[0];
-          if (!customer) continue;
+          const customer = attendees.find((a: any) => a.email !== organizer && !a.organizer) ||
+                           attendees.find((a: any) => a.email !== organizer) ||
+                           { displayName: event.summary || 'Google Appointment', email: null };
 
           const desc = event.description || '';
           const phone = parseField(desc, ['phone', 'phone number', 'mobile', 'contact number']);
@@ -217,7 +218,7 @@ const GoogleCalendarConnect: React.FC = () => {
           const solutions = parseField(desc, ['solutions', 'solutions required', 'services required', 'service']);
 
           const email = customer.email || null;
-          const fullName = customer.displayName || email?.split('@')[0] || 'Unknown Customer';
+          const fullName = customer.displayName || email?.split('@')[0] || event.summary || 'Google Appointment';
           const startTime = event.start?.dateTime ? new Date(event.start.dateTime).toISOString() : new Date().toISOString();
           const meetLink = event.conferenceData?.entryPoints?.find((ep: any) => ep.entryPointType === 'video')?.uri || null;
 
@@ -271,7 +272,7 @@ const GoogleCalendarConnect: React.FC = () => {
                 meetLink ? `Meet Link: ${meetLink}` : null,
               ].filter(Boolean).join('\n');
 
-              const { data: newLead } = await (supabase as any)
+              const { data: newLead, error: leadErr } = await (supabase as any)
                 .from('leads')
                 .insert({
                   business_name: fullName,
@@ -280,7 +281,7 @@ const GoogleCalendarConnect: React.FC = () => {
                   email,
                   city: city || null,
                   call_status: 'new',
-                  lead_source: 'google_calendar',
+                  lead_source: 'custom_api',
                   lead_priority: 'high',
                   booking_source: 'Google Calendar',
                   remarks,
@@ -290,7 +291,9 @@ const GoogleCalendarConnect: React.FC = () => {
                 .select()
                 .single();
 
-              if (newLead) {
+              if (leadErr) {
+                console.warn('Lead creation notice:', leadErr.message);
+              } else if (newLead) {
                 await (supabase as any).from('meetings').update({ lead_id: newLead.id }).eq('id', newMeeting.id);
               }
             }

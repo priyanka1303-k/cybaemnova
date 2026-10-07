@@ -42,24 +42,19 @@ function useGoogleBookings() {
     queryKey: ['google_calendar_bookings', tenant?.id],
     queryFn: async () => {
       if (!tenant?.id) return [];
-      // Past 30 days + next 90 days
-      const from = addDays(new Date(), -30).toISOString();
-      const to   = addDays(new Date(), 90).toISOString();
 
       const { data, error } = await (supabase as any)
         .from('meetings')
         .select('*')
         .eq('tenant_id', tenant.id)
-        .eq('booking_source', 'Google Calendar')
-        .gte('start_time', from)
-        .lte('start_time', to)
-        .order('start_time', { ascending: true });
+        .or('booking_source.eq.Google Calendar,google_event_id.not.is.null')
+        .order('start_time', { ascending: false });
 
       if (error) throw error;
       return (data || []) as GoogleBooking[];
     },
     enabled:         !!tenant?.id,
-    refetchInterval: 60_000,
+    refetchInterval: 10_000,
   });
 }
 
