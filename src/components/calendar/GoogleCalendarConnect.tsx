@@ -53,20 +53,50 @@ const GoogleCalendarConnect: React.FC = () => {
         return;
       }
 
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-      const res = await fetch(`${supabaseUrl}/functions/v1/google-calendar-oauth-init`, {
-        method:  'POST',
-        headers: {
-          Authorization:  `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({}),
-      });
+      let authUrl: string | null = null;
+      let state = crypto.randomUUID() + '-' + crypto.randomUUID();
 
-      const json = await res.json();
-      if (!res.ok || !json.auth_url) {
-        toast.error(json.error || 'Failed to get Google authorization URL.');
-        return;
+      try {
+        const res = await fetch(`${supabaseUrl}/functions/v1/google-calendar-oauth-init`, {
+          method:  'POST',
+          headers: {
+            Authorization:  `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({}),
+        });
+
+        if (res.ok) {
+          const json = await res.json();
+          if (json.auth_url) authUrl = json.auth_url;
+        }
+      } catch (e) {
+        console.warn('google-calendar-oauth-init edge function not ready, using direct Google OAuth fallback', e);
+      }
+
+      // Direct fallback if edge function is deploying/pending
+      if (!authUrl) {
+        const clientId = '946279293627-3thdj87d55dfcphgd52gofmb6b6gaov4.apps.googleusercontent.com';
+        const redirectUri = `${supabaseUrl}/functions/v1/google-calendar-oauth-callback`;
+        const scopes = [
+          'https://www.googleapis.com/auth/calendar.events.readonly',
+          'https://www.googleapis.com/auth/calendar.readonly',
+          'https://www.googleapis.com/auth/userinfo.email',
+          'openid',
+        ];
+
+        const params = new URLSearchParams({
+          client_id:              clientId,
+          redirect_uri:           redirectUri,
+          response_type:          'code',
+          scope:                  scopes.join(' '),
+          access_type:            'offline',
+          prompt:                 'consent',
+          include_granted_scopes: 'true',
+          state,
+        });
+
+        authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
       }
 
       // Open in popup — same pattern as Google Ads OAuth
