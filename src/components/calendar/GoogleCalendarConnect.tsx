@@ -100,9 +100,15 @@ const GoogleCalendarConnect: React.FC = () => {
         authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
       }
 
+      if (!authUrl) {
+        toast.error('Failed to generate Google authorization URL.');
+        setConnecting(false);
+        return;
+      }
+
       // Open in popup — same pattern as Google Ads OAuth
       const popup = window.open(
-        json.auth_url,
+        authUrl,
         'google-calendar-oauth',
         'width=520,height=660,left=200,top=100'
       );
