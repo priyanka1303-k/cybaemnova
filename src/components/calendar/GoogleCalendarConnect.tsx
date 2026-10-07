@@ -53,6 +53,7 @@ const GoogleCalendarConnect: React.FC = () => {
         return;
       }
 
+      const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://pkwlgywowvyztnbsvjff.supabase.co';
       let authUrl: string | null = null;
       let state = crypto.randomUUID() + '-' + crypto.randomUUID();
 
