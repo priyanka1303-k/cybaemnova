@@ -179,6 +179,46 @@ export const sendEmail = async (payload: SendEmailPayload): Promise<SendEmailRes
       return (data || { success: true }) as SendEmailResult;
     }
 
+    // System guard: Only allow emails for NEW lead creation. Block status updates, details updates, activity alerts, and assignment emails across all CRM modules.
+    const subjectLower = String(payload.subject || '').toLowerCase();
+    const emailTypeLower = String(payload.email_type || '').toLowerCase();
+    const notifTypeLower = String(payload.notification_type || '').toLowerCase();
+
+    const isNewLeadEmail =
+      emailTypeLower === 'lead_creation_notification' ||
+      emailTypeLower === 'lead_created' ||
+      emailTypeLower === 'notify-new-lead' ||
+      subjectLower.includes('new lead created') ||
+      subjectLower.includes('new lead added');
+
+    const isNonCreationLeadEmail =
+      emailTypeLower === 'lead_status_update_notification' ||
+      emailTypeLower === 'lead_update_notification' ||
+      emailTypeLower === 'lead_assignment_notification' ||
+      emailTypeLower === 'crm_activity_notification' ||
+      notifTypeLower === 'lead_assigned' ||
+      notifTypeLower === 'lead_updated' ||
+      notifTypeLower === 'lead_status_update' ||
+      notifTypeLower === 'lead_status_changed' ||
+      subjectLower.includes('crm alert') ||
+      subjectLower.includes('lead status') ||
+      subjectLower.includes('lead details') ||
+      subjectLower.includes('lead assigned') ||
+      subjectLower.includes('status updated') ||
+      subjectLower.includes('status changed') ||
+      (subjectLower.includes('lead') && (subjectLower.includes('update') || subjectLower.includes('status') || subjectLower.includes('assign')));
+
+    if (isNonCreationLeadEmail && !isNewLeadEmail) {
+      console.log('[sendEmail] Suppressed lead status/update/assignment email (only send email on new lead creation):', payload.subject);
+      return {
+        success: true,
+        message: 'Lead status update emails disabled by system configuration',
+        email_id: 'suppressed_lead_update',
+      };
+    }
+
+
+
     const extractPureEmail = (raw: string): string => {
       const match = raw.match(/<([^>]+)>/);
       return match ? match[1].trim().toLowerCase() : raw.trim().toLowerCase();

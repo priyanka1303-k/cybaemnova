@@ -965,6 +965,49 @@ Deno.serve(async (req) => {
       );
     }
 
+    // System guard: Only allow emails for NEW lead creation. Block status updates, details updates, activity alerts, and assignment emails.
+    const subjectLower = String(subject || '').toLowerCase();
+    const emailTypeLower = String(email_type || '').toLowerCase();
+    const notifTypeLower = String(notification_type || '').toLowerCase();
+
+    const isNewLeadEmail =
+      emailTypeLower === 'lead_creation_notification' ||
+      emailTypeLower === 'lead_created' ||
+      emailTypeLower === 'notify-new-lead' ||
+      subjectLower.includes('new lead created') ||
+      subjectLower.includes('new lead added');
+
+    const isNonCreationLeadEmail =
+      emailTypeLower === 'lead_status_update_notification' ||
+      emailTypeLower === 'lead_update_notification' ||
+      emailTypeLower === 'lead_assignment_notification' ||
+      emailTypeLower === 'crm_activity_notification' ||
+      notifTypeLower === 'lead_assigned' ||
+      notifTypeLower === 'lead_updated' ||
+      notifTypeLower === 'lead_status_update' ||
+      notifTypeLower === 'lead_status_changed' ||
+      subjectLower.includes('crm alert') ||
+      subjectLower.includes('lead status') ||
+      subjectLower.includes('lead details') ||
+      subjectLower.includes('lead assigned') ||
+      subjectLower.includes('status updated') ||
+      subjectLower.includes('status changed') ||
+      (subjectLower.includes('lead') && (subjectLower.includes('update') || subjectLower.includes('status') || subjectLower.includes('assign')));
+
+    if (isNonCreationLeadEmail && !isNewLeadEmail) {
+      console.log('[send-email] Suppressed lead status/update/assignment email (only send email on new lead creation):', subject);
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: 'Lead status update emails disabled by system configuration',
+          email_id: 'suppressed_lead_update',
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 200 },
+      );
+    }
+
+
+
     // System/ITSM/CRM notifications must always use the master email provider,
     // never a per-user mailbox SMTP profile.
     const isSystemEmail = Boolean(

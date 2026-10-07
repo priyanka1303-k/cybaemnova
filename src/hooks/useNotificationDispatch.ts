@@ -46,7 +46,23 @@ export const useNotificationDispatch = () => {
 
   // Send email notification via SMTP
   const sendEmailNotification = async (payload: NotificationPayload) => {
+    const titleLower = String(payload.title || '').toLowerCase();
+    const typeLower = String(payload.notificationType || '').toLowerCase();
+    const entityTypeLower = String(payload.relatedEntityType || '').toLowerCase();
+
+    const isLeadUpdateOrAssigned =
+      typeLower === 'lead_assigned' ||
+      typeLower === 'lead_updated' ||
+      typeLower === 'lead_status_update' ||
+      (entityTypeLower === 'lead' && (titleLower.includes('update') || titleLower.includes('status') || titleLower.includes('assign')));
+
+    if (isLeadUpdateOrAssigned && !titleLower.includes('new lead created') && !titleLower.includes('new lead added')) {
+      console.log(`[useNotificationDispatch] Suppressed email notification for lead update/assignment: ${payload.title}`);
+      return;
+    }
+
     let html: string;
+
     let subject: string;
 
     if (payload.emailTemplateKey && EMAIL_TEMPLATES[payload.emailTemplateKey]) {

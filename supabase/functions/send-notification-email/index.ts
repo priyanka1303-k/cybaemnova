@@ -186,6 +186,26 @@ Deno.serve(async (req) => {
     const rawBody = await req.json();
     const data = parseNotificationRequest(rawBody);
 
+    const eventTypeLower = (data.event_type || '').toLowerCase();
+    const titleLower = (data.title || '').toLowerCase();
+
+    if (
+      eventTypeLower === 'lead_assigned' ||
+      eventTypeLower === 'lead_updated' ||
+      eventTypeLower === 'lead_status_update' ||
+      titleLower.includes('lead status updated') ||
+      titleLower.includes('lead details updated') ||
+      titleLower.includes('lead assigned') ||
+      (titleLower.includes('lead status') && !titleLower.includes('new lead'))
+    ) {
+      console.log(`[send-notification-email] Suppressed lead update/assignment notification: ${data.title}`);
+      return new Response(
+        JSON.stringify({ success: true, email_sent: false, reason: 'lead_update_disabled' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
+
     const isInvalidOrDummyEmail = (rawEmail?: string | null): boolean => {
       if (!rawEmail) return true;
       const email = String(rawEmail).trim().toLowerCase();

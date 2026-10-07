@@ -295,7 +295,49 @@ Deno.serve(async (req) => {
     for (const email of emails) {
       results.processed++;
 
+      // System guard: Cancel any queued email for lead status updates, assignments, updates, or CRM activity alerts
+      const subjectLower = String(email.subject || '').toLowerCase();
+      const typeLower = String(email.email_type || '').toLowerCase();
+
+      const isNewLeadEmail =
+        typeLower === 'lead_creation_notification' ||
+        typeLower === 'lead_created' ||
+        typeLower === 'notify-new-lead' ||
+        subjectLower.includes('new lead created') ||
+        subjectLower.includes('new lead added');
+
+      const isNonCreationLeadEmail =
+        typeLower === 'crm_activity_notification' ||
+        typeLower === 'lead_status_update_notification' ||
+        typeLower === 'lead_update_notification' ||
+        typeLower === 'lead_assignment_notification' ||
+        typeLower === 'lead_assigned' ||
+        typeLower === 'lead_updated' ||
+        typeLower === 'lead_status_update' ||
+        typeLower === 'lead_status_changed' ||
+        subjectLower.includes('crm alert') ||
+        subjectLower.includes('lead status') ||
+        subjectLower.includes('lead details') ||
+        subjectLower.includes('lead assigned') ||
+        subjectLower.includes('status updated') ||
+        subjectLower.includes('status changed') ||
+        (subjectLower.includes('lead') && (subjectLower.includes('update') || subjectLower.includes('status') || subjectLower.includes('assign')));
+
+      if (isNonCreationLeadEmail && !isNewLeadEmail) {
+        console.log(`[process-email-queue] Cancelled non-creation email in queue: "${email.subject}" (${email.email_type}) to ${email.recipient_email}`);
+        await supabase
+          .from('email_queue')
+          .update({
+            status: 'cancelled',
+            error_message: 'Skipped delivery: lead status/update/assignment emails disabled by system configuration',
+          })
+          .eq('id', email.id);
+        results.failed++;
+        continue;
+      }
+
       // Re-verify recipient user current status from profiles table immediately before sending
+
       if (email.recipient_email && email.recipient_email.includes('@')) {
         const cleanRecipient = email.recipient_email.trim().toLowerCase();
         const { data: recipientProf } = await supabase
