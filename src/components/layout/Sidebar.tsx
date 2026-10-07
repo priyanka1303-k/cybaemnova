@@ -449,10 +449,15 @@ const defaultNavByRole: Record<string, string[]> = {
   data_uploader: ['/dashboard', '/data-capture', '/profile'],
 };
 
-// Relationship Hub (/contacts) — accessible to ALL sales roles within tenant
+// Relationship Hub (/contacts) & Meetings (/meetings) — accessible to ALL sales roles within tenant
 ['sales_executive', 'sales_manager', 'branch_manager'].forEach((roleKey) => {
-  if (defaultNavByRole[roleKey] && !defaultNavByRole[roleKey].includes('/contacts')) {
-    defaultNavByRole[roleKey].push('/contacts');
+  if (defaultNavByRole[roleKey]) {
+    if (!defaultNavByRole[roleKey].includes('/contacts')) {
+      defaultNavByRole[roleKey].push('/contacts');
+    }
+    if (!defaultNavByRole[roleKey].includes('/meetings')) {
+      defaultNavByRole[roleKey].push('/meetings');
+    }
   }
 });
 

@@ -14,6 +14,7 @@
 
 export const ROUTE_MODULE_MAP: Record<string, string> = {
   '/leads': 'leads',
+  '/meetings': 'leads',
   '/closures': 'deals',
   '/delivery': 'delivery',
   '/performance': 'targets',
@@ -122,10 +123,15 @@ export const DEFAULT_NAV_BY_ROLE: Record<string, string[]> = {
   auditor: ['/dashboard', '/profile', '/hr/appraisals', '/hr/appraisals/analytics', '/my-appraisals', '/audit-logs', '/notifications'],
 };
 
-// Relationship Hub — accessible to all sales roles
+// Relationship Hub & Meetings — accessible to all sales roles
 ['sales_executive', 'sales_manager', 'branch_manager'].forEach((roleKey) => {
-  if (DEFAULT_NAV_BY_ROLE[roleKey] && !DEFAULT_NAV_BY_ROLE[roleKey].includes('/contacts')) {
-    DEFAULT_NAV_BY_ROLE[roleKey].push('/contacts');
+  if (DEFAULT_NAV_BY_ROLE[roleKey]) {
+    if (!DEFAULT_NAV_BY_ROLE[roleKey].includes('/contacts')) {
+      DEFAULT_NAV_BY_ROLE[roleKey].push('/contacts');
+    }
+    if (!DEFAULT_NAV_BY_ROLE[roleKey].includes('/meetings')) {
+      DEFAULT_NAV_BY_ROLE[roleKey].push('/meetings');
+    }
   }
 });
 
