@@ -42,69 +42,47 @@ const GoogleCalendarConnect: React.FC = () => {
   const [syncResult, setSyncResult] = useState<{ stats?: any; error?: string } | null>(null);
 
   // ── Step 1: Initiate OAuth flow ────────────────────────────────────────────
+  const { tenant } = useTenant();
   const handleConnect = useCallback(async () => {
     setConnecting(true);
     setSyncResult(null);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
-      if (!token) {
+      const user = sessionData.session?.user;
+      if (!user) {
         toast.error('Please log in first.');
-        return;
-      }
-
-      const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://pkwlgywowvyztnbsvjff.supabase.co';
-      let authUrl: string | null = null;
-      let state = crypto.randomUUID() + '-' + crypto.randomUUID();
-
-      try {
-        const res = await fetch(`${supabaseUrl}/functions/v1/google-calendar-oauth-init`, {
-          method:  'POST',
-          headers: {
-            Authorization:  `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({}),
-        });
-
-        if (res.ok) {
-          const json = await res.json();
-          if (json.auth_url) authUrl = json.auth_url;
-        }
-      } catch (e) {
-        console.warn('google-calendar-oauth-init edge function not ready, using direct Google OAuth fallback', e);
-      }
-
-      // Direct fallback if edge function is deploying/pending
-      if (!authUrl) {
-        const clientId = '946279293627-3thdj87d55dfcphgd52gofmb6b6gaov4.apps.googleusercontent.com';
-        const redirectUri = `${supabaseUrl}/functions/v1/google-calendar-oauth-callback`;
-        const scopes = [
-          'https://www.googleapis.com/auth/calendar.events.readonly',
-          'https://www.googleapis.com/auth/calendar.readonly',
-          'https://www.googleapis.com/auth/userinfo.email',
-          'openid',
-        ];
-
-        const params = new URLSearchParams({
-          client_id:              clientId,
-          redirect_uri:           redirectUri,
-          response_type:          'code',
-          scope:                  scopes.join(' '),
-          access_type:            'offline',
-          prompt:                 'consent',
-          include_granted_scopes: 'true',
-          state,
-        });
-
-        authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
-      }
-
-      if (!authUrl) {
-        toast.error('Failed to generate Google authorization URL.');
         setConnecting(false);
         return;
       }
+
+      const clientId = '946279293627-3thdj87d55dfcphgd52gofmb6b6gaov4.apps.googleusercontent.com';
+      const redirectUri = `${window.location.origin}/oauth/callback`;
+      const scopes = [
+        'https://www.googleapis.com/auth/calendar.events.readonly',
+        'https://www.googleapis.com/auth/calendar.readonly',
+        'https://www.googleapis.com/auth/userinfo.email',
+        'openid',
+      ];
+
+      const stateObj = {
+        provider: 'google_calendar',
+        tenant_id: tenant?.id || '59c3ebdf-bca2-47b1-ae74-34819a718946',
+        user_id: user.id,
+      };
+      const state = btoa(JSON.stringify(stateObj));
+
+      const params = new URLSearchParams({
+        client_id:              clientId,
+        redirect_uri:           redirectUri,
+        response_type:          'code',
+        scope:                  scopes.join(' '),
+        access_type:            'offline',
+        prompt:                 'consent',
+        include_granted_scopes: 'true',
+        state,
+      });
+
+      const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 
       // Open in popup — same pattern as Google Ads OAuth
       const popup = window.open(
@@ -143,44 +121,202 @@ const GoogleCalendarConnect: React.FC = () => {
       toast.error(err.message || 'Connection error.');
       setConnecting(false);
     }
-  }, [queryClient]);
+  }, [tenant, queryClient]);
 
-  // ── Step 2: Manual sync ────────────────────────────────────────────────────
+  // ── Step 2: Manual sync (Edge Function + Client Fallback) ────────────────
   const handleSync = useCallback(async () => {
     setSyncing(true);
     setSyncResult(null);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
+      const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://pkwlgywowvyztnbsvjff.supabase.co';
 
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-      const res = await fetch(`${supabaseUrl}/functions/v1/google-calendar-sync`, {
-        method:  'POST',
-        headers: {
-          Authorization:  `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({}),
-      });
+      let syncedViaFunction = false;
+      try {
+        const res = await fetch(`${supabaseUrl}/functions/v1/google-calendar-sync`, {
+          method:  'POST',
+          headers: {
+            Authorization:  `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({}),
+        });
 
-      const json = await res.json();
-      if (!res.ok) {
-        setSyncResult({ error: json.error || 'Sync failed.' });
-        toast.error(json.error || 'Sync failed.');
-      } else {
-        setSyncResult({ stats: json.stats });
-        toast.success(json.message || 'Sync complete!');
-        queryClient.invalidateQueries({ queryKey: ['meetings'] });
-        queryClient.invalidateQueries({ queryKey: ['leads'] });
-        queryClient.invalidateQueries({ queryKey: ['google_calendar_connection'] });
+        if (res.ok) {
+          const json = await res.json();
+          setSyncResult({ stats: json.stats });
+          toast.success(json.message || 'Sync complete!');
+          syncedViaFunction = true;
+        }
+      } catch (_) {}
+
+      // Client-side direct sync if Edge Function is unavailable
+      if (!syncedViaFunction && connection) {
+        let accessToken = connection.access_token;
+        const clientId = '946279293627-3thdj87d55dfcphgd52gofmb6b6gaov4.apps.googleusercontent.com';
+        const clientSecret = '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';
+
+        // Refresh token if expired
+        if (connection.token_expires_at && new Date(connection.token_expires_at) <= new Date()) {
+          if (connection.refresh_token) {
+            const refreshRes = await fetch('https://oauth2.googleapis.com/token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: new URLSearchParams({
+                client_id: clientId,
+                client_secret: clientSecret,
+                refresh_token: connection.refresh_token,
+                grant_type: 'refresh_token',
+              }),
+            });
+            if (refreshRes.ok) {
+              const refreshData = await refreshRes.json();
+              accessToken = refreshData.access_token;
+              const newExpiresAt = new Date(Date.now() + (refreshData.expires_in - 60) * 1000).toISOString();
+              await (supabase as any)
+                .from('google_calendar_connections')
+                .update({ access_token: accessToken, token_expires_at: newExpiresAt })
+                .eq('id', connection.id);
+            }
+          }
+        }
+
+        // Fetch Google Calendar events directly
+        const timeMin = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+        const calId = encodeURIComponent(connection.calendar_id || 'primary');
+        const eventsRes = await fetch(
+          `https://www.googleapis.com/calendar/v3/calendars/${calId}/events?` +
+          new URLSearchParams({
+            timeMin,
+            singleEvents: 'true',
+            maxResults: '100',
+            orderBy: 'startTime',
+          }),
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+
+        if (!eventsRes.ok) {
+          throw new Error('Failed to fetch calendar events from Google.');
+        }
+
+        const eventsData = await eventsRes.json();
+        const events: any[] = eventsData.items || [];
+        const organizer = connection.google_email || '';
+
+        let created = 0, updated = 0;
+
+        for (const event of events) {
+          const attendees: any[] = event.attendees || [];
+          const customer = attendees.find((a: any) => a.email !== organizer && !a.organizer) || attendees[0];
+          if (!customer) continue;
+
+          const desc = event.description || '';
+          const phone = parseField(desc, ['phone', 'phone number', 'mobile', 'contact number']);
+          const city = parseField(desc, ['city', 'location', 'city / location']);
+          const solutions = parseField(desc, ['solutions', 'solutions required', 'services required', 'service']);
+
+          const email = customer.email || null;
+          const fullName = customer.displayName || email?.split('@')[0] || 'Unknown Customer';
+          const startTime = event.start?.dateTime ? new Date(event.start.dateTime).toISOString() : new Date().toISOString();
+          const meetLink = event.conferenceData?.entryPoints?.find((ep: any) => ep.entryPointType === 'video')?.uri || null;
+
+          const { data: existingMeeting } = await (supabase as any)
+            .from('meetings')
+            .select('id')
+            .eq('google_event_id', event.id)
+            .maybeSingle();
+
+          const meetingData = {
+            title: event.summary || 'Google Appointment',
+            description: desc || null,
+            meeting_type: meetLink ? 'video' : 'in-person',
+            start_time: startTime,
+            end_time: event.end?.dateTime ? new Date(event.end.dateTime).toISOString() : null,
+            location: event.location || meetLink || null,
+            participants: attendees.map((a: any) => a.email).filter(Boolean),
+            google_event_id: event.id,
+            google_meet_link: meetLink,
+            google_html_link: event.htmlLink || null,
+            google_status: event.status || 'confirmed',
+            booking_source: 'Google Calendar',
+            attendee_email: email,
+            attendee_name: fullName,
+            phone,
+            solutions_required: solutions,
+            tenant_id: connection.tenant_id,
+          };
+
+          if (existingMeeting) {
+            await (supabase as any).from('meetings').update(meetingData).eq('id', existingMeeting.id);
+            updated++;
+          } else {
+            const { data: newMeeting } = await (supabase as any)
+              .from('meetings')
+              .insert({ ...meetingData, created_by: connection.connected_by })
+              .select()
+              .single();
+
+            created++;
+
+            // Create Lead if email exists
+            if (email && newMeeting) {
+              const remarks = [
+                `📅 Google Calendar Appointment Booking`,
+                `Event ID: ${event.id}`,
+                `Appointment: ${new Date(startTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}`,
+                phone ? `Phone: ${phone}` : null,
+                city ? `City: ${city}` : null,
+                solutions ? `Solutions: ${solutions}` : null,
+                meetLink ? `Meet Link: ${meetLink}` : null,
+              ].filter(Boolean).join('\n');
+
+              const { data: newLead } = await (supabase as any)
+                .from('leads')
+                .insert({
+                  business_name: fullName,
+                  contact_person: fullName,
+                  mobile: phone || '0000000000',
+                  email,
+                  city: city || null,
+                  call_status: 'new',
+                  lead_source: 'google_calendar',
+                  lead_priority: 'high',
+                  booking_source: 'Google Calendar',
+                  remarks,
+                  assigned_to: connection.connected_by || null,
+                  tenant_id: connection.tenant_id,
+                })
+                .select()
+                .single();
+
+              if (newLead) {
+                await (supabase as any).from('meetings').update({ lead_id: newLead.id }).eq('id', newMeeting.id);
+              }
+            }
+          }
+        }
+
+        await (supabase as any)
+          .from('google_calendar_connections')
+          .update({ last_sync_at: new Date().toISOString() })
+          .eq('id', connection.id);
+
+        setSyncResult({ stats: { created, updated, total: events.length } });
+        toast.success(`Sync complete: ${created} created, ${updated} updated`);
       }
+
+      queryClient.invalidateQueries({ queryKey: ['meetings'] });
+      queryClient.invalidateQueries({ queryKey: ['leads'] });
+      queryClient.invalidateQueries({ queryKey: ['google_calendar_connection'] });
+
     } catch (err: any) {
       setSyncResult({ error: err.message });
       toast.error(err.message || 'Sync error.');
     } finally {
       setSyncing(false);
     }
-  }, [queryClient]);
+  }, [connection, queryClient]);
 
   // ── Disconnect ─────────────────────────────────────────────────────────────
   const handleDisconnect = useCallback(async () => {
@@ -358,5 +494,18 @@ const GoogleCalendarConnect: React.FC = () => {
     </Card>
   );
 };
+
+function parseField(description: string, fieldNames: string[]): string | null {
+  const lines = description.split(/\n|<br\s*\/?>|&#10;/i);
+  for (const line of lines) {
+    const lower = line.toLowerCase().trim();
+    for (const name of fieldNames) {
+      if (lower.startsWith(name + ':') || lower.startsWith(name + ' :')) {
+        return line.substring(line.indexOf(':') + 1).replace(/<[^>]*>/g, '').trim() || null;
+      }
+    }
+  }
+  return null;
+}
 
 export default GoogleCalendarConnect;
