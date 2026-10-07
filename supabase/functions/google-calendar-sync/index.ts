@@ -393,10 +393,13 @@ async function renewPushChannelIfNeeded(
 // ── Token refresh ────────────────────────────────────────────────────────────
 async function refreshAccessToken(conn: any, supabase: any): Promise<string | null> {
   const clientId     = Deno.env.get("GOOGLE_CALENDAR_CLIENT_ID") ||
+                       Deno.env.get("GOOGLE_CLIENT_ID") ||
                        Deno.env.get("GOOGLE_ADS_CLIENT_ID") ||
                        "946279293627-3thdj87d55dfcphgd52gofmb6b6gaov4.apps.googleusercontent.com";
   const clientSecret = Deno.env.get("GOOGLE_CALENDAR_CLIENT_SECRET") ||
-                       Deno.env.get("GOOGLE_ADS_CLIENT_SECRET") || "";
+                       Deno.env.get("GOOGLE_CLIENT_SECRET") ||
+                       Deno.env.get("GOOGLE_ADS_CLIENT_SECRET") ||
+                       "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";
 
   if (!conn.refresh_token) return null;
 

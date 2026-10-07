@@ -41,11 +41,13 @@ Deno.serve(async (req) => {
     }
 
     const clientId     = Deno.env.get("GOOGLE_CALENDAR_CLIENT_ID") ||
+                         Deno.env.get("GOOGLE_CLIENT_ID") ||
                          Deno.env.get("GOOGLE_ADS_CLIENT_ID") ||
                          "946279293627-3thdj87d55dfcphgd52gofmb6b6gaov4.apps.googleusercontent.com";
     const clientSecret = Deno.env.get("GOOGLE_CALENDAR_CLIENT_SECRET") ||
+                         Deno.env.get("GOOGLE_CLIENT_SECRET") ||
                          Deno.env.get("GOOGLE_ADS_CLIENT_SECRET") ||
-                         "";
+                         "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";
     const redirectUri  = `${supabaseUrl}/functions/v1/google-calendar-oauth-callback`;
 
     if (!clientId || !clientSecret) return htmlClose("Google OAuth client not configured on server.");
