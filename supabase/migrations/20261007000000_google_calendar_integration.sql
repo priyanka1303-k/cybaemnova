@@ -185,6 +185,15 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name='google_calendar_connections' AND column_name='booking_page_url'
+  ) THEN
+    ALTER TABLE google_calendar_connections ADD COLUMN booking_page_url text DEFAULT 'https://calendar.app.google/j4S7F6maThRjSfrY7';
+  END IF;
+END $$;
+
 -- 4. Indexes for fast duplicate checks
 CREATE INDEX IF NOT EXISTS idx_meetings_google_event_id       ON meetings (google_event_id) WHERE google_event_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_meetings_booking_source        ON meetings (booking_source)  WHERE booking_source  IS NOT NULL;
@@ -195,26 +204,16 @@ CREATE INDEX IF NOT EXISTS idx_gc_channels_tenant             ON google_calendar
 ALTER TABLE google_calendar_connections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE google_calendar_channels    ENABLE ROW LEVEL SECURITY;
 
--- Tenant members can read their own connection
+-- All tenant members (including sales executives) can read/manage their connection
 DROP POLICY IF EXISTS "tenant_members_read_gc_connection" ON google_calendar_connections;
-CREATE POLICY "tenant_members_read_gc_connection"
-  ON google_calendar_connections FOR SELECT
-  USING (
-    tenant_id IN (
-      SELECT tenant_id FROM profiles WHERE id = auth.uid()
-    )
-  );
-
--- Only admins can insert/update/delete
 DROP POLICY IF EXISTS "admins_manage_gc_connection" ON google_calendar_connections;
-CREATE POLICY "admins_manage_gc_connection"
+DROP POLICY IF EXISTS "tenant_members_manage_gc_connection" ON google_calendar_connections;
+
+CREATE POLICY "tenant_members_manage_gc_connection"
   ON google_calendar_connections FOR ALL
   USING (
     tenant_id IN (
-      SELECT p.tenant_id FROM profiles p
-      JOIN user_roles ur ON ur.user_id = p.id
-      WHERE p.id = auth.uid()
-        AND ur.role IN ('admin','tenant_admin','founder','super_admin')
+      SELECT tenant_id FROM profiles WHERE id = auth.uid()
     )
   );
 
@@ -230,8 +229,9 @@ CREATE POLICY "service_role_all_gc_channels"
   USING (auth.role() = 'service_role');
 
 DROP POLICY IF EXISTS "tenant_members_read_gc_channels" ON google_calendar_channels;
-CREATE POLICY "tenant_members_read_gc_channels"
-  ON google_calendar_channels FOR SELECT
+DROP POLICY IF EXISTS "tenant_members_manage_gc_channels" ON google_calendar_channels;
+CREATE POLICY "tenant_members_manage_gc_channels"
+  ON google_calendar_channels FOR ALL
   USING (
     tenant_id IN (
       SELECT tenant_id FROM profiles WHERE id = auth.uid()

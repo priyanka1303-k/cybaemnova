@@ -5,9 +5,24 @@ import GoogleCalendarConnect from '@/components/calendar/GoogleCalendarConnect';
 import GoogleCalendarBookings from '@/components/calendar/GoogleCalendarBookings';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calendar, CalendarDays } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 const Meetings: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'calendar' | 'google'>('calendar');
+
+  const { data: connection } = useQuery({
+    queryKey: ['google_calendar_connection'],
+    queryFn: async () => {
+      const { data } = await (supabase as any)
+        .from('google_calendar_connections')
+        .select('booking_page_url')
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const bookingUrl = connection?.booking_page_url || localStorage.getItem('gc_booking_page_url') || 'https://calendar.app.google/j4S7F6maThRjSfrY7';
 
   return (
     <MainLayout>
@@ -56,7 +71,7 @@ const Meetings: React.FC = () => {
                 <div className="rounded-xl border bg-muted/30 p-4 text-xs text-muted-foreground space-y-2">
                   <p className="font-semibold text-foreground text-sm">How it works</p>
                   <ol className="list-decimal list-inside space-y-1.5">
-                    <li>Customer visits your <a href="https://calendar.app.google/j4S7F6maThRjSfrY7" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">booking page</a></li>
+                    <li>Customer visits your <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">booking page</a></li>
                     <li>Customer fills the appointment form &amp; books</li>
                     <li>Google creates a Calendar event</li>
                     <li>CRM receives webhook notification instantly</li>

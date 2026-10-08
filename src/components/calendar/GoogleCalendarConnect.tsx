@@ -1,11 +1,13 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import {
   Calendar, RefreshCw, CheckCircle2, AlertCircle,
-  ExternalLink, Unplug, Loader2, Info,
+  ExternalLink, Unplug, Loader2, Info, Pencil,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -40,6 +42,41 @@ const GoogleCalendarConnect: React.FC = () => {
   const [connecting, setConnecting] = useState(false);
   const [syncing,    setSyncing]    = useState(false);
   const [syncResult, setSyncResult] = useState<{ stats?: any; error?: string } | null>(null);
+
+  const initialUrl = connection?.booking_page_url || localStorage.getItem('gc_booking_page_url') || 'https://calendar.app.google/j4S7F6maThRjSfrY7';
+  const [bookingUrl, setBookingUrl] = useState(initialUrl);
+  const [editUrlOpen, setEditUrlOpen] = useState(false);
+  const [urlInput, setUrlInput] = useState(initialUrl);
+  const [savingUrl, setSavingUrl] = useState(false);
+
+  useEffect(() => {
+    if (connection?.booking_page_url) {
+      setBookingUrl(connection.booking_page_url);
+      setUrlInput(connection.booking_page_url);
+    }
+  }, [connection?.booking_page_url]);
+
+  const handleSaveUrl = async () => {
+    if (!urlInput.trim()) return;
+    setSavingUrl(true);
+    try {
+      localStorage.setItem('gc_booking_page_url', urlInput.trim());
+      setBookingUrl(urlInput.trim());
+      if (connection?.id) {
+        await (supabase as any)
+          .from('google_calendar_connections')
+          .update({ booking_page_url: urlInput.trim() })
+          .eq('id', connection.id);
+      }
+      toast.success('Booking Page link updated successfully!');
+      setEditUrlOpen(false);
+      queryClient.invalidateQueries({ queryKey: ['google_calendar_connection'] });
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to update Booking Page link');
+    } finally {
+      setSavingUrl(false);
+    }
+  };
 
   // ── Step 1: Initiate OAuth flow ────────────────────────────────────────────
   const { tenant } = useTenant();
@@ -425,7 +462,7 @@ const GoogleCalendarConnect: React.FC = () => {
         )}
 
         {/* Action buttons */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 items-center">
           {!isConnected ? (
             <Button
               id="google-calendar-connect-btn"
@@ -451,23 +488,6 @@ const GoogleCalendarConnect: React.FC = () => {
               </Button>
 
               <Button
-                id="google-calendar-booking-page-btn"
-                variant="outline"
-                size="sm"
-                className="gap-2"
-                asChild
-              >
-                <a
-                  href="https://calendar.app.google/j4S7F6maThRjSfrY7"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Booking Page
-                </a>
-              </Button>
-
-              <Button
                 id="google-calendar-disconnect-btn"
                 onClick={handleDisconnect}
                 variant="ghost"
@@ -479,6 +499,38 @@ const GoogleCalendarConnect: React.FC = () => {
               </Button>
             </>
           )}
+
+          {/* Booking Page button — ALWAYS accessible to Admin & Sales Executive */}
+          <Button
+            id="google-calendar-booking-page-btn"
+            variant="outline"
+            size="sm"
+            className="gap-2 border-primary/40 text-primary hover:bg-primary/5"
+            asChild
+          >
+            <a
+              href={bookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              Booking Page
+            </a>
+          </Button>
+
+          <Button
+            id="google-calendar-edit-url-btn"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            onClick={() => {
+              setUrlInput(bookingUrl);
+              setEditUrlOpen(true);
+            }}
+            title="Configure Booking Page Link"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </Button>
         </div>
 
         {/* Setup guide */}
@@ -494,6 +546,33 @@ const GoogleCalendarConnect: React.FC = () => {
           </div>
         )}
       </CardContent>
+
+      {/* Edit Booking Page URL Dialog */}
+      <Dialog open={editUrlOpen} onOpenChange={setEditUrlOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Configure Booking Page Link</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2 text-sm">
+            <p className="text-xs text-muted-foreground">
+              Enter your Google Calendar Appointment Schedule URL. Clicking <strong>Booking Page</strong> will open this URL.
+            </p>
+            <Input
+              id="gc-booking-url-input"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              placeholder="https://calendar.app.google/..."
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditUrlOpen(false)}>Cancel</Button>
+            <Button onClick={handleSaveUrl} disabled={savingUrl}>
+              {savingUrl ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Save Link
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 };
