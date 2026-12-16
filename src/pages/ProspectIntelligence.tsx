@@ -32,7 +32,6 @@ import { useUsers } from '@/hooks/useUsers';
 import { usePermissions } from '@/hooks/usePermissions';
 import PermissionGate from '@/components/auth/PermissionGate';
 import ImportFromCRMDialog from '@/components/intelligence/ImportFromCRMDialog';
-import { useQueryClient } from '@tanstack/react-query';
 import ProspectConnectorsPanel from '@/components/prospects/ProspectConnectorsPanel';
 import ProspectAdminSettingsPanel from '@/components/prospects/ProspectAdminSettingsPanel';
 import ProspectHubDashboard from '@/components/prospects/ProspectHubDashboard';

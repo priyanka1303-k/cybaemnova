@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { isValidDeliverableEmail } from '@/lib/emailValidation';
 
 export interface ModuleNotificationEmail {
   user_email: string;
@@ -44,12 +45,15 @@ export async function sendModuleNotificationEmail(payload: ModuleNotificationEma
       return;
     }
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const toEmail = payload.user_email;
+    if (!isValidDeliverableEmail(toEmail)) {
+      console.warn('[notificationEmail] Skipping email for deleted/non-deliverable email:', toEmail);
+      return;
+    }
+
     const senderName = 'Cybaem Tech Pvt. Ltd.';
     const senderEmail = 'nova@cybaemtech.com';
-
     const ccList: string[] = [];
-    const toEmail = payload.user_email;
 
     // Filter out invalid, test, and non-routable emails from comma-separated list
     const filteredEmails = toEmail.split(',').map(e => e.trim()).filter(e => !isInvalidOrDummyEmail(e));

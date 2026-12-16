@@ -1,3 +1,7 @@
+import { isValidDeliverableEmail } from '@/lib/emailValidation';
+
+export { isValidDeliverableEmail };
+
 /** Filters out soft-deleted profile records from user selection lists. */
 export const isDeletedUser = (p: { full_name?: string | null; email?: string | null; is_active?: boolean | null; deleted_at?: string | null; lifecycle_state?: string | null } | null | undefined) => {
   if (!p) return true;
@@ -6,6 +10,8 @@ export const isDeletedUser = (p: { full_name?: string | null; email?: string | n
   return name === '[Deleted User]' ||
     name.includes('[Deleted') ||
     email.endsWith('@removed.local') ||
+    email.includes('removed.local') ||
+    email.endsWith('.local') ||
     email.startsWith('deleted_') ||
     email.includes('deleted_') ||
     p.is_active === false ||

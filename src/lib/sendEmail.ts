@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { isValidDeliverableEmail } from '@/lib/emailValidation';
 
 export interface EmailAttachment {
   filename: string;
@@ -178,6 +179,32 @@ export const sendEmail = async (payload: SendEmailPayload): Promise<SendEmailRes
       if (error) return { success: false, message: error.message || 'Verification failed' };
       return (data || { success: true }) as SendEmailResult;
     }
+
+    // Sanitize to and cc fields to strip out any deleted/non-deliverable email addresses
+    let sanitizedTo = payload.to;
+    if (sanitizedTo) {
+      const toList = sanitizedTo.split(',').map((e) => e.trim()).filter((e) => isValidDeliverableEmail(e));
+      sanitizedTo = toList.join(', ');
+    }
+
+    let sanitizedCc = payload.cc;
+    if (sanitizedCc && Array.isArray(sanitizedCc)) {
+      sanitizedCc = sanitizedCc.filter((e) => isValidDeliverableEmail(e));
+    }
+
+    if (!sanitizedTo && (!sanitizedCc || sanitizedCc.length === 0)) {
+      console.warn('[sendEmail] Aborting sendEmail because all recipient email addresses were invalid or deleted.');
+      return {
+        success: true,
+        message: 'Skipped sending email: recipient email address is invalid or belongs to a deleted user',
+      };
+    }
+
+    payload = {
+      ...payload,
+      to: sanitizedTo,
+      cc: sanitizedCc,
+    };
 
     // System guard: Only allow emails for NEW lead creation. Block status updates, details updates, activity alerts, and assignment emails across all CRM modules.
     const subjectLower = String(payload.subject || '').toLowerCase();

@@ -93,7 +93,7 @@ export function BrandProvider({ children }: { children: ReactNode }) {
       } as any).catch(async () => {
         // Fallback: direct fetch
         const r = await fetch(
-          `https://pkwlgywowvyztnbsvjff.supabase.co/functions/v1/resolve-brand?${params.toString()}`,
+          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/resolve-brand?${params.toString()}`,
           { headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '' } }
         );
         return { data: await r.json() };

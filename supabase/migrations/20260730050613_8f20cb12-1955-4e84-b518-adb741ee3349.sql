@@ -6,6 +6,16 @@ ALTER FUNCTION public.generate_agreement_number(uuid, agreement_type) SET search
 ALTER FUNCTION public.set_appraisal_updated_at() SET search_path = public;
 ALTER FUNCTION public.fn_lock_paid_gst_invoice() SET search_path = public;
 ALTER FUNCTION public.set_updated_at_timestamp() SET search_path = public;
+CREATE OR REPLACE FUNCTION public.tg_ad_updated_at()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
 ALTER FUNCTION public.tg_ad_updated_at() SET search_path = public;
 ALTER FUNCTION public.set_updated_at_agreements() SET search_path = public;
 

@@ -65,7 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isActive, setIsActive] = useState<boolean>(true);
   const [lifecycleState, setLifecycleState] = useState<LifecycleState>(null);
 
-  const fetchUserRole = async (userId: string) => {
+  const fetchUserRole = async (userId: string, metaRole?: AppRole) => {
     try {
       // Fetch primary roles and secondary roles in parallel
       const [primaryResult, secondaryResult, profileResult] = await Promise.all([
@@ -74,40 +74,49 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         supabase.from('profiles').select('is_active, lifecycle_state, tenant_id').eq('id', userId).maybeSingle(),
       ]);
 
-      // Combine primary + secondary roles into one set
-      const combinedRoles = new Set<AppRole>();
-
-      if (!primaryResult.error && primaryResult.data?.length) {
-        primaryResult.data.forEach((r: any) => combinedRoles.add(r.role as AppRole));
-      }
-
-      if (secondaryResult.data?.length) {
-        secondaryResult.data.forEach((sr: any) => {
-          const key = sr.custom_roles?.role_key;
-          if (key) combinedRoles.add(key as AppRole);
-        });
-      }
-
-      const allRoles = Array.from(combinedRoles);
-      let selectedRole: AppRole;
-
-      if (allRoles.length === 0) {
-        selectedRole = (session?.user?.user_metadata?.role as AppRole) || 'marketing_manager';
-        setRoles([selectedRole]);
-        setRole(selectedRole);
-      } else if (allRoles.includes('super_admin' as AppRole)) {
-        selectedRole = 'super_admin' as AppRole;
-        setRoles(allRoles);
-        setRole(selectedRole);
+      // Do not overwrite cached/metadata role if the user_roles query itself errored
+      if (primaryResult.error) {
+        console.warn('[AuthContext] user_roles query error, keeping existing role:', primaryResult.error);
       } else {
-        setRoles(allRoles);
-        const adminLike = allRoles.find(r => ['admin', 'tenant_admin', 'founder'].includes(r as string));
-        const primaryFromDb = primaryResult.data?.[0]?.role as AppRole | undefined;
-        selectedRole = adminLike || primaryFromDb || allRoles[0];
-        setRole(selectedRole);
-      }
+        // Combine primary + secondary roles into one set
+        const combinedRoles = new Set<AppRole>();
 
-      saveCachedUserRole(userId, allRoles.length > 0 ? allRoles : [selectedRole], selectedRole);
+        if (primaryResult.data?.length) {
+          primaryResult.data.forEach((r: any) => combinedRoles.add(r.role as AppRole));
+        }
+
+        if (secondaryResult.data?.length) {
+          secondaryResult.data.forEach((sr: any) => {
+            const key = sr.custom_roles?.role_key;
+            if (key) combinedRoles.add(key as AppRole);
+          });
+        }
+
+        const allRoles = Array.from(combinedRoles);
+        let selectedRole: AppRole;
+
+        if (allRoles.length === 0) {
+          const fallbackRole = metaRole || (session?.user?.user_metadata?.role as AppRole);
+          if (fallbackRole) {
+            selectedRole = fallbackRole;
+            setRoles([selectedRole]);
+            setRole(selectedRole);
+            saveCachedUserRole(userId, [selectedRole], selectedRole);
+          }
+        } else if (allRoles.includes('super_admin' as AppRole)) {
+          selectedRole = 'super_admin' as AppRole;
+          setRoles(allRoles);
+          setRole(selectedRole);
+          saveCachedUserRole(userId, allRoles, selectedRole);
+        } else {
+          setRoles(allRoles);
+          const adminLike = allRoles.find(r => ['admin', 'tenant_admin', 'founder'].includes(r as string));
+          const primaryFromDb = primaryResult.data?.[0]?.role as AppRole | undefined;
+          selectedRole = adminLike || primaryFromDb || allRoles[0];
+          setRole(selectedRole);
+          saveCachedUserRole(userId, allRoles, selectedRole);
+        }
+      }
 
       // Handle profile data
       if (profileResult.data) {
@@ -127,7 +136,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const refreshRoles = async () => {
     if (user) {
-      await fetchUserRole(user.id);
+      await fetchUserRole(user.id, user.user_metadata?.role as AppRole | undefined);
     }
   };
 
@@ -140,17 +149,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(currentSession?.user ?? null);
 
       if (currentSession?.user) {
+        const metaRole = currentSession.user.user_metadata?.role as AppRole | undefined;
         const cached = loadCachedUserRole(currentSession.user.id);
         if (cached) {
           setRoles(cached.roles);
           setRole(cached.role);
-        } else {
-          const fallback = (currentSession.user.user_metadata?.role as AppRole) || 'marketing_manager';
-          setRoles([fallback]);
-          setRole(fallback);
+        } else if (metaRole) {
+          setRoles([metaRole]);
+          setRole(metaRole);
         }
         setLoading(false);
-        fetchUserRole(currentSession.user.id);
+        fetchUserRole(currentSession.user.id, metaRole);
       } else {
         setRole(null);
         setRoles([]);
