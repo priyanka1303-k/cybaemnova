@@ -234,6 +234,7 @@ const ProspectIntelligence: React.FC = () => {
         description: String(r['Lead Description'] || r['Description'] || r['description'] || '').trim() || null,
         notes: String(r['Notes'] || r['notes'] || '').trim() || null,
         source: 'excel_upload' as const,
+        source_detail: String(r['Source'] || r['source'] || '').trim() || null,
         status: 'not_called' as const,
         tenant_id: prof.tenant_id,
       };

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { format } from 'date-fns';
 import { ProspectTagList, ProspectTagPicker, mergeAutoTags, PipelineStageBadge } from './ProspectTagSystem';
 import ProspectDetailSheet from './ProspectDetailSheet';
+import { EditProspectDialog } from './EditProspectDialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { TablePagination } from '@/components/common/TablePagination';
 import { Button } from '@/components/ui/button';
@@ -146,17 +147,6 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
 
-  // Edit form state
-  const [editForm, setEditForm] = useState({
-    business_name: '',
-    contact_person: '',
-    mobile: '',
-    email: '',
-    city: '',
-    notes: '',
-    status: '' as ProspectStatus,
-  });
-
   
 
   // Sort logic
@@ -168,7 +158,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
       case 'updated_at': return (new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime()) * dir;
       case 'business_name': return a.business_name.localeCompare(b.business_name) * dir;
       case 'contact_person': return (a.contact_person || '').localeCompare(b.contact_person || '') * dir;
-      case 'source': return a.source.localeCompare(b.source) * dir;
+      case 'source': return (a.source_detail || a.source).localeCompare(b.source_detail || b.source) * dir;
       case 'status': return a.status.localeCompare(b.status) * dir;
       case 'ai_score': return ((a.ai_score || 0) - (b.ai_score || 0)) * dir;
       default: return 0;
@@ -233,15 +223,6 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
 
   const handleEditProspect = (prospect: Prospect) => {
     setSelectedProspect(prospect);
-    setEditForm({
-      business_name: prospect.business_name,
-      contact_person: prospect.contact_person || '',
-      mobile: prospect.mobile,
-      email: prospect.email || '',
-      city: prospect.city || '',
-      notes: prospect.notes || '',
-      status: prospect.status,
-    });
     setShowEditDialog(true);
   };
 
@@ -256,27 +237,6 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
   const confirmConversion = async () => {
     if (selectedProspect) {
       await convertToLead.mutateAsync(selectedProspect.id);
-      setSelectedProspect(null);
-    }
-  };
-
-  const confirmEdit = async () => {
-    if (selectedProspect) {
-      const newTags = editForm.status !== selectedProspect.status
-        ? mergeAutoTags(selectedProspect.tags, editForm.status)
-        : undefined;
-      await updateProspect.mutateAsync({
-        id: selectedProspect.id,
-        business_name: editForm.business_name,
-        contact_person: editForm.contact_person || null,
-        mobile: editForm.mobile,
-        email: editForm.email || null,
-        city: editForm.city || null,
-        notes: editForm.notes || null,
-        status: editForm.status,
-        ...(newTags ? { tags: newTags } : {}),
-      });
-      setShowEditDialog(false);
       setSelectedProspect(null);
     }
   };
@@ -414,7 +374,7 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
                       <TableCell>
                         <Badge variant="outline" className="text-xs whitespace-nowrap">
                           {prospect.source === 'ai_auto_discovery' && <Bot className="w-3 h-3 mr-1 inline" />}
-                          {PROSPECT_SOURCE_LABELS[prospect.source as ProspectSource] || prospect.source}
+                          {prospect.source_detail || PROSPECT_SOURCE_LABELS[prospect.source as ProspectSource] || prospect.source}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -620,60 +580,14 @@ export const ProspectTable: React.FC<ProspectTableProps> = ({
       )}
 
       {/* Edit Dialog */}
-      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Edit Lead</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Business Name *</label>
-              <Input value={editForm.business_name} onChange={e => setEditForm(f => ({ ...f, business_name: e.target.value }))} />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Contact Person</label>
-                <Input value={editForm.contact_person} onChange={e => setEditForm(f => ({ ...f, contact_person: e.target.value }))} />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Mobile *</label>
-                <Input value={editForm.mobile} onChange={e => setEditForm(f => ({ ...f, mobile: e.target.value }))} />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Email</label>
-                <Input value={editForm.email} onChange={e => setEditForm(f => ({ ...f, email: e.target.value }))} />
-              </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium">City</label>
-                <Input value={editForm.city} onChange={e => setEditForm(f => ({ ...f, city: e.target.value }))} />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Status</label>
-              <Select value={editForm.status} onValueChange={v => setEditForm(f => ({ ...f, status: v as ProspectStatus }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(PROSPECT_STATUS_LABELS).map(([key, label]) => (
-                    <SelectItem key={key} value={key}>{label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Notes</label>
-              <Textarea value={editForm.notes} onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))} rows={3} />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowEditDialog(false)}>Cancel</Button>
-            <Button onClick={confirmEdit} disabled={!editForm.business_name || !editForm.mobile || updateProspect.isPending}>
-              {updateProspect.isPending ? 'Saving...' : 'Save Changes'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <EditProspectDialog
+        prospect={selectedProspect}
+        open={showEditDialog}
+        onOpenChange={(open) => {
+          setShowEditDialog(open);
+          if (!open) setSelectedProspect(null);
+        }}
+      />
 
 
 

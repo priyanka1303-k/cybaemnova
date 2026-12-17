@@ -23,6 +23,7 @@ import { type Prospect, PROSPECT_STATUS_LABELS, type ProspectStatus, useProspect
 import { useUsers } from '@/hooks/useUsers';
 import { useAuth } from '@/contexts/AuthContext';
 import { ProspectHistoryDialog } from '@/components/prospects/ProspectHistoryDialog';
+import { EditProspectDialog } from '@/components/prospects/EditProspectDialog';
 import { EntityComments } from '@/components/shared/EntityComments';
 import { AssignedUsersSection } from '@/components/shared/AssignedUsersSection';
 import AdvancedEmailComposer from '@/components/email/AdvancedEmailComposer';
@@ -66,34 +67,6 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
 
   const isAdmin = role === 'admin' || role === 'branch_manager' || role === 'sales_manager' || role === 'tenant_admin';
 
-  const [editForm, setEditForm] = useState({
-    business_name: '',
-    contact_person: '',
-    mobile: '',
-    email: '',
-    city: '',
-    website: '',
-    notes: '',
-    description: '',
-    status: '' as ProspectStatus,
-  });
-
-  useEffect(() => {
-    if (prospect) {
-      setEditForm({
-        business_name: prospect.business_name,
-        contact_person: prospect.contact_person || '',
-        mobile: prospect.mobile,
-        email: prospect.email || '',
-        city: prospect.city || '',
-        website: prospect.website || '',
-        notes: prospect.notes || '',
-        description: prospect.description || '',
-        status: prospect.status,
-      });
-    }
-  }, [prospect?.id]);
-
   if (!prospect) return null;
 
   const salesUsers = users.filter(u =>
@@ -109,37 +82,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
     : null;
 
   const openEditDialog = () => {
-    setEditForm({
-      business_name: prospect.business_name,
-      contact_person: prospect.contact_person || '',
-      mobile: prospect.mobile,
-      email: prospect.email || '',
-      city: prospect.city || '',
-      website: prospect.website || '',
-      notes: prospect.notes || '',
-      description: prospect.description || '',
-      status: prospect.status,
-    });
     setShowEditDialog(true);
-  };
-
-  const confirmEdit = async () => {
-    const websiteFormatted = editForm.website
-      ? (editForm.website.startsWith('http') ? editForm.website : `https://${editForm.website}`)
-      : null;
-    await updateProspect.mutateAsync({
-      id: prospect.id,
-      business_name: editForm.business_name,
-      contact_person: editForm.contact_person || null,
-      mobile: editForm.mobile,
-      email: editForm.email || null,
-      city: editForm.city || null,
-      website: websiteFormatted,
-      notes: editForm.notes || null,
-      description: editForm.description || null,
-      status: editForm.status,
-    });
-    setShowEditDialog(false);
   };
 
 
@@ -294,7 +237,7 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
                         </div>
                         <div>
                           <p className="text-[10px] text-muted-foreground">Source</p>
-                          <p className="text-xs font-medium capitalize">{prospect.source.replace(/_/g, ' ')}</p>
+                          <p className="text-xs font-medium">{prospect.source_detail || prospect.source.replace(/_/g, ' ')}</p>
                         </div>
                         <div>
                           <p className="text-[10px] text-muted-foreground">Status</p>
@@ -502,68 +445,11 @@ const ProspectDetailSheet: React.FC<ProspectDetailSheetProps> = ({ prospect, ope
       </Sheet>
 
       {/* Edit Dialog */}
-      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Edit Lead</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2 max-h-[60vh] overflow-y-auto">
-            <div>
-              <Label>Business Name *</Label>
-              <Input value={editForm.business_name} onChange={e => setEditForm(f => ({ ...f, business_name: e.target.value }))} />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Contact Person</Label>
-                <Input value={editForm.contact_person} onChange={e => setEditForm(f => ({ ...f, contact_person: e.target.value }))} />
-              </div>
-              <div>
-                <Label>Mobile *</Label>
-                <Input value={editForm.mobile} onChange={e => setEditForm(f => ({ ...f, mobile: e.target.value }))} />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Email</Label>
-                <Input value={editForm.email} onChange={e => setEditForm(f => ({ ...f, email: e.target.value }))} />
-              </div>
-              <div>
-                <Label>City</Label>
-                <Input value={editForm.city} onChange={e => setEditForm(f => ({ ...f, city: e.target.value }))} />
-              </div>
-            </div>
-            <div>
-              <Label>Website</Label>
-              <Input value={editForm.website} onChange={e => setEditForm(f => ({ ...f, website: e.target.value }))} placeholder="www.example.com" />
-            </div>
-            <div>
-              <Label>Status</Label>
-              <Select value={editForm.status} onValueChange={v => setEditForm(f => ({ ...f, status: v as ProspectStatus }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(PROSPECT_STATUS_LABELS).map(([val, label]) => (
-                    <SelectItem key={val} value={val}>{label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Description</Label>
-              <Textarea value={editForm.description} onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))} rows={3} />
-            </div>
-            <div>
-              <Label>Notes</Label>
-              <Textarea value={editForm.notes} onChange={e => setEditForm(f => ({ ...f, notes: e.target.value }))} rows={3} />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowEditDialog(false)}>Cancel</Button>
-            <Button onClick={confirmEdit} disabled={!editForm.business_name || !editForm.mobile || updateProspect.isPending}>
-              {updateProspect.isPending ? 'Saving...' : 'Save Changes'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <EditProspectDialog
+        prospect={prospect}
+        open={showEditDialog}
+        onOpenChange={setShowEditDialog}
+      />
 
 
 
