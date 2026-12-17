@@ -22,7 +22,8 @@ import { useIntelligenceProspects, type IntelligenceFilters } from '@/hooks/useI
 import ProspectIntelligenceTable from '@/components/intelligence/ProspectIntelligenceTable';
 import AutoDiscoveryPanel from '@/components/intelligence/AutoDiscoveryPanel';
 import { useIntelligenceDiscoveryEngine } from '@/hooks/useIntelligenceDiscoveryEngine';
-import { useProspects, PROSPECT_STATUS_LABELS, type ProspectSource, type ProspectDataScope, useCallLists } from '@/hooks/useProspects';
+import { useProspects, SERVICE_CATEGORY_OPTIONS, PROSPECT_STATUS_LABELS, type ProspectSource, type ProspectDataScope, useCallLists } from '@/hooks/useProspects';
+import { useIndustries } from '@/hooks/useIndustries';
 import { AddProspectDialog } from '@/components/prospects/AddProspectDialog';
 import { ImportProspectsDialog } from '@/components/prospects/ImportProspectsDialog';
 import { ProspectTable } from '@/components/prospects/ProspectTable';
@@ -44,6 +45,7 @@ const ProspectIntelligence: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { users = [] } = useUsers();
+  const { industries } = useIndustries();
   const isAdmin = role === 'admin' || role === 'tenant_admin' || role === 'founder' || role === 'super_admin';
   const isManager = isAdmin || role === 'branch_manager' || role === 'sales_manager';
   const isLeadGenerator = role === 'lead_partner';
@@ -136,36 +138,110 @@ const ProspectIntelligence: React.FC = () => {
   const [showImportCRM, setShowImportCRM] = useState(false);
   const { callLists = [] } = useCallLists();
 
+  const industryMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    industries.forEach((ind) => { map[ind.id] = ind.name; });
+    return map;
+  }, [industries]);
+
+  const userNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    users.forEach((u: any) => { map[u.id] = u.full_name || u.email || u.id; });
+    return map;
+  }, [users]);
+
+  const serviceCategoryMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    SERVICE_CATEGORY_OPTIONS.forEach((opt) => { map[opt.value] = opt.label; });
+    return map;
+  }, []);
+
   const prospectExportColumns: ColumnDef[] = useMemo(() => [
     { key: 'business_name', label: 'Business Name' },
     { key: 'contact_person', label: 'Contact Person' },
     { key: 'mobile', label: 'Mobile' },
     { key: 'email', label: 'Email' },
     { key: 'city', label: 'City' },
+    { key: 'state', label: 'State / Province' },
+    { key: 'country', label: 'Country' },
+    { key: 'website', label: 'Website' },
+    { key: 'industry_id', label: 'Industry', format: (v: string) => industryMap[v] || v || '' },
+    { key: 'service_category', label: 'Service Category', format: (v: string) => serviceCategoryMap[v] || v || '' },
+    { key: 'assigned_to', label: 'Assign To', format: (v: string) => userNameMap[v] || v || '' },
+    { key: 'description', label: 'Lead Description' },
+    { key: 'notes', label: 'Notes' },
     { key: 'status', label: 'Status' },
     { key: 'source', label: 'Source' },
-    { key: 'description', label: 'Description' },
     { key: 'created_at', label: 'Created At', format: (v: string) => v ? new Date(v).toLocaleDateString() : '' },
-  ], []);
+  ], [industryMap, serviceCategoryMap, userNameMap]);
 
   const handleProspectImport = async (records: Record<string, any>[]) => {
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) throw new Error('Not authenticated');
     const { data: prof } = await supabase.from('profiles').select('tenant_id').eq('id', userData.user.id).single();
     if (!prof?.tenant_id) throw new Error('Tenant not found');
-    const rows = records.map(r => ({
-      business_name: r['Business Name'] || r['business_name'] || '',
-      contact_person: r['Contact Person'] || r['contact_person'] || null,
-      mobile: r['Mobile'] || r['mobile'] || '',
-      email: r['Email'] || r['email'] || null,
-      city: r['City'] || r['city'] || null,
-      description: r['Description'] || r['description'] || null,
-      source: 'excel_upload' as const,
-      status: 'not_called' as const,
-      tenant_id: prof.tenant_id,
-    }));
+
+    const resolveIndustryId = (val: any): string | null => {
+      const raw = String(val ?? '').trim();
+      if (!raw) return null;
+      const byId = industries.find((i) => i.id === raw);
+      if (byId) return byId.id;
+      const byName = industries.find((i) => i.name.toLowerCase() === raw.toLowerCase());
+      return byName ? byName.id : null;
+    };
+
+    const resolveServiceCategory = (val: any): string | null => {
+      const raw = String(val ?? '').trim();
+      if (!raw) return null;
+      const lower = raw.toLowerCase();
+      const matched = SERVICE_CATEGORY_OPTIONS.find(
+        (opt) => opt.value.toLowerCase() === lower || opt.label.toLowerCase() === lower
+      );
+      return matched ? matched.value : raw;
+    };
+
+    const resolveAssignedTo = (val: any): string | null => {
+      const raw = String(val ?? '').trim();
+      if (!raw) return null;
+      const lower = raw.toLowerCase();
+      const matched = users.find(
+        (u: any) =>
+          u.id === raw ||
+          (u.full_name || '').toLowerCase() === lower ||
+          (u.email || '').toLowerCase() === lower
+      );
+      return matched ? matched.id : null;
+    };
+
+    const rows = records.map(r => {
+      const websiteRaw = String(r['Website'] || r['website'] || '').trim();
+      const website = websiteRaw
+        ? (websiteRaw.startsWith('http://') || websiteRaw.startsWith('https://') ? websiteRaw : `https://${websiteRaw}`)
+        : null;
+
+      return {
+        business_name: String(r['Business Name'] || r['business_name'] || '').trim(),
+        contact_person: String(r['Contact Person'] || r['contact_person'] || '').trim() || null,
+        mobile: String(r['Mobile'] || r['mobile'] || '').trim() || null,
+        email: String(r['Email'] || r['email'] || '').trim() || null,
+        city: String(r['City'] || r['city'] || '').trim() || null,
+        state: String(r['State / Province'] || r['State'] || r['state'] || '').trim() || null,
+        country: String(r['Country'] || r['country'] || '').trim() || null,
+        website,
+        industry_id: resolveIndustryId(r['Industry'] ?? r['industry_id']),
+        service_category: resolveServiceCategory(r['Service Category'] ?? r['service_category']),
+        assigned_to: resolveAssignedTo(r['Assign To'] ?? r['assigned_to']),
+        description: String(r['Lead Description'] || r['Description'] || r['description'] || '').trim() || null,
+        notes: String(r['Notes'] || r['notes'] || '').trim() || null,
+        source: 'excel_upload' as const,
+        status: 'not_called' as const,
+        tenant_id: prof.tenant_id,
+      };
+    });
+
     const { error } = await supabase.from('prospects').insert(rows);
     if (error) throw error;
+    queryClient.invalidateQueries({ queryKey: ['prospects'] });
   };
 
   // Pass scope to useProspects for server-side filtering
