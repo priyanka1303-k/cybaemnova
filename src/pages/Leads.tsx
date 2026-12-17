@@ -1,10 +1,12 @@
 import React, { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DataImportExportMenu, type ColumnDef } from '@/components/common/DataImportExportMenu';
 import MainLayout from '@/components/layout/MainLayout';
 import { useLeads } from '@/hooks/useLeads';
+import { useServices } from '@/hooks/useServices';
+import { useIndustries } from '@/hooks/useIndustries';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOwnershipAccess } from '@/hooks/useOwnershipAccess';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -42,6 +44,9 @@ const LeadsDashboard = lazy(() => import('@/components/leads/LeadsDashboard'));
 
 const Leads: React.FC = () => {
   const { leads, isLoading, updateLead } = useLeads();
+  const { services } = useServices();
+  const { industries } = useIndustries();
+  const queryClient = useQueryClient();
   const { role } = useAuth();
   const isPartner = role === 'lead_partner';
   const canAccessLeadConversion = ['sales_executive', 'sales_manager', 'admin', 'branch_manager', 'tenant_admin', 'founder'].includes(role ?? '');
@@ -106,42 +111,165 @@ const Leads: React.FC = () => {
   const [activeView, setActiveView] = useState<'list' | 'dashboard'>('list');
   const isAdminUser = ['admin', 'tenant_admin', 'founder', 'super_admin'].includes(role ?? '');
 
+  // Fetch profiles for "Added By", "Assignee", and "Internal Referrer" columns
+  const { data: profiles = [] } = useQuery({
+    queryKey: ['profiles-minimal'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('id, full_name');
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const profileMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    profiles.forEach((p: any) => { map[p.id] = p.full_name || '—'; });
+    return map;
+  }, [profiles]);
+
+  const industryNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    industries.forEach((ind) => { map[ind.id] = ind.name; });
+    return map;
+  }, [industries]);
+
+  const serviceNameMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    services.forEach((srv) => { map[srv.id] = srv.name; });
+    return map;
+  }, [services]);
+
   const leadExportColumns: ColumnDef[] = useMemo(() => [
     { key: 'business_name', label: 'Business Name' },
     { key: 'contact_person', label: 'Contact Person' },
     { key: 'mobile', label: 'Mobile' },
     { key: 'email', label: 'Email' },
+    { key: 'website', label: 'Website' },
     { key: 'city', label: 'City' },
-    { key: 'call_status', label: 'Status', format: (v: string) => CALL_STATUS_LABELS[v as keyof typeof CALL_STATUS_LABELS] || v || '' },
     { key: 'lead_source', label: 'Source', format: (v: string) => LEAD_SOURCE_LABELS[v as keyof typeof LEAD_SOURCE_LABELS] || v || '' },
+    { key: 'industry_id', label: 'Industry / Category', format: (v: string) => industryNameMap[v] || v || '' },
+    {
+      key: 'interested_services',
+      label: 'Interested Services',
+      format: (v: string[] | string) =>
+        Array.isArray(v) ? v.map((id) => serviceNameMap[id] || id).join(', ') : (v || ''),
+    },
+    { key: 'call_status', label: 'Status', format: (v: string) => CALL_STATUS_LABELS[v as keyof typeof CALL_STATUS_LABELS] || v || '' },
     { key: 'lead_priority', label: 'Priority', format: (v: string) => LEAD_PRIORITY_LABELS[v as keyof typeof LEAD_PRIORITY_LABELS] || v || '' },
+    { key: 'probability', label: 'Probability (%)' },
     { key: 'expected_amount', label: 'Expected Amount' },
+    { key: 'expected_currency', label: 'Expected Currency' },
+    { key: 'next_followup_date', label: 'Follow-up Date', format: (v: string) => v ? new Date(v).toLocaleDateString() : '' },
+    { key: 'customer_requirement', label: 'Customer Requirement' },
     { key: 'remarks', label: 'Remarks' },
-    { key: 'next_follow_up_date', label: 'Follow-up Date', format: (v: string) => v ? new Date(v).toLocaleDateString() : '' },
+    { key: 'reference_type', label: 'Reference Type' },
+    { key: 'reference_name', label: 'Reference Name' },
+    { key: 'reference_mobile', label: 'Reference Mobile' },
+    { key: 'reference_email', label: 'Reference Email' },
+    { key: 'reference_company', label: 'Reference Company' },
+    { key: 'internal_referrer_id', label: 'Internal Referrer', format: (v: string) => profileMap[v] || v || '' },
+    { key: 'reference_notes', label: 'Reference Notes' },
     { key: 'created_at', label: 'Created At', format: (v: string) => v ? new Date(v).toLocaleDateString() : '' },
-  ], []);
+  ], [industryNameMap, serviceNameMap, profileMap]);
 
   const handleLeadImport = async (records: Record<string, any>[]) => {
     const { data: userData } = await supabase.auth.getUser();
     if (!userData.user) throw new Error('Not authenticated');
     const { data: prof } = await supabase.from('profiles').select('tenant_id').eq('id', userData.user.id).single();
     if (!prof?.tenant_id) throw new Error('Tenant not found');
-    const rows = records.map(r => ({
-      business_name: r['Business Name'] || r['business_name'] || '',
-      contact_person: r['Contact Person'] || r['contact_person'] || null,
-      mobile: r['Mobile'] || r['mobile'] || '',
-      email: r['Email'] || r['email'] || null,
-      city: r['City'] || r['city'] || null,
-      call_status: 'new' as const,
-      lead_source: r['Source'] || r['lead_source'] || 'other',
-      lead_priority: r['Priority'] || r['lead_priority'] || 'medium',
-      expected_amount: parseFloat(r['Expected Amount'] || r['expected_amount']) || 0,
-      remarks: r['Remarks'] || r['remarks'] || null,
-      assigned_to: userData.user.id,
-      tenant_id: prof.tenant_id,
-    }));
+
+    const resolveEnum = (val: any, labels: Record<string, string>, fallback: string) => {
+      const raw = String(val ?? '').trim();
+      if (!raw) return fallback;
+      const lower = raw.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(labels, lower)) return lower;
+      const matched = Object.entries(labels).find(([, label]) => label.toLowerCase() === lower);
+      return matched ? matched[0] : fallback;
+    };
+
+    const resolveIndustryId = (val: any): string | null => {
+      const raw = String(val ?? '').trim();
+      if (!raw) return null;
+      const byId = industries.find((i) => i.id === raw);
+      if (byId) return byId.id;
+      const byName = industries.find((i) => i.name.toLowerCase() === raw.toLowerCase());
+      return byName ? byName.id : null;
+    };
+
+    const resolveServiceIds = (val: any): string[] => {
+      const raw = String(val ?? '').trim();
+      if (!raw) return [];
+      return raw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((token) => {
+          const byId = services.find((srv) => srv.id === token);
+          if (byId) return byId.id;
+          const byName = services.find((srv) => srv.name.toLowerCase() === token.toLowerCase());
+          return byName ? byName.id : token;
+        });
+    };
+
+    const resolveReferrerId = (val: any): string | null => {
+      const raw = String(val ?? '').trim();
+      if (!raw) return null;
+      const byId = profiles.find((p: any) => p.id === raw);
+      if (byId) return byId.id;
+      const byName = profiles.find((p: any) => (p.full_name || '').toLowerCase() === raw.toLowerCase());
+      return byName ? byName.id : null;
+    };
+
+    const rows = records.map(r => {
+      const websiteRaw = String(r['Website'] || r['website'] || '').trim();
+      const website = websiteRaw
+        ? (websiteRaw.startsWith('http://') || websiteRaw.startsWith('https://') ? websiteRaw : `https://${websiteRaw}`)
+        : null;
+      const probRaw = r['Probability (%)'] ?? r['probability'];
+      const probability = probRaw !== undefined && probRaw !== '' && !isNaN(Number(probRaw))
+        ? Math.min(100, Math.max(0, Number(probRaw)))
+        : null;
+      const followupRaw = String(r['Follow-up Date'] || r['next_followup_date'] || '').trim();
+      const parsedFollowup = followupRaw && !isNaN(Date.parse(followupRaw))
+        ? new Date(followupRaw).toISOString().split('T')[0]
+        : null;
+
+      return {
+        business_name: String(r['Business Name'] || r['business_name'] || '').trim(),
+        contact_person: String(r['Contact Person'] || r['contact_person'] || '').trim(),
+        mobile: String(r['Mobile'] || r['mobile'] || '').trim(),
+        email: String(r['Email'] || r['email'] || '').trim() || null,
+        website,
+        city: String(r['City'] || r['city'] || '').trim(),
+        lead_source: resolveEnum(r['Source'] ?? r['lead_source'], LEAD_SOURCE_LABELS, 'telecalling') as any,
+        industry_id: resolveIndustryId(r['Industry / Category'] ?? r['industry_id']),
+        interested_services: resolveServiceIds(r['Interested Services'] ?? r['interested_services']),
+        call_status: resolveEnum(r['Status'] ?? r['call_status'], CALL_STATUS_LABELS, 'new') as any,
+        lead_priority: resolveEnum(r['Priority'] ?? r['lead_priority'], LEAD_PRIORITY_LABELS, 'medium'),
+        probability,
+        expected_amount: parseFloat(r['Expected Amount'] || r['expected_amount']) || 0,
+        expected_currency: String(r['Expected Currency'] || r['expected_currency'] || 'INR').trim() || 'INR',
+        next_followup_date: parsedFollowup,
+        customer_requirement: String(r['Customer Requirement'] || r['customer_requirement'] || '').trim() || null,
+        remarks: String(r['Remarks'] || r['remarks'] || '').trim() || null,
+        reference_type: String(r['Reference Type'] || r['reference_type'] || '').trim() || null,
+        reference_name: String(r['Reference Name'] || r['reference_name'] || '').trim() || null,
+        reference_mobile: String(r['Reference Mobile'] || r['reference_mobile'] || '').trim() || null,
+        reference_email: String(r['Reference Email'] || r['reference_email'] || '').trim() || null,
+        reference_company: String(r['Reference Company'] || r['reference_company'] || '').trim() || null,
+        internal_referrer_id: resolveReferrerId(r['Internal Referrer'] ?? r['internal_referrer_id']),
+        reference_notes: String(r['Reference Notes'] || r['reference_notes'] || '').trim() || null,
+        assigned_to: userData.user.id,
+        created_by_user_id: userData.user.id,
+        tenant_id: prof.tenant_id,
+      };
+    });
+
     const { error } = await supabase.from('leads').insert(rows);
     if (error) throw error;
+    queryClient.invalidateQueries({ queryKey: ['leads'] });
   };
 
   // Fetch AI lead data for prospects that have prospect_id
@@ -168,18 +296,6 @@ const Leads: React.FC = () => {
     return map;
   }, [aiProspects]);
 
-  // Fetch profiles for "Added By" and "Assignee" columns
-  const { data: profiles = [] } = useQuery({
-    queryKey: ['profiles-minimal'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('id, full_name');
-      if (error) throw error;
-      return data;
-    },
-  });
-
   // Fetch lead assignments for assignee display
   const { data: leadAssignments = [] } = useQuery({
     queryKey: ['lead-assignments-all'],
@@ -191,12 +307,6 @@ const Leads: React.FC = () => {
       return data;
     },
   });
-
-  const profileMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    profiles.forEach((p: any) => { map[p.id] = p.full_name || '—'; });
-    return map;
-  }, [profiles]);
 
   const assigneeMap = useMemo(() => {
     const map: Record<string, string[]> = {};
