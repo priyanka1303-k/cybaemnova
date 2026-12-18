@@ -360,7 +360,7 @@ const SocialAccountsManager: React.FC = () => {
             </div>
             <div>
               <Label>Account Name / Page Name</Label>
-              <Input value={accountName} onChange={e => setAccountName(e.target.value)} placeholder="e.g. Cybaem Tech" />
+              <Input value={accountName} onChange={e => setAccountName(e.target.value)} placeholder="e.g. Futura-IT" />
             </div>
             <div>
               <Label>Access Token (optional)</Label>

@@ -49,7 +49,7 @@ const Dashboard: React.FC = () => {
             </div>
             <Badge variant="outline" className="text-[10px] h-5 px-2">
               <Zap className="h-2.5 w-2.5 mr-1" />
-              Cybaem Nova
+              Futura-IT
             </Badge>
           </div>
           <DashboardDateFilter />

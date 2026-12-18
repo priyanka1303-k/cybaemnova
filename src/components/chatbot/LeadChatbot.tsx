@@ -52,7 +52,7 @@ const LeadChatbot: React.FC = () => {
     setPulse(false);
     if (messages.length === 0) {
       setTimeout(() => {
-        addBot("Hi 👋 Welcome to Cybaem Nova!\n\nI can help you find the right solution. What are you looking for?", INTEREST_OPTIONS);
+        addBot("Hi 👋 Welcome to Futura-IT!\n\nI can help you find the right solution. What are you looking for?", INTEREST_OPTIONS);
         setStep('interest');
       }, 400);
     }
@@ -151,9 +151,9 @@ const LeadChatbot: React.FC = () => {
         <div className="fixed bottom-6 right-6 z-50 w-[360px] max-w-[calc(100vw-2rem)] h-[500px] max-h-[calc(100vh-4rem)] rounded-2xl shadow-2xl border border-border bg-card flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
           {/* Header */}
           <div className="bg-primary text-primary-foreground px-4 py-3 flex items-center gap-3">
-            <img src={logoIcon} alt="Cybaem" className="w-8 h-8 rounded-full bg-white/10 p-0.5" />
+            <img src={logoIcon} alt="Futura-IT" className="w-8 h-8 rounded-full bg-white/10 p-0.5" />
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm">Cybaem Nova</p>
+              <p className="font-semibold text-sm">Futura-IT</p>
               <p className="text-xs opacity-80">Online · Typically replies instantly</p>
             </div>
             <button onClick={() => setOpen(false)} className="p-1 rounded-full hover:bg-white/20 transition-colors">

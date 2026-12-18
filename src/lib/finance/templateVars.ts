@@ -22,7 +22,7 @@ export interface TemplateVar {
 
 export const TEMPLATE_VARS: TemplateVar[] = [
   // Company / Brand
-  { key: 'company_name', label: 'Company name', kind: 'scalar', sample: 'Cybaem Nova Pvt Ltd', group: 'company' },
+  { key: 'company_name', label: 'Company name', kind: 'scalar', sample: 'Futura-IT', group: 'company' },
   { key: 'company_logo', label: 'Company logo', kind: 'asset', sample: '/logo.png', group: 'company' },
   { key: 'company_address', label: 'Company address', kind: 'scalar', sample: '12 MG Road, Bengaluru', group: 'company' },
   { key: 'gst_number', label: 'GST number', kind: 'scalar', sample: '29ABCDE1234F1Z5', group: 'company' },
@@ -63,7 +63,7 @@ export const TEMPLATE_VARS: TemplateVar[] = [
   // Payment
   { key: 'payment_link', label: 'Payment link', kind: 'scalar', sample: 'https://pay.example.com/abc', group: 'payment' },
   { key: 'qr_code', label: 'Payment QR code', kind: 'asset', sample: 'data:image/png;…', group: 'payment' },
-  { key: 'upi_id', label: 'UPI ID', kind: 'scalar', sample: 'cybaem@hdfcbank', group: 'payment' },
+  { key: 'upi_id', label: 'UPI ID', kind: 'scalar', sample: 'futura-it@hdfcbank', group: 'payment' },
   { key: 'bank_name', label: 'Bank name', kind: 'scalar', sample: 'HDFC Bank', group: 'payment' },
   { key: 'bank_account', label: 'Bank account', kind: 'scalar', sample: 'XXXX1234', group: 'payment' },
   { key: 'bank_ifsc', label: 'IFSC code', kind: 'scalar', sample: 'HDFC0001234', group: 'payment' },

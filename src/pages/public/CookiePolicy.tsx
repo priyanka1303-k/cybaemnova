@@ -111,7 +111,7 @@ const CookiePolicy: React.FC = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">8. Contact Us</h2>
             <p>For questions about our use of cookies, contact us at:</p>
-            <p className="font-medium">privacy@cybaemtech.com</p>
+            <p className="font-medium">privacy@futura-it.com</p>
             <p className="text-sm text-muted-foreground">Also see our <Link to="/privacy-policy" className="text-primary underline">Privacy Policy</Link> for comprehensive data protection information.</p>
           </section>
         </div>

@@ -57,7 +57,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
             <Link to="/" className="flex items-center gap-2.5 group">
               <Logo variant="icon" iconSize="w-8 h-8" />
               <span className="font-bold text-lg tracking-tight text-foreground group-hover:text-primary transition-colors">
-                Cybaem Nova
+                Armando Rodriguez
               </span>
             </Link>
 
@@ -206,7 +206,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
             <div className="col-span-2 md:col-span-1">
               <div className="flex items-center gap-2 mb-3">
                 <Logo variant="icon" iconSize="w-8 h-8" />
-                <span className="font-bold">Cybaem Nova</span>
+                <span className="font-bold">Armando Rodriguez</span>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {t('footer.tagline')}
@@ -240,13 +240,13 @@ const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => 
                 <li><Link to="/refund-policy" className="hover:text-foreground transition-colors">{t('footer.refundPolicy')}</Link></li>
               </ul>
               <p className="text-sm text-muted-foreground mt-4">
-                contact@cybaemtech.com
+                ar@futura-it.com
               </p>
             </div>
           </div>
 
           <div className="border-t mt-8 pt-6 text-center text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Cybaem Nova. {t('footer.allRightsReserved')}
+            © {new Date().getFullYear()} Armando Rodriguez. {t('footer.allRightsReserved')}
           </div>
         </div>
       </footer>

@@ -22,8 +22,8 @@ const WebsiteFormGenerator: React.FC<WebsiteFormGeneratorProps> = ({
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
   const apiKey = integration.api_key || integration.webhook_secret || 'YOUR_API_KEY';
 
-  const embedCode = `<!-- Cybaem Nova Lead Form -->
-<form id="cybaem-lead-form" onsubmit="submitLeadForm(event)">
+  const embedCode = `<!-- Futura-IT Lead Form -->
+<form id="futura-it-lead-form" onsubmit="submitLeadForm(event)">
   <input type="text" name="business_name" placeholder="Business Name" required />
   <input type="text" name="contact_person" placeholder="Your Name" required />
   <input type="tel" name="mobile" placeholder="Mobile Number" required />

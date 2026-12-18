@@ -52,7 +52,7 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
     <div class="cover-page">
       <div class="cover-top">
         <div class="cover-logo">
-          ${data.companyLogo ? `<img src="${data.companyLogo}" alt="Logo" />` : `<span class="logo-text">${data.companyName || 'Cybaem Nova'}</span>`}
+          ${data.companyLogo ? `<img src="${data.companyLogo}" alt="Logo" />` : `<span class="logo-text">${data.companyName || 'Futura-IT'}</span>`}
         </div>
       </div>
       <div class="cover-center">
@@ -90,7 +90,7 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
   if (data.aboutCompany) {
     sections.push(`
       <div class="section">
-        <h2 class="section-title"><span class="title-accent"></span>About ${data.companyName || 'Cybaem Nova'}</h2>
+        <h2 class="section-title"><span class="title-accent"></span>About ${data.companyName || 'Futura-IT'}</h2>
         <div class="section-content">${data.aboutCompany.replace(/\n/g, '<br/>')}</div>
       </div>
     `);
@@ -411,7 +411,7 @@ export const generateProposalHtml = (data: ProposalPdfData): string => {
   ${sections.join('\n')}
   <div class="footer">
     <p>This proposal is confidential and intended solely for ${data.clientName}.</p>
-    <p>&copy; ${new Date().getFullYear()} ${data.companyName || 'Cybaem Nova'}. All rights reserved.</p>
+    <p>&copy; ${new Date().getFullYear()} ${data.companyName || 'Futura-IT'}. All rights reserved.</p>
   </div>
 </body>
 </html>

@@ -27,7 +27,7 @@ interface SuperAdminUser {
   created_at: string;
 }
 
-const PRIMARY_SA_EMAIL = 'nova@cybaemtech.com';
+const PRIMARY_SA_EMAIL = 'nova@futura-it.com';
 
 const SASuperAdminUsers: React.FC = () => {
   const { toast } = useToast();

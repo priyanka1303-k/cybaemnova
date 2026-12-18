@@ -10,7 +10,7 @@ import { Plus, Trash2, CheckCircle2, Loader2, PenLine } from 'lucide-react';
 import { format } from 'date-fns';
 
 const ROLES = [
-  { value: 'company', label: 'Company (Cybaem Tech)' },
+  { value: 'company', label: 'Company (Futura-IT)' },
   { value: 'client', label: 'Client' },
   { value: 'vendor', label: 'Vendor' },
   { value: 'partner', label: 'Partner' },

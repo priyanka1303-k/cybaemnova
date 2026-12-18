@@ -42,7 +42,7 @@ function makeDmarcRecord(domain: string) {
 }
 // Deterministic mock DKIM public key (real provisioning happens on ESP side)
 function makeDkimRecord() {
-  const key = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDNovaCybaemPlaceholderKeyReplaceWithProvisionedFromESPxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwIDAQAB';
+  const key = 'MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDNovaFuturaPlaceholderKeyReplaceWithProvisionedFromESPxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwIDAQAB';
   return `v=DKIM1; k=rsa; p=${key}`;
 }
 

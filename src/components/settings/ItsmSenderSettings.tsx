@@ -18,11 +18,11 @@ interface ItsmSender {
   smtp_host: string;
   smtp_port: number;
   smtp_encryption: string;
-  /** The real licensed mailbox used for SMTP AUTH (e.g. admin@cybaemtech.com) */
+  /** The real licensed mailbox used for SMTP AUTH (e.g. admin@futura-it.com) */
   smtp_username: string;
   smtp_password_encrypted: string;
   smtp_from_name: string;
-  /** The display From address shown to recipients (e.g. noreply@cybaemtech.com) */
+  /** The display From address shown to recipients (e.g. noreply@futura-it.com) */
   from_email: string;
   is_enabled: boolean;
 }
@@ -35,7 +35,7 @@ const EMPTY: ItsmSender = {
   smtp_username: '',
   smtp_password_encrypted: '',
   smtp_from_name: 'IT Support',
-  from_email: 'noreply@cybaemtech.com',
+  from_email: 'noreply@futura-it.com',
   is_enabled: true,
 };
 
@@ -84,7 +84,7 @@ const ItsmSenderSettings: React.FC = () => {
           smtp_username: row.smtp_username || '',
           smtp_password_encrypted: row.smtp_password_encrypted || '',
           smtp_from_name: row.smtp_from_name || 'IT Support',
-          from_email: itsmRow?.from_email || 'noreply@cybaemtech.com',
+          from_email: itsmRow?.from_email || 'noreply@futura-it.com',
           is_enabled: row.is_enabled ?? true,
         });
         setTestTo(itsmRow?.from_email || row.from_email || '');
@@ -242,9 +242,9 @@ const ItsmSenderSettings: React.FC = () => {
       <Alert className="border-blue-200 bg-blue-50">
         <Info className="h-4 w-4 text-blue-600" />
         <AlertDescription className="text-blue-800 text-sm">
-          <strong>How it works:</strong> Microsoft 365 Groups (like <code>support@cybaemtech.com</code>) have no password and cannot authenticate to SMTP.
+          <strong>How it works:</strong> Microsoft 365 Groups (like <code>support@futura-it.com</code>) have no password and cannot authenticate to SMTP.
           You need a <strong>real licensed mailbox</strong> (e.g. your admin account) for authentication.
-          Recipients will see <code>noreply@cybaemtech.com</code> as the From address.
+          Recipients will see <code>noreply@futura-it.com</code> as the From address.
         </AlertDescription>
       </Alert>
 
@@ -296,7 +296,7 @@ const ItsmSenderSettings: React.FC = () => {
                     type="email"
                     value={form.from_email}
                     onChange={(e) => setForm({ ...form, from_email: e.target.value })}
-                    placeholder="noreply@cybaemtech.com"
+                    placeholder="noreply@futura-it.com"
                   />
                 </div>
               </div>
@@ -354,7 +354,7 @@ const ItsmSenderSettings: React.FC = () => {
                   <Input
                     value={form.smtp_username}
                     onChange={(e) => setForm({ ...form, smtp_username: e.target.value })}
-                    placeholder="sujay.palande@cybaemtech.com"
+                    placeholder="sujay.palande@futura-it.com"
                   />
                   <p className="text-xs text-muted-foreground">Real licensed M365 mailbox</p>
                 </div>
@@ -406,7 +406,7 @@ const ItsmSenderSettings: React.FC = () => {
                 type="email"
                 value={testTo}
                 onChange={(e) => setTestTo(e.target.value)}
-                placeholder="ganesh.kale@cybaemtech.com"
+                placeholder="ganesh.kale@futura-it.com"
               />
             </div>
             <Button type="button" onClick={sendSample} disabled={sending || !testTo || !smtpConfig}>

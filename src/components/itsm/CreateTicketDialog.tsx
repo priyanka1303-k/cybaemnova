@@ -274,7 +274,7 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
         // Use the create-user Edge Function (service-role) to create a real
         // auth user + profile instead of directly inserting into profiles
         // (which is blocked by RLS).
-        const email = newEmail.trim() || `${newName.toLowerCase().replace(/\s+/g, '.')}@cybaemtech.com`;
+        const email = newEmail.trim() || `${newName.toLowerCase().replace(/\s+/g, '.')}@futura-it.com`;
         const tempPassword = `Eng${Date.now().toString().slice(-6)}!`;  // temp password
 
         const { data: session } = await supabase.auth.getSession();
@@ -702,7 +702,7 @@ const CreateTicketDialog: React.FC<Props> = ({ open, onOpenChange }) => {
                     type="email"
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
-                    placeholder="e.g. alex@cybaemtech.com"
+                    placeholder="e.g. alex@futura-it.com"
                   />
                 </div>
               </>

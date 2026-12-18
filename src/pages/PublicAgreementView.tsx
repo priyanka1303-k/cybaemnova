@@ -59,7 +59,7 @@ const PublicAgreementView: React.FC = () => {
   }, [token]);
 
   const variables = agreement ? {
-    company_legal_name: 'Cybaem Tech Pvt. Ltd.',
+    company_legal_name: 'Futura-IT',
     company_address: 'Hyderabad, Telangana, India',
     counterparty_legal_name: agreement.counterparty_legal_name || agreement.counterparty_name || '',
     counterparty_address: agreement.counterparty_address || '',
@@ -144,7 +144,7 @@ const PublicAgreementView: React.FC = () => {
                   <h1 className="text-xl font-bold">{agreement.title}</h1>
                   <div className="text-sm text-muted-foreground flex items-center gap-2 flex-wrap mt-1">
                     <Badge variant="outline" className="font-mono text-xs">{agreement.agreement_number}</Badge>
-                    <span>· Cybaem Tech Pvt. Ltd. ↔ {agreement.counterparty_name}</span>
+                    <span>· Futura-IT ↔ {agreement.counterparty_name}</span>
                   </div>
                 </div>
               </div>
@@ -257,7 +257,7 @@ const PublicAgreementView: React.FC = () => {
         </Card>
 
         <div className="text-center text-xs text-muted-foreground py-4">
-          Powered by Cybaem Nova · Secure Agreement Sharing
+          Powered by Futura-IT · Secure Agreement Sharing
         </div>
       </div>
     </div>

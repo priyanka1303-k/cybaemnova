@@ -17,10 +17,10 @@ import { Badge } from '@/components/ui/badge';
 import { Settings2, RotateCcw, Zap, GripVertical, Minimize2, Maximize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const STORAGE_KEY = 'cybaem_dashboard_layout';
-const VIEWS_KEY = 'cybaem_dashboard_views';
-const DENSITY_KEY = 'cybaem_dashboard_density';
-const VERSION_KEY = 'cybaem_dashboard_version';
+const STORAGE_KEY = 'futura_it_dashboard_layout';
+const VIEWS_KEY = 'futura_it_dashboard_views';
+const DENSITY_KEY = 'futura_it_dashboard_density';
+const VERSION_KEY = 'futura_it_dashboard_version';
 
 type DensityMode = 'comfortable' | 'compact';
 

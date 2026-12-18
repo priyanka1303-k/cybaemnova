@@ -1,6 +1,6 @@
 /**
  * Self-Appraisal Module — Access Levels & Permission Matrix
- * Implements the 10-role permission spec for the Cybaem Tech Nova
+ * Implements the 10-role permission spec for the Futura-IT Nova
  * Performance Appraisal system.
  */
 import { useMemo } from 'react';

@@ -90,7 +90,7 @@ const ClientDashboard = () => {
       <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
         <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-             <img src={logoIcon} alt="Cybaem Tech" className="w-10 h-10" />
+             <img src={logoIcon} alt="Futura-IT" className="w-10 h-10" />
             <div>
               <h1 className="font-semibold text-lg leading-tight">{clientData.business_name}</h1>
               <p className="text-xs text-muted-foreground">Client Portal</p>

@@ -23,7 +23,7 @@ export function downloadTemplate() {
     [
       'EMP001','Asha','','Patil','Asha',
       'female','1995-06-12','O+','single','Indian',
-      'asha@personal.com','asha@cybaem.com','9999999999','Father: 9888888888',
+      'asha@personal.com','asha@futura-it.com','9999999999','Father: 9888888888',
       'Pune HQ','Engineering','Engineering','Platform','Senior Engineer','Backend',
       'permanent','active','Pune','2024-01-15',
       '2024-07-15','2024-07-16',

@@ -167,7 +167,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
   onSent,
 }) => {
   const [to, setTo] = useState(defaultTo);
-  const [cc, setCc] = useState('sales@cybaemtech.com');
+  const [cc, setCc] = useState('sales@futura-it.com');
   const [showCc, setShowCc] = useState(true);
   const [subject, setSubject] = useState(defaultSubject);
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
@@ -367,7 +367,7 @@ const AdvancedEmailComposer: React.FC<AdvancedEmailComposerProps> = ({
     if (open) {
       setTo(defaultTo);
       setSubject(defaultSubject);
-      setCc('sales@cybaemtech.com');
+      setCc('sales@futura-it.com');
       setShowCc(true);
       setSelectedTemplate('');
       setAttachments([]);

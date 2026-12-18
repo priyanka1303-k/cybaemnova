@@ -18,7 +18,7 @@ const PrivacyPolicy: React.FC = () => {
         <div id="legal-content" className="prose prose-slate dark:prose-invert max-w-none space-y-6">
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">1. Introduction</h2>
-            <p>Cybaem Tech ("we", "our", "us"), acting as a <strong>Data Fiduciary</strong> under the Digital Personal Data Protection Act, 2023 (India), is committed to protecting your personal data. This Privacy Policy explains how we collect, use, store, and protect your information when you use Cybaem Nova ("Platform").</p>
+            <p>Futura-IT ("we", "our", "us"), acting as a <strong>Data Fiduciary</strong> under the Digital Personal Data Protection Act, 2023 (India), is committed to protecting your personal data. This Privacy Policy explains how we collect, use, store, and protect your information when you use Futura-IT ("Platform").</p>
           </section>
 
           <section className="space-y-3">
@@ -59,7 +59,7 @@ const PrivacyPolicy: React.FC = () => {
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">5. Data Fiduciary Responsibilities</h2>
-            <p>As the Data Fiduciary under the DPDP Act, Cybaem Tech undertakes the following obligations:</p>
+            <p>As the Data Fiduciary under the DPDP Act, Futura-IT undertakes the following obligations:</p>
             <ul className="list-disc pl-6 space-y-1">
               <li>Process personal data only for the purposes communicated to the Data Principal (you).</li>
               <li>Ensure accuracy and completeness of personal data.</li>
@@ -86,7 +86,7 @@ const PrivacyPolicy: React.FC = () => {
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">7. Data Breach Notification</h2>
-            <p>In the event of a personal data breach, Cybaem Tech will:</p>
+            <p>In the event of a personal data breach, Futura-IT will:</p>
             <ul className="list-disc pl-6 space-y-1">
               <li>Notify the <strong>Data Protection Board of India</strong> within 72 hours of becoming aware of the breach.</li>
               <li>Notify all affected Data Principals (users) without unreasonable delay.</li>
@@ -153,7 +153,7 @@ const PrivacyPolicy: React.FC = () => {
             <p>If you have any concerns about how your data is being handled, you may contact our designated Grievance Officer:</p>
             <div className="bg-muted/50 rounded-lg p-4 space-y-1 not-prose">
               <p className="font-semibold text-sm">Grievance Officer</p>
-              <p className="text-sm text-muted-foreground">Email: grievance@cybaemtech.com</p>
+              <p className="text-sm text-muted-foreground">Email: grievance@futura-it.com</p>
               <p className="text-sm text-muted-foreground">Response Time: Within 30 days of receipt</p>
             </div>
             <p className="text-sm text-muted-foreground">If you are not satisfied with our response, you may file a complaint with the <strong>Data Protection Board of India</strong> as established under the DPDP Act, 2023.</p>
@@ -163,8 +163,8 @@ const PrivacyPolicy: React.FC = () => {
             <h2 className="text-xl font-semibold">16. Data Protection Officer</h2>
             <div className="bg-muted/50 rounded-lg p-4 space-y-1 not-prose">
               <p className="font-semibold text-sm">Data Protection Officer (DPO)</p>
-              <p className="text-sm text-muted-foreground">Email: dpo@cybaemtech.com</p>
-              <p className="text-sm text-muted-foreground">Cybaem Tech Pvt. Ltd., Hyderabad, Telangana, India</p>
+              <p className="text-sm text-muted-foreground">Email: dpo@futura-it.com</p>
+              <p className="text-sm text-muted-foreground">Futura-IT, Hyderabad, Telangana, India</p>
             </div>
           </section>
         </div>

@@ -39,7 +39,7 @@ export interface CrmNotifyResult {
   error?: string;
 }
 
-/** Get active system sender email from integration_settings, defaulting to support@cybaemtech.com */
+/** Get active system sender email from integration_settings, defaulting to support@futura-it.com */
 async function getActiveSenderEmail(): Promise<string> {
   try {
     const { data: settings } = await supabase
@@ -53,7 +53,7 @@ async function getActiveSenderEmail(): Promise<string> {
       return activeSetting.from_email.trim();
     }
   } catch {}
-  return 'nova@cybaemtech.com';
+  return 'nova@futura-it.com';
 }
 
 export interface CrmLeadAssignedPayload {
@@ -276,7 +276,7 @@ export async function resolveCrmNotificationRecipients(params: {
         email.endsWith('@removed.local') ||
         email.startsWith('deleted_') ||
         email.includes('deleted_') ||
-        email === 'santosh.k@cybaemtech.com' ||
+        email === 'santosh.k@futura-it.com' ||
         email.includes('santosh') ||
         rawLifecycle === 'exited' ||
         rawLifecycle === 'disabled' ||
@@ -332,8 +332,8 @@ export async function resolveCrmNotificationRecipients(params: {
     }
   }
 
-  // Always ensure sales@cybaemtech.com is in ccEmailSet
-  ccEmailSet.add('sales@cybaemtech.com');
+  // Always ensure sales@futura-it.com is in ccEmailSet
+  ccEmailSet.add('sales@futura-it.com');
 
   // Remove any CC emails that are already present in TO emails
   toEmailSet.forEach(e => ccEmailSet.delete(e));
@@ -418,8 +418,8 @@ export async function fireCrmLeadCreatedNotify(payload: CrmLeadCreatedPayload): 
       ? `${payload.expected_currency || 'INR'} ${Number(payload.expected_amount).toLocaleString()}`
       : 'N/A';
 
-    const subject = `[Cybaem CRM] 🆕 New Lead Created: ${payload.business_name}`;
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://fasttrack.cybaemtech.com';
+    const subject = `[Futura-IT CRM] 🆕 New Lead Created: ${payload.business_name}`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://fasttrack.futura-it.com';
     const leadLink = `${origin}/leads?highlight=${payload.lead_id}`;
 
     const html = `
@@ -427,7 +427,7 @@ export async function fireCrmLeadCreatedNotify(payload: CrmLeadCreatedPayload): 
         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#4f46e5;color:#ffffff;width:100%;">
           <tr>
             <td style="padding:24px 28px;vertical-align:middle;text-align:left;">
-              <p style="margin:0 0 4px 0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#c7d2fe;font-weight:700;">CYBAEM CRM DESK</p>
+              <p style="margin:0 0 4px 0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#c7d2fe;font-weight:700;">FUTURA-IT CRM DESK</p>
               <h2 style="margin:0;font-size:22px;font-weight:700;color:#ffffff;line-height:1.2;">New Lead Created</h2>
               <div style="margin-top:12px;">
                 <span style="background:${statusBadge.bg};color:${statusBadge.text};padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;text-transform:uppercase;display:inline-block;">${statusBadge.label}</span>
@@ -493,8 +493,8 @@ export async function fireCrmLeadCreatedNotify(payload: CrmLeadCreatedPayload): 
       subject,
       html,
       from: fromEmail,
-      reply_to: 'sales@cybaemtech.com',
-      sender_name: 'Cybaem Tech Pvt. Ltd.',
+      reply_to: 'sales@futura-it.com',
+      sender_name: 'Futura-IT',
       allow_alias_from: true,
       system_email: true,
       email_type: 'lead_creation_notification',

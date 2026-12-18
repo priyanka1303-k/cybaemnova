@@ -93,7 +93,7 @@ const PlatformAdminLogin: React.FC = () => {
             <Shield className="w-8 h-8 text-destructive" />
           </div>
           <h1 className="text-2xl font-bold text-foreground">Platform Administration</h1>
-          <p className="text-muted-foreground mt-1">Cybaem Nova — Super Admin Access</p>
+          <p className="text-muted-foreground mt-1">Futura-IT — Super Admin Access</p>
         </div>
 
         <Card className="border-border/50 shadow-xl">
@@ -112,7 +112,7 @@ const PlatformAdminLogin: React.FC = () => {
                 <form onSubmit={handleLogin} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="sa-email">Email</Label>
-                    <Input id="sa-email" type="email" placeholder="admin@cybaemtech.com" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })} required />
+                    <Input id="sa-email" type="email" placeholder="admin@futura-it.com" value={loginForm.email} onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })} required />
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -150,7 +150,7 @@ const PlatformAdminLogin: React.FC = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="sa-signup-email">Email</Label>
-                    <Input id="sa-signup-email" type="email" placeholder="admin@cybaemtech.com" value={signupForm.email} onChange={(e) => setSignupForm({ ...signupForm, email: e.target.value })} required />
+                    <Input id="sa-signup-email" type="email" placeholder="admin@futura-it.com" value={signupForm.email} onChange={(e) => setSignupForm({ ...signupForm, email: e.target.value })} required />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="sa-signup-password">Password</Label>

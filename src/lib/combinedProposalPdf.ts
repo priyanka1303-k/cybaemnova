@@ -73,7 +73,7 @@ export const generateCombinedPdfHtml = (data: CombinedPdfData): string => {
   sections.push(`
     <div class="cover-page">
       <div class="cover-logo">
-        ${data.companyLogo ? `<img src="${data.companyLogo}" alt="Logo" />` : `<h1>${data.companyName || 'Cybaem Nova'}</h1>`}
+        ${data.companyLogo ? `<img src="${data.companyLogo}" alt="Logo" />` : `<h1>${data.companyName || 'Futura-IT'}</h1>`}
       </div>
       <h1 class="cover-title">${data.coverTitle}</h1>
       <div class="cover-client">
@@ -370,7 +370,7 @@ export const generateCombinedPdfHtml = (data: CombinedPdfData): string => {
   ${sections.join('\n')}
   <div class="footer">
     <p>This document is confidential and intended solely for ${data.clientName}.</p>
-    <p>© ${new Date().getFullYear()} ${data.companyName || 'Cybaem Nova'}. All rights reserved.</p>
+    <p>© ${new Date().getFullYear()} ${data.companyName || 'Futura-IT'}. All rights reserved.</p>
   </div>
 </body>
 </html>

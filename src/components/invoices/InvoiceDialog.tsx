@@ -131,7 +131,7 @@ const InvoiceDialog: React.FC<InvoiceDialogProps> = ({ closure, trigger }) => {
       // Send email with invoice
       await sendEmail({
         to: closure.client_email,
-        subject: `Invoice #${invoice.invoice_number} from Cybaem Nova`,
+        subject: `Invoice #${invoice.invoice_number} from Futura-IT`,
         html: `
             <div style="font-family: Arial, sans-serif; padding: 20px;">
               <h2>Invoice #${invoice.invoice_number}</h2>

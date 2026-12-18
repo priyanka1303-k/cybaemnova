@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://cybaemnova.com/sitemap.xml
+Sitemap: https://futura-it.com/sitemap.xml

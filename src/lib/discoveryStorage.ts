@@ -5,7 +5,7 @@
 // One-time cleanup: remove old fake/generated prospect data from localStorage
 (function cleanupOldProspectData() {
   try {
-    localStorage.removeItem('cybaem_discovered_prospects');
+    localStorage.removeItem('futura_it_discovered_prospects');
   } catch { /* ignore */ }
 })();
 
@@ -60,9 +60,9 @@ export interface DiscoveryLog {
   status: 'success' | 'partial' | 'error';
 }
 
-const PROSPECTS_KEY = 'cybaem_discovered_prospects';
-const CONFIG_KEY = 'cybaem_discovery_config';
-const LOGS_KEY = 'cybaem_discovery_logs';
+const PROSPECTS_KEY = 'futura_it_discovered_prospects';
+const CONFIG_KEY = 'futura_it_discovery_config';
+const LOGS_KEY = 'futura_it_discovery_logs';
 
 const DEFAULT_CRITERIA: DiscoveryTargetCriteria = {
   targetIndustry: 'IT Services, FinTech, Healthcare, E-Commerce',

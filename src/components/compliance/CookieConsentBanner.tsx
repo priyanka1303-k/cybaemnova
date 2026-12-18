@@ -5,7 +5,7 @@ import { Shield, Cookie, ChevronDown, ChevronUp } from 'lucide-react';
 import { logDPDPAction } from '@/lib/dpdpAudit';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const COOKIE_CONSENT_KEY = 'cybaem_cookie_consent';
+const COOKIE_CONSENT_KEY = 'futura_it_cookie_consent';
 
 interface CookiePrefs {
   functional: boolean;

@@ -148,7 +148,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
           prompt = `Create a detailed scope of services section for: ${defaultData?.services?.join(', ') || 'IT Services'}. Include typical deliverables and timeline milestones. Format with bullet points.`;
           break;
         case 'why_us':
-          prompt = `Write a compelling "Why Choose Us" section for Cybaem Nova, an IT services company. Highlight expertise, reliability, customer success, and value proposition.`;
+          prompt = `Write a compelling "Why Choose Us" section for Futura-IT, an IT services company. Highlight expertise, reliability, customer success, and value proposition.`;
           break;
       }
       const result = await askGeneral(prompt, context);
@@ -595,7 +595,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                       coverTitle={coverTitle}
                       clientName={contactPerson || clientName}
                       clientCompany={clientName}
-                      companyName="Cybaem Tech"
+                      companyName="Futura-IT"
                       primaryColor={themeColors.primary}
                       accentColor={themeColors.accent}
                       coverBg={themeColors.coverBg}
@@ -613,7 +613,7 @@ const ProposalBuilderDialog: React.FC<ProposalBuilderDialogProps> = ({
                       amount={parseFloat(totalAmount) || 0}
                       lineItems={lineItems as any}
                       discountAmount={discountAmount}
-                      companyName="Cybaem Tech"
+                      companyName="Futura-IT"
                       proposalType={proposalType as 'fixed_price' | 'time_material'}
                       tmResources={tmResources}
                       billingType={billingType}

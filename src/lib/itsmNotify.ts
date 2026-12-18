@@ -40,7 +40,7 @@ export const fireItsmNotify = async (payload: ItsmNotifyPayload): Promise<ItsmNo
       emailSent: false,
       emailCount: 0,
       toEmails: [],
-      fromEmail: 'noreply@cybaemtech.com',
+      fromEmail: 'noreply@futura-it.com',
     };
   }
 };
@@ -51,7 +51,7 @@ export const fireItsmNotify = async (payload: ItsmNotifyPayload): Promise<ItsmNo
 async function fallbackClientNotify(payload: ItsmNotifyPayload, actorId?: string): Promise<ItsmNotifyResult> {
   try {
     if (!payload.ticket_id) {
-      return { success: false, emailSent: false, emailCount: 0, toEmails: [], fromEmail: 'noreply@cybaemtech.com', error: 'No ticket_id provided' };
+      return { success: false, emailSent: false, emailCount: 0, toEmails: [], fromEmail: 'noreply@futura-it.com', error: 'No ticket_id provided' };
     }
 
     // 1. Fetch ticket details from support_tickets or it_tickets
@@ -82,7 +82,7 @@ async function fallbackClientNotify(payload: ItsmNotifyPayload, actorId?: string
     }
 
     if (!ticket) {
-      return { success: false, emailSent: false, emailCount: 0, toEmails: [], fromEmail: 'noreply@cybaemtech.com', error: 'Ticket not found' };
+      return { success: false, emailSent: false, emailCount: 0, toEmails: [], fromEmail: 'noreply@futura-it.com', error: 'Ticket not found' };
     }
 
     // 2. Fetch actor info
@@ -181,7 +181,7 @@ async function fallbackClientNotify(payload: ItsmNotifyPayload, actorId?: string
     );
 
     if (assigneeProfiles.length === 0 && clientEmails.length === 0) {
-      return { success: true, emailSent: false, emailCount: 0, toEmails: [], fromEmail: 'noreply@cybaemtech.com' };
+      return { success: true, emailSent: false, emailCount: 0, toEmails: [], fromEmail: 'noreply@futura-it.com' };
     }
 
     const toFormatted = assigneeProfiles.length > 0
@@ -193,10 +193,10 @@ async function fallbackClientNotify(payload: ItsmNotifyPayload, actorId?: string
     const toEmailsOnly = assigneeProfiles.map((p) => p.email);
 
     // CC includes central support desk and client contact email(s)
-    const ccEmails = Array.from(new Set(['support@cybaemtech.com', ...clientEmails]));
+    const ccEmails = Array.from(new Set(['support@futura-it.com', ...clientEmails]));
 
-    // Resolve domain-wise sender (e.g. noreply@cybaemtech.com)
-    let domainName = 'cybaemtech.com';
+    // Resolve domain-wise sender (e.g. noreply@futura-it.com)
+    let domainName = 'futura-it.com';
     if (ticket.tenant_id) {
       const { data: tenant } = await supabase
         .from('tenants')
@@ -211,7 +211,7 @@ async function fallbackClientNotify(payload: ItsmNotifyPayload, actorId?: string
         } catch {}
       }
     }
-    let fromEmail = 'nova@cybaemtech.com';
+    let fromEmail = 'nova@futura-it.com';
     try {
       const { data: settings } = await supabase
         .from('integration_settings')
@@ -299,8 +299,8 @@ async function fallbackClientNotify(payload: ItsmNotifyPayload, actorId?: string
       subject,
       html,
       from: fromEmail,
-      reply_to: 'support@cybaemtech.com',
-      sender_name: 'Cybaem Tech Pvt. Ltd.',
+      reply_to: 'support@futura-it.com',
+      sender_name: 'Futura-IT',
       allow_alias_from: true,
       system_email: true,
       email_type: 'itsm_notification',
@@ -324,7 +324,7 @@ async function fallbackClientNotify(payload: ItsmNotifyPayload, actorId?: string
       emailSent: false,
       emailCount: 0,
       toEmails: [],
-      fromEmail: 'noreply@cybaemtech.com',
+      fromEmail: 'noreply@futura-it.com',
       error: err?.message || String(err),
     };
   }

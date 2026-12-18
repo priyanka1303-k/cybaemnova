@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
-import logoIcon from '@/assets/logo-icon.png';
+import logoFull from '@/assets/logo-full.png';
 import { useToast } from '@/hooks/use-toast';
 import { AppRole, ROLE_LABELS } from '@/types/crm';
 import SocialLoginButtons from '@/components/auth/SocialLoginButtons';
@@ -127,8 +127,8 @@ const Auth: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
       <div className="w-full max-w-md animate-fade-in">
         <Link to="/" className="text-center mb-8 block">
-           <img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mb-4 mx-auto" />
-          <h1 className="text-2xl font-bold text-foreground">Cybaem Nova</h1>
+           <img src={logoFull} alt="Armando Rodriguez" className="h-16 mb-4 mx-auto object-contain" />
+          <h1 className="text-2xl font-bold text-foreground">Armando Rodriguez</h1>
           <p className="text-muted-foreground mt-1">AI-Powered Business Operating System</p>
         </Link>
 

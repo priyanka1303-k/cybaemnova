@@ -12,7 +12,7 @@ import PricingAnalyticsTab from '@/components/pricing-engine/PricingAnalyticsTab
 import { supabase } from '@/integrations/supabase/client';
 
 // Shared secret between Nova and SmartQuote for iframe SSO
-const NOVA_BRIDGE_SECRET = 'nova-cybaem-smartquote-bridge-2024';
+const NOVA_BRIDGE_SECRET = 'nova-futura-it-smartquote-bridge-2024';
 
 const CostingPricingEngine: React.FC = () => {
   const [appUrl, setAppUrl] = useState(() => {

@@ -74,7 +74,7 @@ const ClientLogin = () => {
           {brand?.logo_url ? (
             <img src={brand.logo_url} alt={brand.name} className="h-16 mx-auto mb-4 object-contain" />
           ) : (
-            <a href="/"><img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mx-auto mb-4 cursor-pointer" /></a>
+            <a href="/"><img src={logoIcon} alt="Futura-IT" className="w-16 h-16 mx-auto mb-4 cursor-pointer" /></a>
           )}
           <CardTitle className="text-2xl">{brand?.name ? `${brand.name} Portal` : 'Client Portal'}</CardTitle>
           <CardDescription>

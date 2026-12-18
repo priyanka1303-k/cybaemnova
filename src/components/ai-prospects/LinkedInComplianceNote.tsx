@@ -22,7 +22,7 @@ const LinkedInComplianceNote: React.FC = () => {
   const handleExportCompliance = async () => {
     // Generate compliance PDF content
     const complianceContent = `
-CYBAEM AI - LINKEDIN DATA COMPLIANCE STATEMENT
+FUTURA-IT AI - LINKEDIN DATA COMPLIANCE STATEMENT
 Generated: ${new Date().toLocaleString()}
 
 ═══════════════════════════════════════════════════════════════
@@ -30,7 +30,7 @@ Generated: ${new Date().toLocaleString()}
 DATA COLLECTION PRACTICES
 ═══════════════════════════════════════════════════════════════
 
-Cybaem Nova AI uses only publicly available LinkedIn data that can be accessed 
+Futura-IT AI uses only publicly available LinkedIn data that can be accessed 
 without authentication. We do NOT:
 
 ✗ Store LinkedIn login credentials
@@ -44,7 +44,7 @@ without authentication. We do NOT:
 DATA SOURCES
 ═══════════════════════════════════════════════════════════════
 
-All LinkedIn data in Cybaem Nova AI is obtained through:
+All LinkedIn data in Futura-IT AI is obtained through:
 
 1. PUBLIC PROFILES
    - Company pages visible to non-authenticated users
@@ -77,7 +77,7 @@ USER CONSENT & CONTROL
 ENTERPRISE COMPLIANCE
 ═══════════════════════════════════════════════════════════════
 
-Cybaem Nova AI is designed for enterprise compliance:
+Futura-IT AI is designed for enterprise compliance:
 
 ✓ GDPR-ready data handling practices
 ✓ Transparent data sourcing
@@ -88,9 +88,9 @@ Cybaem Nova AI is designed for enterprise compliance:
 ═══════════════════════════════════════════════════════════════
 
 For questions about this compliance statement, contact your 
-Cybaem Nova AI administrator or legal@cybaem.com
+Futura-IT AI administrator or legal@futura-it.com
 
-© ${new Date().getFullYear()} Cybaem Nova. All rights reserved.
+© ${new Date().getFullYear()} Futura-IT. All rights reserved.
     `;
 
     // Create and download as text file (can be converted to PDF)
@@ -98,7 +98,7 @@ Cybaem Nova AI administrator or legal@cybaem.com
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `cybaem-linkedin-compliance-${new Date().toISOString().split('T')[0]}.txt`;
+    a.download = `futura-it-linkedin-compliance-${new Date().toISOString().split('T')[0]}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -163,7 +163,7 @@ Cybaem Nova AI administrator or legal@cybaem.com
                 Official Compliance Statement
               </p>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                Cybaem Nova AI uses only publicly available LinkedIn data, user-authorized access, 
+                Futura-IT AI uses only publicly available LinkedIn data, user-authorized access, 
                 and manual actions. No private data scraping, credential storage, or automated 
                 LinkedIn actions are performed. All outreach messages are suggestions only 
                 and require manual user action to send.

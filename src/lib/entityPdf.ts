@@ -72,7 +72,7 @@ function drawFooter(doc: jsPDF) {
     doc.setFontSize(8);
     doc.setTextColor(...BRAND.muted);
     doc.text(`Page ${i} of ${pages}`, 196, 290, { align: 'right' });
-    doc.text('Cybaem Nova CRM', 14, 290);
+    doc.text('Futura-IT CRM', 14, 290);
   }
 }
 

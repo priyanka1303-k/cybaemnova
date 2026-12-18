@@ -3,11 +3,11 @@ import React from 'react';
 const softwareAppSchema = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "Cybaem Nova",
+  "name": "Futura-IT",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web",
   "description": "AI-powered CRM and IT operations platform for sales, asset management, AMC tracking, and SLA compliance.",
-  "url": "https://cybaemnova.com",
+  "url": "https://futura-it.com",
   "offers": {
     "@type": "AggregateOffer",
     "priceCurrency": "INR",
@@ -28,10 +28,10 @@ const faqSchema = {
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "What is Cybaem Nova?",
+      "name": "What is Futura-IT?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Cybaem Nova is an AI-powered business operating system that combines CRM, IT operations, asset management, AMC tracking, and SLA compliance in one modular platform."
+        "text": "Futura-IT is an AI-powered business operating system that combines CRM, IT operations, asset management, AMC tracking, and SLA compliance in one modular platform."
       }
     },
     {
@@ -47,15 +47,15 @@ const faqSchema = {
       "name": "Is there a free trial?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, Cybaem Nova offers a 7-day free trial with full access to all modules. No credit card required."
+        "text": "Yes, Futura-IT offers a 7-day free trial with full access to all modules. No credit card required."
       }
     },
     {
       "@type": "Question",
-      "name": "Can Cybaem Nova replace multiple tools?",
+      "name": "Can Futura-IT replace multiple tools?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Cybaem Nova replaces separate CRM, IT monitoring, asset management, and helpdesk tools with one unified platform."
+        "text": "Yes. Futura-IT replaces separate CRM, IT monitoring, asset management, and helpdesk tools with one unified platform."
       }
     }
   ]

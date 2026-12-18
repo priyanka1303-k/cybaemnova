@@ -22,7 +22,7 @@ const LegalPdfDownload: React.FC<LegalPdfDownloadProps> = ({ title }) => {
         <!DOCTYPE html>
         <html>
         <head>
-          <title>${title} - Cybaem Nova</title>
+          <title>${title} - Futura-IT</title>
           <style>
             @media print { @page { margin: 20mm 15mm; } }
             body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1a1a2e; line-height: 1.7; max-width: 700px; margin: 0 auto; padding: 40px 20px; }
@@ -44,14 +44,14 @@ const LegalPdfDownload: React.FC<LegalPdfDownloadProps> = ({ title }) => {
         </head>
         <body>
           <div class="header">
-            <div class="company">CYBAEM NOVA</div>
+            <div class="company">FUTURA-IT</div>
             <h1>${title}</h1>
             <div class="meta">Effective Date: 24 March 2026 · Version 1.0 · Generated: ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
           </div>
           ${contentEl.innerHTML}
           <div class="footer">
-            <p>© ${new Date().getFullYear()} Cybaem Tech Pvt. Ltd. · Hyderabad, Telangana, India</p>
-            <p>This document was generated from cybaemnova.com and is for reference purposes.</p>
+            <p>© ${new Date().getFullYear()} Futura-IT · Hyderabad, Telangana, India</p>
+            <p>This document was generated from futura-it.com and is for reference purposes.</p>
           </div>
         </body>
         </html>

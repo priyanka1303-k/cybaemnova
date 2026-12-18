@@ -10,7 +10,7 @@ interface LogoProps {
 
 export const Logo: React.FC<LogoProps> = ({ variant = 'icon', className = '', iconSize = 'w-9 h-9' }) => {
   if (variant === 'full') {
-    return <img src={logoFull} alt="Cybaem Tech" className={`h-8 object-contain ${className}`} />;
+    return <img src={logoFull} alt="Armando Rodriguez" className={`h-8 object-contain ${className}`} />;
   }
-  return <img src={logoIcon} alt="Cybaem Tech" className={`${iconSize} object-contain ${className}`} />;
+  return <img src={logoIcon} alt="Armando Rodriguez" className={`${iconSize} object-contain ${className}`} />;
 };

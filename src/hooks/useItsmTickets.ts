@@ -8,7 +8,7 @@ import { notifyByRoles } from '@/lib/moduleNotifications';
 import { fireItsmNotify } from '@/lib/itsmNotify';
 
 // Static CC list — every ITSM ticket notification is also sent here.
-const ITSM_STATIC_CC = ['support@cybaemtech.com'];
+const ITSM_STATIC_CC = ['support@futura-it.com'];
 
 // Fetch the client's primary email for a given ticket so we can CC them
 // on every status / assignment / comment notification.

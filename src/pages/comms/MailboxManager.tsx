@@ -129,7 +129,7 @@ function ConnectSMTPDialog({ open, onOpenChange, onCreated }: { open: boolean; o
           </div>
           <div>
             <Label className="text-xs">From Name</Label>
-            <Input value={form.from_name} onChange={e => setForm({ ...form, from_name: e.target.value })} placeholder="Cybaem Tech" />
+            <Input value={form.from_name} onChange={e => setForm({ ...form, from_name: e.target.value })} placeholder="Futura-IT" />
           </div>
           <div>
             <Label className="text-xs">Display Name</Label>

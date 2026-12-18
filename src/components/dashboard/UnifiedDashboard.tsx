@@ -172,7 +172,7 @@ const DetailWidget: React.FC<DetailWidgetProps> = ({ title, icon: WIcon, childre
 
 // ─── Section Visibility Storage ──────────────────────────────
 
-const SECTIONS_KEY = 'cybaem_dash_sections';
+const SECTIONS_KEY = 'futura_it_dash_sections';
 
 interface SectionConfig {
   id: string;

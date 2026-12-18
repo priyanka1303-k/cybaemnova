@@ -123,7 +123,7 @@ export async function generateVisitPdf(d: VisitPdfData): Promise<Blob> {
     applyBrandFooter(pdf, brand);
   } else {
     pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(110);
-    pdf.text(`Generated ${new Date().toLocaleString()} · Cybaem Nova ITSM`, M, 290);
+    pdf.text(`Generated ${new Date().toLocaleString()} · Futura-IT ITSM`, M, 290);
   }
 
   return pdf.output('blob');

@@ -44,7 +44,7 @@ const DEFAULT_BLOCKS: Block[] = ['header', 'customer', 'items', 'totals', 'payme
 });
 
 const SAMPLE_DATA = {
-  company_name: 'Cybaem Nova Pvt Ltd',
+  company_name: 'Futura-IT',
   company_address: '12 MG Road, Bengaluru 560001',
   company_logo: '',
   customer_name: 'Acme Corp',
@@ -59,7 +59,7 @@ const SAMPLE_DATA = {
   cgst_total: '₹8,550',
   sgst_total: '₹8,550',
   grand_total: '₹1,17,100',
-  upi_id: 'cybaem@hdfcbank',
+  upi_id: 'futura-it@hdfcbank',
   qr_code: '',
   authorized_signature: '',
   notes: 'Delivery within 7 working days.',

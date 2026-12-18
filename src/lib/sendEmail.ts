@@ -103,7 +103,7 @@ export const isInvalidOrDummyEmail = (rawEmail?: string | null): boolean => {
 
   // Explicit blocklist check FIRST
   if (
-    email === 'santosh.k@cybaemtech.com' ||
+    email === 'santosh.k@futura-it.com' ||
     email.includes('santosh') ||
     email.endsWith('@removed.local') ||
     email.startsWith('deleted_') ||
@@ -291,7 +291,7 @@ export const sendEmail = async (payload: SendEmailPayload): Promise<SendEmailRes
             emailLower.endsWith('@removed.local') ||
             emailLower.startsWith('deleted_') ||
             emailLower.includes('deleted_') ||
-            emailLower === 'santosh.k@cybaemtech.com' ||
+            emailLower === 'santosh.k@futura-it.com' ||
             emailLower.includes('santosh') ||
             lifecycleLower === 'exited' ||
             lifecycleLower === 'disabled' ||
@@ -404,15 +404,15 @@ export const sendEmail = async (payload: SendEmailPayload): Promise<SendEmailRes
 
     recentEmailDispatches.set(dedupeKey, now);
 
-    // Ensure all CRM & ITSM emails are sent strictly from nova@cybaemtech.com
-    // with display name "Cybaem Tech Pvt. Ltd." (not personal user names).
-    if (cleanedPayload.from && cleanedPayload.from !== 'nova@cybaemtech.com') {
+    // Ensure all CRM & ITSM emails are sent strictly from nova@futura-it.com
+    // with display name "Futura-IT" (not personal user names).
+    if (cleanedPayload.from && cleanedPayload.from !== 'nova@futura-it.com') {
       if (!cleanedPayload.reply_to && cleanedPayload.from.includes('@')) {
         cleanedPayload.reply_to = cleanedPayload.from;
       }
     }
-    cleanedPayload.from = 'nova@cybaemtech.com';
-    cleanedPayload.sender_name = 'Cybaem Tech Pvt. Ltd.';
+    cleanedPayload.from = 'nova@futura-it.com';
+    cleanedPayload.sender_name = 'Futura-IT';
 
     let activeSmtpConfig = cleanedPayload.smtp_config
       ? normalizeSmtpConfig(cleanedPayload.smtp_config)
@@ -422,10 +422,10 @@ export const sendEmail = async (payload: SendEmailPayload): Promise<SendEmailRes
       host: 'smtp.office365.com',
       port: 587,
       encryption: 'tls',
-      username: 'nova@cybaemtech.com',
-      password: 'Cybaem#9339',
-      from_name: 'Cybaem Tech Pvt. Ltd.',
-      from_email: 'nova@cybaemtech.com',
+      username: 'nova@futura-it.com',
+      password: 'Futura-IT#9339',
+      from_name: 'Futura-IT',
+      from_email: 'nova@futura-it.com',
     };
 
     if (!activeSmtpConfig) {
@@ -453,14 +453,14 @@ export const sendEmail = async (payload: SendEmailPayload): Promise<SendEmailRes
             encryption: activeRow.smtp_encryption || novaMasterConfig.encryption,
             username: activeRow.smtp_username || novaMasterConfig.username,
             password: activeRow.smtp_password_encrypted || novaMasterConfig.password,
-            from_name: 'Cybaem Tech Pvt. Ltd.',
-            from_email: 'nova@cybaemtech.com',
+            from_name: 'Futura-IT',
+            from_email: 'nova@futura-it.com',
           });
         } else {
           activeSmtpConfig = normalizeSmtpConfig(novaMasterConfig);
         }
       } catch (err) {
-        console.warn('[sendEmail] Using fallback nova@cybaemtech.com SMTP config:', err);
+        console.warn('[sendEmail] Using fallback nova@futura-it.com SMTP config:', err);
         activeSmtpConfig = normalizeSmtpConfig(novaMasterConfig);
       }
     }

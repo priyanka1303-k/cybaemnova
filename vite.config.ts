@@ -46,8 +46,8 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       manifest: {
-        name: "Cybaem Nova — Business OS",
-        short_name: "Cybaem Nova",
+        name: "Futura-IT — Business OS",
+        short_name: "Futura-IT",
         description: "AI-powered CRM, IT Operations & Asset Management Platform",
         theme_color: "#0f0f23",
         background_color: "#0f0f23",

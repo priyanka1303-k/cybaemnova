@@ -47,7 +47,7 @@ const About: React.FC = () => {
 
         <div className="relative max-w-4xl mx-auto px-6 text-center">
           <Badge className="bg-white/5 border border-white/10 backdrop-blur-md text-cyan-300 hover:bg-white/10 px-4 py-1.5 rounded-full">
-            <Sparkles className="w-3.5 h-3.5 mr-1.5" /> About Cybaem Nova
+            <Sparkles className="w-3.5 h-3.5 mr-1.5" /> About Futura-IT
           </Badge>
           <h1 className="mt-6 font-display text-5xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
             Building the AI{' '}
@@ -184,7 +184,7 @@ const About: React.FC = () => {
         <div className="relative max-w-3xl mx-auto px-6 text-center">
           <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
             Join teams who trust{' '}
-            <span className="bg-gradient-to-r from-cyan-300 to-indigo-300 bg-clip-text text-transparent">Cybaem Nova</span>
+            <span className="bg-gradient-to-r from-cyan-300 to-indigo-300 bg-clip-text text-transparent">Futura-IT</span>
           </h2>
           <p className="mt-4 text-white/70">Book a 30-minute walkthrough and see Nova for your team.</p>
           <Button asChild size="lg" className="mt-8 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white h-12 px-7 rounded-xl shadow-[0_8px_32px_-8px_rgba(99,102,241,0.6)]">

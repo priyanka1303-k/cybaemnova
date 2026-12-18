@@ -18,7 +18,7 @@ const RefundPolicy: React.FC = () => {
         <div id="legal-content" className="prose prose-slate dark:prose-invert max-w-none space-y-6">
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">1. Subscription Billing</h2>
-            <p>Cybaem Nova operates on a subscription-based billing model:</p>
+            <p>Futura-IT operates on a subscription-based billing model:</p>
             <ul className="list-disc pl-6 space-y-1">
               <li>Subscriptions are billed in advance on a monthly or annual basis.</li>
               <li>Billing begins at the end of your free trial period (if applicable).</li>
@@ -72,7 +72,7 @@ const RefundPolicy: React.FC = () => {
             <h2 className="text-xl font-semibold">6. How to Request a Refund</h2>
             <p>To request a refund:</p>
             <ol className="list-decimal pl-6 space-y-1">
-              <li>Email <strong>billing@cybaemtech.com</strong> with your account email and reason for refund.</li>
+              <li>Email <strong>billing@futura-it.com</strong> with your account email and reason for refund.</li>
               <li>Our team will review your request within 5 business days.</li>
               <li>Approved refunds will be processed to the original payment method within 7–10 business days.</li>
             </ol>
@@ -91,7 +91,7 @@ const RefundPolicy: React.FC = () => {
             <p>For billing inquiries or refund requests:</p>
             <div className="bg-muted/50 rounded-lg p-4 space-y-1 not-prose">
               <p className="font-semibold text-sm">Billing Support</p>
-              <p className="text-sm text-muted-foreground">Email: billing@cybaemtech.com</p>
+              <p className="text-sm text-muted-foreground">Email: billing@futura-it.com</p>
               <p className="text-sm text-muted-foreground">Response Time: Within 2 business days</p>
             </div>
             <p className="text-sm text-muted-foreground">Also see our <Link to="/terms-of-service" className="text-primary underline">Terms of Service</Link> for complete service terms.</p>

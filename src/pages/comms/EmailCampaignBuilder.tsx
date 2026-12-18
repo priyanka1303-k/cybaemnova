@@ -693,7 +693,7 @@ export default function EmailCampaignBuilder() {
           </div>
           <div>
             <Label className="text-[11px] text-muted-foreground">From name</Label>
-            <Input value={fromName} onChange={(e) => setFromName(e.target.value)} placeholder="Nova at Cybaem" />
+            <Input value={fromName} onChange={(e) => setFromName(e.target.value)} placeholder="Nova at Futura-IT" />
           </div>
         </CardContent>
       </Card>

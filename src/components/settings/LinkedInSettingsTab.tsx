@@ -57,7 +57,7 @@ const LinkedInSettingsTab: React.FC = () => {
     daily_request_limit: 100,
     requests_per_minute: 10,
     allowed_roles: ['admin', 'sales_executive', 'branch_manager'],
-    compliance_disclaimer: 'Cybaem uses publicly available LinkedIn data. No private data is accessed.',
+    compliance_disclaimer: 'Futura-IT uses publicly available LinkedIn data. No private data is accessed.',
   });
 
   React.useEffect(() => {
@@ -71,7 +71,7 @@ const LinkedInSettingsTab: React.FC = () => {
         daily_request_limit: settings.daily_request_limit ?? 100,
         requests_per_minute: settings.requests_per_minute ?? 10,
         allowed_roles: settings.allowed_roles ?? ['admin', 'sales_executive', 'branch_manager'],
-        compliance_disclaimer: settings.compliance_disclaimer ?? 'Cybaem uses publicly available LinkedIn data. No private data is accessed.',
+        compliance_disclaimer: settings.compliance_disclaimer ?? 'Futura-IT uses publicly available LinkedIn data. No private data is accessed.',
       });
     }
   }, [settings]);

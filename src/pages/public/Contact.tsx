@@ -68,7 +68,7 @@ const Contact: React.FC = () => {
                   <Mail className="h-5 w-5 text-primary" />
                   <div>
                     <p className="font-medium text-sm">Email</p>
-                    <p className="text-sm text-muted-foreground">contact@cybaemtech.com</p>
+                    <p className="text-sm text-muted-foreground">contact@futura-it.com</p>
                   </div>
                 </div>
               </CardContent>

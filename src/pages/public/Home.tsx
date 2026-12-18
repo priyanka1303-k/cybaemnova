@@ -15,7 +15,7 @@ import novaDemoVideo from '@/assets/nova-demo.mp4.asset.json';
 
 
 /* ============================================================
-   CYBAEM NOVA — Midnight Indigo landing
+   FUTURA-IT — Midnight Indigo landing
    Self-contained dark hero aesthetic on a white canvas page.
    Palette: #0a0a1a / #141432 / #4f46e5 (indigo) / #22d3ee (cyan)
    ============================================================ */
@@ -210,7 +210,7 @@ const Hero: React.FC = () => (
             words={['Operations', 'Workflows', 'Revenue', 'Teams']}
             className="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent"
           />{' '}
-          with <span className="whitespace-nowrap">CYBAEM NOVA</span>
+          with <span className="whitespace-nowrap">FUTURA-IT</span>
         </motion.h1>
 
 
@@ -486,7 +486,7 @@ const DemoVideo: React.FC = () => (
               <div className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
             </div>
-            <div className="mx-auto text-[11px] text-white/40 font-mono">app.cybaemnova.com</div>
+            <div className="mx-auto text-[11px] text-white/40 font-mono">app.futura-it.com</div>
           </div>
 
           <video
@@ -888,7 +888,7 @@ const FinalCTA: React.FC = () => (
         </span>
       </motion.h2>
       <p className="mt-6 text-lg text-white/70 max-w-2xl mx-auto">
-        See how Cybaem Nova unifies your operations in a 30-minute personalized walkthrough.
+        See how Futura-IT unifies your operations in a 30-minute personalized walkthrough.
       </p>
       <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
         <Button
@@ -916,7 +916,7 @@ const Footer: React.FC = () => (
         <div className="col-span-2">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-white">N</div>
-            <span className="font-display font-bold text-white text-lg">Cybaem Nova</span>
+            <span className="font-display font-bold text-white text-lg">Futura-IT</span>
           </div>
           <p className="mt-4 text-sm max-w-xs">The AI-powered business operating system. CRM, HR, IT, Finance & more — beautifully unified.</p>
           <div className="mt-5 flex gap-3">
@@ -945,7 +945,7 @@ const Footer: React.FC = () => (
       </div>
 
       <div className="mt-12 pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-        <span>© {new Date().getFullYear()} Cybaem Nova. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} Futura-IT. All rights reserved.</span>
         <span className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           All systems operational

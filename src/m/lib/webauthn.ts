@@ -33,7 +33,7 @@ export async function enrollBiometric(opts: { userId: string; email: string; ten
   const cred = (await navigator.credentials.create({
     publicKey: {
       challenge,
-      rp: { name: 'Cybaem Nova', id: window.location.hostname },
+      rp: { name: 'Futura-IT', id: window.location.hostname },
       user: { id: userIdBytes, name: opts.email, displayName: opts.email },
       pubKeyCredParams: [
         { type: 'public-key', alg: -7 },   // ES256

@@ -67,7 +67,7 @@ const DPDPConsentDialog = ({ open, onAccept, userId }: DPDPConsentDialogProps) =
                 Terms of Service
               </div>
               <p>
-                By using Cybaem Nova, you agree to our Terms of Service which govern your access to
+                By using Futura-IT, you agree to our Terms of Service which govern your access to
                 and use of the platform, including CRM, IT operations, asset management, and all
                 related services. You are responsible for maintaining the confidentiality of your
                 account credentials.

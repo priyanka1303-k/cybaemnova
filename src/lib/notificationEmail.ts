@@ -32,7 +32,7 @@ export async function sendModuleNotificationEmail(payload: ModuleNotificationEma
     const mod = String(payload.module || '').toLowerCase().trim();
     const title = String(payload.title || '').toLowerCase().trim();
 
-    // Lead and prospect events are handled exclusively by crmNotify ([Cybaem CRM]).
+    // Lead and prospect events are handled exclusively by crmNotify ([Futura-IT CRM]).
     // Suppress Nova ITSM support emails completely for CRM lead/prospect actions.
     if (
       mod === 'leads' ||
@@ -51,8 +51,8 @@ export async function sendModuleNotificationEmail(payload: ModuleNotificationEma
       return;
     }
 
-    const senderName = 'Cybaem Tech Pvt. Ltd.';
-    const senderEmail = 'nova@cybaemtech.com';
+    const senderName = 'Futura-IT';
+    const senderEmail = 'nova@futura-it.com';
     const ccList: string[] = [];
 
     // Filter out invalid, test, and non-routable emails from comma-separated list
@@ -71,7 +71,7 @@ export async function sendModuleNotificationEmail(payload: ModuleNotificationEma
         from: senderEmail,
         reply_to: senderEmail,
         system_email: true,
-        subject: `[Cybaem System] ${payload.title}`,
+        subject: `[Futura-IT System] ${payload.title}`,
 
         html: `<!DOCTYPE html>
 <html>
@@ -79,7 +79,7 @@ export async function sendModuleNotificationEmail(payload: ModuleNotificationEma
 <body style="font-family:sans-serif;background:#f8fafc;padding:20px;color:#0f172a;">
   <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.08);border-top:5px solid #4f46e5;">
     <div style="background:#4f46e5;padding:20px 24px;color:#fff;">
-      <p style="margin:0;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0.9;">Cybaem System Notification</p>
+      <p style="margin:0;font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0.9;">Futura-IT System Notification</p>
       <h2 style="margin:6px 0 0;font-size:20px;">${payload.title}</h2>
     </div>
     <div style="padding:24px;">

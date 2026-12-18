@@ -1,4 +1,4 @@
-// Cybaem Nova Service Intelligence Mapping
+// Futura-IT Service Intelligence Mapping
 // Maps intent signals to services and sales pitches
 
 export interface ServiceRecommendation {
@@ -14,8 +14,8 @@ export interface SignalServiceMapping {
   services: ServiceRecommendation[];
 }
 
-// Cybaem Nova Services Catalog
-export const CYBAEM_SERVICES = {
+// Futura-IT Services Catalog
+export const FUTURA_SERVICES = {
   india: [
     { id: 'it_infra', name: 'IT Infrastructure Management', shortName: 'IT Infra' },
     { id: 'managed_it', name: 'Managed IT Services', shortName: 'Managed IT' },

@@ -39,7 +39,7 @@ const TicketDetail: React.FC = () => {
     try {
       await downloadTicketReportPdf({
         ticket,
-        companyName: 'Cybaem Nova Support',
+        companyName: 'Futura-IT Support',
         comments: (comments || []).map((c: any) => ({
           author_name: c.author?.full_name || 'Support Staff',
           content: c.content,

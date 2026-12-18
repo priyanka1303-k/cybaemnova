@@ -88,7 +88,7 @@ const defaultPermissions: RoleThemePermissions = {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const STORAGE_KEY_PREFIX = 'cybaem-theme-';
+const STORAGE_KEY_PREFIX = 'futura-it-theme-';
 const getStorageKey = (userId?: string) => userId ? `${STORAGE_KEY_PREFIX}${userId}` : null;
 
 const loadFromStorage = (userId?: string): UserThemePreferences => {

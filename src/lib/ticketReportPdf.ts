@@ -46,7 +46,7 @@ export const generateTicketReportHtml = (data: TicketReportData): string => {
   const accent = data.brandColor || '#1e40af';
   const darkBg = '#0f172a';
   const t = data.ticket;
-  const company = data.companyName || 'Cybaem Nova Support';
+  const company = data.companyName || 'Futura-IT Support';
   const createdDate = t.created_at ? format(new Date(t.created_at), 'dd MMMM yyyy, HH:mm') : '—';
   const generatedAt = format(new Date(), 'dd MMM yyyy, HH:mm');
   const sc = statusColor(t.status);

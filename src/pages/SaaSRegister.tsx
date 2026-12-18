@@ -95,8 +95,8 @@ const SaaSRegister: React.FC = () => {
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
       <div className="w-full max-w-lg animate-fade-in">
         <div className="text-center mb-8">
-           <img src={logoIcon} alt="Cybaem Tech" className="w-16 h-16 mb-4 mx-auto" />
-          <h1 className="text-2xl font-bold text-foreground">Cybaem Nova</h1>
+           <img src={logoIcon} alt="Futura-IT" className="w-16 h-16 mb-4 mx-auto" />
+          <h1 className="text-2xl font-bold text-foreground">Futura-IT</h1>
           <p className="text-muted-foreground mt-1">Start your 7-day free trial</p>
         </div>
 

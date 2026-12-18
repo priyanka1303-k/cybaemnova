@@ -50,7 +50,7 @@ This offer of employment is valid until {{joining_date}}. You are required to jo
 
 A detailed Appointment Letter outlining the terms and conditions of your employment will be issued within 7 working days from your date of joining.
 
-We are excited to welcome you to Cybaem Tech and look forward to your valuable contribution and a long-term professional association with the organization.
+We are excited to welcome you to Futura-IT and look forward to your valuable contribution and a long-term professional association with the organization.
 
 1)Aadhar Card.
 2)PAN Card.
@@ -61,7 +61,7 @@ We are excited to welcome you to Cybaem Tech and look forward to your valuable c
 7) Last 3 salary slips.
 8) 2 Passport size photo.
 
-We welcome you to Cybaem Tech family and look forward for a long term and mutually beneficial association`;
+We welcome you to Futura-IT family and look forward for a long term and mutually beneficial association`;
 
 export const PAID_INTERNSHIP_TEMPLATE = DEFAULT_OFFER_TEMPLATE;
 export const UNPAID_INTERNSHIP_TEMPLATE = DEFAULT_OFFER_TEMPLATE;

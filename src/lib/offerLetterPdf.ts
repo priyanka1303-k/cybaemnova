@@ -79,7 +79,7 @@ export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
     : '(Joining Date)';
   const signatoryNameVal = esc(data.signatoryName || 'Rohan Bhosale');
   const signatoryTitleVal = esc(data.signatoryDesignation || 'Chief Executive Officer');
-  const companyNameVal = esc(data.companyName || 'Cybaem Tech.');
+  const companyNameVal = esc(data.companyName || 'Futura-IT');
 
   const numericCtc = data.salaryCTC
     ? parseFloat(data.salaryCTC.replace(/[^0-9.]/g, ''))
@@ -300,7 +300,7 @@ export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
   <!-- Header -->
   <div class="header-row">
     <div class="logo-box">
-      <img src="${data.companyLogo || OFFER_LOGO_BASE64}" class="logo-img" alt="CYBAEM TECH" />
+      <img src="${data.companyLogo || OFFER_LOGO_BASE64}" class="logo-img" alt="FUTURA-IT" />
     </div>
   </div>
 
@@ -343,7 +343,7 @@ export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
     </p>
 
     <p class="body-p">
-      We are excited to welcome you to <strong>Cybaem Tech</strong> and look forward to your valuable contribution and a long-term professional association with the organization.
+      We are excited to welcome you to <strong>Futura-IT</strong> and look forward to your valuable contribution and a long-term professional association with the organization.
     </p>
 
     <div class="checklist-container">
@@ -358,7 +358,7 @@ export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
     </div>
 
     <p class="closing-p">
-      We welcome you to Cybaem Tech family and look forward for a long term and mutually beneficial association
+      We welcome you to Futura-IT family and look forward for a long term and mutually beneficial association
     </p>
   </div>
 
@@ -375,7 +375,7 @@ export const generateOfferLetterHtml = (data: OfferLetterPdfData): string => {
   <!-- Footer -->
   <div class="page-footer-container">
     Suratwwala Mark Plazzo, Office no.304, 3rd Floor, Hinjewadi Phase 1, Pune<br/>
-    Maharashtra 411057. +91 8530171515 |www.cybaemtech.com
+    Maharashtra 411057. +91 8530171515 |www.futura-it.com
   </div>
 
 </div>

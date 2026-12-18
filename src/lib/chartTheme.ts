@@ -1,5 +1,5 @@
 /**
- * Standard chart theme — Cybaem Nova
+ * Standard chart theme — Futura-IT
  *
  * Centralized palette + recharts style props so every chart across CRM,
  * ITSM, HRMS, Finance, etc. shares the same visual language and reacts

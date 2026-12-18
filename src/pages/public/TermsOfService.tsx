@@ -18,12 +18,12 @@ const TermsOfService: React.FC = () => {
         <div id="legal-content" className="prose prose-slate dark:prose-invert max-w-none space-y-6">
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">1. Acceptance of Terms</h2>
-            <p>By accessing or using Cybaem Nova ("Platform"), you agree to be bound by these Terms of Service. If you do not agree, you may not use the Platform.</p>
+            <p>By accessing or using Futura-IT ("Platform"), you agree to be bound by these Terms of Service. If you do not agree, you may not use the Platform.</p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">2. Description of Service</h2>
-            <p>Cybaem Nova is an AI-powered business management platform that provides CRM, IT monitoring, asset management, and related services to businesses ("Services").</p>
+            <p>Futura-IT is an AI-powered business management platform that provides CRM, IT monitoring, asset management, and related services to businesses ("Services").</p>
           </section>
 
           <section className="space-y-3">
@@ -50,7 +50,7 @@ const TermsOfService: React.FC = () => {
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">5. Intellectual Property</h2>
-            <p>All content, features, and functionality of the Platform are owned by Cybaem Tech and are protected by international copyright, trademark, and other intellectual property laws.</p>
+            <p>All content, features, and functionality of the Platform are owned by Futura-IT and are protected by international copyright, trademark, and other intellectual property laws.</p>
           </section>
 
           <section className="space-y-3">
@@ -74,7 +74,7 @@ const TermsOfService: React.FC = () => {
 
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">9. Limitation of Liability</h2>
-            <p>To the maximum extent permitted by law, Cybaem Tech shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the Platform.</p>
+            <p>To the maximum extent permitted by law, Futura-IT shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of the Platform.</p>
           </section>
 
           <section className="space-y-3">
@@ -95,7 +95,7 @@ const TermsOfService: React.FC = () => {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">13. Contact Us</h2>
             <p>For questions about these Terms, contact us at:</p>
-            <p className="font-medium">contact@cybaemtech.com</p>
+            <p className="font-medium">contact@futura-it.com</p>
           </section>
         </div>
       </article>

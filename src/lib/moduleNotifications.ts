@@ -20,7 +20,7 @@ export const notifyByRoles = async (params: {
   tenantId?: string;
 }) => {
   try {
-    // Lead and prospect notification emails are handled exclusively by crmNotify ([Cybaem CRM]).
+    // Lead and prospect notification emails are handled exclusively by crmNotify ([Futura-IT CRM]).
     // Skip firing ITSM support emails for lead/prospect events to prevent duplicate emails.
     if (params.module === 'leads' || params.module === 'prospects' || params.module === 'crm') {
       console.log(`[${params.module}] Bypassing ITSM support email for CRM lead/prospect event: ${params.eventType}`);
@@ -86,7 +86,7 @@ export const notifyByRoles = async (params: {
           email.endsWith('@removed.local') ||
           email.startsWith('deleted_') ||
           email.includes('deleted_') ||
-          email === 'santosh.k@cybaemtech.com' ||
+          email === 'santosh.k@futura-it.com' ||
           email.includes('santosh') ||
           p.is_active === false ||
           p.is_deleted === true ||
@@ -141,7 +141,7 @@ export const notifyByRoles = async (params: {
 
     if (recipientEmails.length > 0) {
       // Send a single combined notification email where TO contains all assignees
-      // and CC contains support@cybaemtech.com
+      // and CC contains support@futura-it.com
       fireNotificationEmail({
         event_type: params.eventType,
         user_email: recipientEmails.join(', '),

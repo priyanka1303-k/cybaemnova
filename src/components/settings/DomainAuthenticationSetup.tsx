@@ -125,7 +125,7 @@ const DomainAuthenticationSetup: React.FC = () => {
         <CardContent className="space-y-4">
           <div className="flex gap-2">
             <Input
-              placeholder="Enter domain (e.g., cybaemtech.com)"
+              placeholder="Enter domain (e.g., futura-it.com)"
               value={newDomain}
               onChange={(e) => setNewDomain(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAdd()}

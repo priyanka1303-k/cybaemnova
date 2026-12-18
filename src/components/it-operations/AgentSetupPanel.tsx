@@ -66,7 +66,7 @@ const AgentSetupPanel = React.forwardRef<HTMLDivElement, AgentSetupPanelProps>((
 
   const linuxFullScript = `#!/bin/bash
 set -e
-echo "🚀 Installing Cybaem Nova Agent..."
+echo "🚀 Installing Futura-IT Agent..."
 
 REGISTER_URL="${registerUrl}"
 API_URL="${apiUrl}"
@@ -94,7 +94,7 @@ EOF
 
 sudo tee /etc/systemd/system/nova-agent.service > /dev/null << EOF
 [Unit]
-Description=Cybaem Nova Monitoring Agent
+Description=Futura-IT Monitoring Agent
 After=network.target
 [Service]
 Type=simple
@@ -112,10 +112,10 @@ echo "✅ Agent installed and running for $HOSTNAME_VAL ($DEVICE_ID)"`;
 $r = Invoke-RestMethod -Uri "${registerUrl}" -Method Post -ContentType "application/json" -Body (@{hostname=$env:COMPUTERNAME;mac_address=(Get-NetAdapter|Where-Object Status -eq Up|Select -First 1).MacAddress;os_name="Windows";os_version=(Get-CimInstance Win32_OperatingSystem).Version;ip_address=(Get-NetIPAddress -AddressFamily IPv4|Where-Object InterfaceAlias -notmatch Loopback|Select -First 1).IPAddress;device_type="desktop";agent_version="1.0.0";tenant_api_key="${tenantApiKey}"}|ConvertTo-Json)
 Write-Host "✅ Registered: $($r.device_id)" -ForegroundColor Green`;
 
-  const windowsFullScript = `# Cybaem Nova Agent - Windows Installer
+  const windowsFullScript = `# Futura-IT Agent - Windows Installer
 # Run as Administrator
 $ErrorActionPreference = "Stop"
-Write-Host "🚀 Installing Cybaem Nova Agent..." -ForegroundColor Cyan
+Write-Host "🚀 Installing Futura-IT Agent..." -ForegroundColor Cyan
 
 $RegisterUrl = "${registerUrl}"
 $ApiUrl = "${apiUrl}"

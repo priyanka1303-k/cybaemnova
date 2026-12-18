@@ -20,8 +20,8 @@ export const useItsmRole = () => {
     userEmail.includes('shivam') ||
     userEmail.includes('aniket') ||
     userEmail.includes('rohan') ||
-    userEmail === 'shivam.jagtap@cybaemtech.com' ||
-    userEmail === 'aniket.bijwe@cybaemtech.com';
+    userEmail === 'shivam.jagtap@futura-it.com' ||
+    userEmail === 'aniket.bijwe@futura-it.com';
 
   const hasAdminCapability =
     isSpecialAdmin ||
@@ -66,9 +66,9 @@ export const useItsmRole = () => {
         const isItsmOnlyAdmin =
           userEmail.includes('shivam') ||
           userEmail.includes('aniket') ||
-          userEmail === 'shivam.jagtap@cybaemtech.com' ||
-          userEmail === 'aniket.b@cybaemtech.com' ||
-          userEmail === 'aniket.bijwe@cybaemtech.com';
+          userEmail === 'shivam.jagtap@futura-it.com' ||
+          userEmail === 'aniket.b@futura-it.com' ||
+          userEmail === 'aniket.bijwe@futura-it.com';
 
         const requiredItsmRoles = ['it_manager', 'itsm_team_lead', 'itsm_system_admin'];
 

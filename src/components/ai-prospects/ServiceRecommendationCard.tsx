@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Target, Zap, Lightbulb, TrendingUp } from 'lucide-react';
-import { getServiceRecommendations, ServiceRecommendation, CYBAEM_SERVICES } from '@/lib/serviceIntelligence';
+import { getServiceRecommendations, ServiceRecommendation, FUTURA_SERVICES } from '@/lib/serviceIntelligence';
 
 interface ServiceRecommendationCardProps {
   signals: Array<{ signal_type?: string; signal_category?: string; signal_title?: string; signal_detail?: string }>;
@@ -45,7 +45,7 @@ const ServiceRecommendationCard: React.FC<ServiceRecommendationCardProps> = ({
       <CardHeader className="pb-2">
         <CardTitle className="text-sm flex items-center gap-2">
           <Target className="w-4 h-4 text-primary" />
-          Recommended Cybaem Services
+          Recommended Futura-IT Services
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">

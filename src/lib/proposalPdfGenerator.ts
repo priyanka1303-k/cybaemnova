@@ -167,7 +167,7 @@ const cornerSvg = (pos: 'tl' | 'tr' | 'bl' | 'br', accentColor = GOLD) => {
 /* ─── Build the cover page HTML ─── */
 const buildCoverHtml = (config: ProposalPdfConfig): string => {
   const dateStr = format(new Date(config.createdAt), 'dd MMMM yyyy');
-  const websiteUrl = config.companyWebsite || 'www.cybaemtech.com';
+  const websiteUrl = config.companyWebsite || 'www.futura-it.com';
   const { navy: N, gold: G, coverBg: CB } = resolveColors(config);
   const isWhite = isWhiteBg(CB);
   const darkBg1 = isWhite ? '#FFFFFF' : adjustBrightness(CB, -15);

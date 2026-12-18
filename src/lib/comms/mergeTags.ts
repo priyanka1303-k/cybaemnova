@@ -15,7 +15,7 @@ export const MERGE_TAGS: MergeTag[] = [
   { key: 'last_name', label: 'Last name', sample: 'Sharma' },
   { key: 'full_name', label: 'Full name', sample: 'Aarav Sharma' },
   { key: 'email', label: 'Email', sample: 'aarav@example.com' },
-  { key: 'company', label: 'Company', sample: 'Cybaem Tech Nova' },
+  { key: 'company', label: 'Company', sample: 'Futura-IT Nova' },
   { key: 'designation', label: 'Designation', sample: 'Head of Growth' },
   { key: 'phone', label: 'Phone', sample: '+91 98xxxxxx01' },
   { key: 'city', label: 'City', sample: 'Mumbai' },

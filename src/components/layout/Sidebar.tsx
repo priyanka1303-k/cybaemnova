@@ -726,10 +726,10 @@ const Sidebar: React.FC = () => {
       {/* Brand */}
       <div className="flex-shrink-0 px-4 pt-5 pb-3">
         <Link to="/" className="flex items-center gap-3">
-          <img src={logoIcon} alt="Cybaem Tech" className="w-9 h-9 object-contain" />
+          <img src={logoIcon} alt="Armando Rodriguez" className="w-9 h-9 object-contain" />
           {!collapsed && (
             <div className="flex-1 min-w-0">
-              <h1 className="text-sm font-bold text-sidebar-foreground leading-none tracking-tight">Cybaem Nova</h1>
+              <h1 className="text-sm font-bold text-sidebar-foreground leading-none tracking-tight">Armando Rodriguez</h1>
               <p className="text-[10px] text-sidebar-foreground/40 mt-0.5 font-medium">Business OS</p>
             </div>
           )}

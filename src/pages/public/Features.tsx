@@ -66,7 +66,7 @@ const Features: React.FC = () => {
             </span>
           </h1>
           <p className="mt-6 text-lg text-white/70 max-w-2xl mx-auto leading-relaxed">
-            From AI prospecting to revenue collection — discover everything Cybaem Nova does for your business.
+            From AI prospecting to revenue collection — discover everything Futura-IT does for your business.
           </p>
         </div>
       </section>

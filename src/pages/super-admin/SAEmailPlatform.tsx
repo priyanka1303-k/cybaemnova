@@ -33,17 +33,17 @@ interface EmailTemplate {
 }
 
 const defaultTemplates: EmailTemplate[] = [
-  { key: 'welcome', name: 'Welcome / Signup', subject: 'Welcome to Cybaem CRM!', body: 'Hi {{name}},\n\nWelcome to Cybaem Nova. Your trial is active for {{trial_days}} days.\n\nGet started at {{login_url}}.', enabled: true },
-  { key: 'trial_expiry', name: 'Trial Expiring', subject: 'Your trial expires in {{days}} days', body: 'Hi {{name}},\n\nYour Cybaem CRM trial expires in {{days}} days. Upgrade now to continue.\n\nPlan: Core CRM at ₹{{core_price}}/user/month.', enabled: true },
+  { key: 'welcome', name: 'Welcome / Signup', subject: 'Welcome to Futura-IT CRM!', body: 'Hi {{name}},\n\nWelcome to Futura-IT. Your trial is active for {{trial_days}} days.\n\nGet started at {{login_url}}.', enabled: true },
+  { key: 'trial_expiry', name: 'Trial Expiring', subject: 'Your trial expires in {{days}} days', body: 'Hi {{name}},\n\nYour Futura-IT CRM trial expires in {{days}} days. Upgrade now to continue.\n\nPlan: Core CRM at ₹{{core_price}}/user/month.', enabled: true },
   { key: 'payment_failed', name: 'Payment Failed', subject: 'Payment failed — Action required', body: 'Hi {{name}},\n\nWe were unable to process your payment. Please update your billing details within {{grace_days}} days to avoid service interruption.', enabled: true },
-  { key: 'subscription_suspended', name: 'Subscription Suspended', subject: 'Your subscription has been suspended', body: 'Hi {{name}},\n\nYour Cybaem CRM subscription has been suspended due to non-payment. Contact support to reactivate.', enabled: true },
+  { key: 'subscription_suspended', name: 'Subscription Suspended', subject: 'Your subscription has been suspended', body: 'Hi {{name}},\n\nYour Futura-IT CRM subscription has been suspended due to non-payment. Contact support to reactivate.', enabled: true },
   { key: 'pricing_change', name: 'Pricing Change Notice', subject: 'Important: Pricing update', body: 'Hi {{name}},\n\nWe are updating our pricing effective {{effective_date}}. Your current plan will not be affected until renewal.\n\nNew Core price: ₹{{new_core_price}}/user/month.', enabled: false },
 ];
 
 const SAEmailPlatform: React.FC = () => {
   const { toast } = useToast();
   const [smtp, setSmtp] = useState<SmtpFormData>({
-    host: '', port: '587', username: '', password: '', sender_name: 'Cybaem CRM', sender_email: '', encryption: 'tls',
+    host: '', port: '587', username: '', password: '', sender_name: 'Futura-IT CRM', sender_email: '', encryption: 'tls',
   });
   const [existingRecordId, setExistingRecordId] = useState<string | null>(null);
   const [templates, setTemplates] = useState<EmailTemplate[]>(defaultTemplates);
@@ -84,7 +84,7 @@ const SAEmailPlatform: React.FC = () => {
           port: String(data.smtp_port || 587),
           username: data.smtp_username || '',
           password: data.smtp_password_encrypted || '',
-          sender_name: data.smtp_from_name || 'Cybaem CRM',
+          sender_name: data.smtp_from_name || 'Futura-IT CRM',
           sender_email: data.from_email || '',
           encryption: (data.smtp_encryption as 'tls' | 'ssl' | 'none') || 'tls',
         });

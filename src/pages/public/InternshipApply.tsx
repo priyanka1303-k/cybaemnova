@@ -243,7 +243,7 @@ const InternshipApply: React.FC = () => {
             <h1 className="text-2xl font-bold">Application Received!</h1>
             <p className="text-muted-foreground">
               Thank you for applying for <span className="text-foreground font-medium">{selectedRole?.name}</span>. Our HR team will review your application and reach out on{" "}
-              <a href="mailto:hr@cybaemtech.com" className="text-foreground font-medium underline">hr@cybaemtech.com</a>.
+              <a href="mailto:hr@futura-it.com" className="text-foreground font-medium underline">hr@futura-it.com</a>.
             </p>
             <Badge variant="secondary" className="mx-auto">Reference saved</Badge>
           </CardContent>
